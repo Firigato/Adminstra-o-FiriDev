@@ -199,3 +199,51 @@ td.num, th.num { text-align: right; white-space: nowrap; }
   table.resp td.num { text-align: right; }
   table.resp td .acoes { justify-content: flex-start; }
 }
+
+/* ---------- etapa 3: dashboard, gráfico, calendário ---------- */
+.kpi small { font-size: 12px; color: var(--cinza); }
+.kpi.escuro small { color: #bbb; }
+.var { font-weight: 600; }
+.var span { font-weight: 400; color: var(--cinza); }
+.var-bom { color: var(--verde) !important; }
+.var-ruim { color: var(--vermelho) !important; }
+.kpi.escuro .var-bom { color: #5fd68e !important; }
+.kpi.escuro .var-ruim { color: #ff8a8a !important; }
+.grade-dash { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; }
+
+.grafico { position: relative; }
+.grafico svg { display: block; overflow: visible; }
+.legenda { display: flex; gap: 16px; font-size: 13px; color: var(--cinza); margin-bottom: 6px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.g-grade { stroke: #ededf0; stroke-width: 1; }
+.g-eixo { fill: var(--cinza); font-size: 12px; }
+.g-atual { fill: var(--texto); font-weight: 700; }
+.g-mes { cursor: default; }
+.g-mes:hover rect[fill="transparent"] { fill: rgba(0, 0, 0, .03); }
+.g-tip { position: absolute; background: var(--escuro); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px;
+         pointer-events: none; white-space: nowrap; z-index: 5; }
+.g-tip strong { display: block; margin-bottom: 2px; }
+
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-sem { font-size: 12px; color: var(--cinza); padding: 4px 0; }
+.dia { position: relative; border: 0; background: none; border-radius: 12px; padding: 8px 0 12px; cursor: pointer; font-weight: 500; }
+.dia:hover { background: var(--cinza-claro); }
+.dia.hoje { background: #777; color: #fff; }
+.dia.escolhido { outline: 2px solid var(--escuro); }
+.ponto { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.dia .ponto { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); }
+.ponto-pendente { background: var(--escuro); }
+.dia.hoje .ponto-pendente { background: #fff; }
+.ponto-atrasado { background: var(--vermelho); }
+.ponto-pago { background: var(--verde); }
+.cal-leg { display: flex; gap: 12px; font-size: 12px; color: var(--cinza); margin: 10px 0 4px; flex-wrap: wrap; }
+.cal-leg .ponto { margin-right: 4px; }
+.cal-tit { font-size: 14px; margin: 14px 0 8px; }
+.cal-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--cinza-claro); }
+.cal-item .num { text-align: right; display: grid; gap: 4px; justify-items: end; }
+
+.linha-atual td { background: #fafafa; font-weight: 600; }
+.linha-total td { font-weight: 700; border-top: 2px solid var(--borda); }
+.item strong { white-space: nowrap; }
+
+@media (max-width: 960px) { .grade-dash { grid-template-columns: 1fr; } }

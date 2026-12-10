@@ -149,7 +149,55 @@ const API = (() => {
         return s.error ? s : r;
       },
       apagarAcesso(id) { return wrap(sb.from('acessos').delete().eq('id', id)); },
-      revelarSenha(id) { return wrap(sb.rpc('revelar_senha_acesso', { p_acesso_id: id })); }
+      revelarSenha(id) { return wrap(sb.rpc('revelar_senha_acesso', { p_acesso_id: id })); },
+
+      // ---- dashboard e lucro ----
+      painelResumo() { return wrap(sb.rpc('painel_resumo')); },
+      resumoMensal(de, ate) { return wrap(sb.rpc('resumo_mensal', { p_de: de, p_ate: ate })); },
+      lucroPorCliente(de, ate) { return wrap(sb.rpc('lucro_por_cliente', { p_de: de, p_ate: ate })); },
+
+      // ---- manutenções ----
+      listarManutencoes({ de, ate, cliente_id } = {}) {
+        let q = sb.from('manutencoes').select('*, clientes(nome), projetos(nome), cobrancas(status)')
+                  .order('data', { ascending: false }).order('created_at', { ascending: false });
+        if (de) q = q.gte('data', de);
+        if (ate) q = q.lte('data', ate);
+        if (cliente_id) q = q.eq('cliente_id', cliente_id);
+        return wrap(q);
+      },
+      registrarManutencao(m) {
+        return wrap(sb.rpc('registrar_manutencao', limpa({
+          p_titulo: m.titulo, p_cliente_id: m.cliente_id, p_projeto_id: m.projeto_id, p_descricao: m.descricao,
+          p_data: m.data, p_horas: m.horas, p_valor: m.valor || 0, p_cobrar: Boolean(m.cobrar), p_vencimento: m.vencimento
+        })));
+      },
+      salvarManutencao(m) {
+        const { id, clientes, projetos, cobrancas, cobrar, vencimento, created_at, updated_at, ...dados } = m;
+        return wrap(sb.from('manutencoes').update(limpa(dados)).eq('id', id).select().single());
+      },
+      apagarManutencao(id) { return wrap(sb.from('manutencoes').delete().eq('id', id)); },
+
+      // ---- custos ----
+      listarCustos({ de, ate } = {}) {
+        let q = sb.from('custos').select('*, clientes(nome)').order('data');
+        if (de) q = q.gte('data', de);
+        if (ate) q = q.lte('data', ate);
+        return wrap(q);
+      },
+      salvarCusto(c) {
+        const { id, clientes, created_at, updated_at, ...dados } = c;
+        const d = limpa(dados);
+        return wrap(id ? sb.from('custos').update(d).eq('id', id).select().single()
+                       : sb.from('custos').insert(d).select().single());
+      },
+      apagarCusto(id) { return wrap(sb.from('custos').delete().eq('id', id)); },
+      listarCustosRecorrentes() { return wrap(sb.from('custos_recorrentes').select('*, clientes(nome)').order('descricao')); },
+      salvarCustoRecorrente(c) {
+        const { id, clientes, created_at, updated_at, ...dados } = c;
+        const d = limpa(dados);
+        return wrap(id ? sb.from('custos_recorrentes').update(d).eq('id', id).select().single()
+                       : sb.from('custos_recorrentes').insert(d).select().single());
+      }
     };
   }
 
@@ -182,7 +230,8 @@ const API = (() => {
       cobrancas: [
         { id: 'k1', cliente_id: 'c1', projeto_id: 'p1', assinatura_id: 'a1', tipo: 'recorrente', descricao: `Mensalidade ${mes.slice(5)}/${mes.slice(0, 4)}`, valor: 150, vencimento: dia(5), status: 'pago', pago_em: dia(4), valor_pago: 150, forma_pagamento: 'pix' },
         { id: 'k2', cliente_id: 'c2', projeto_id: 'p2', assinatura_id: 'a2', tipo: 'recorrente', descricao: `Mensalidade ${mes.slice(5)}/${mes.slice(0, 4)}`, valor: 200, vencimento: dia(25), status: 'pendente' },
-        { id: 'k3', cliente_id: 'c3', tipo: 'avulsa', descricao: 'Criação do site', valor: 800, vencimento: dia(1), status: 'pendente' }
+        { id: 'k3', cliente_id: 'c3', tipo: 'avulsa', descricao: 'Criação do site', valor: 800, vencimento: dia(1), status: 'pendente' },
+        { id: 'k4', cliente_id: 'c2', projeto_id: 'p2', tipo: 'avulsa', descricao: 'Nova seção de produtos', valor: 650, vencimento: dia(3), status: 'pago', pago_em: dia(3), valor_pago: 650, forma_pagamento: 'pix' }
       ],
       acessos: [
         { id: 'x1', cliente_id: 'c1', projeto_id: 'p1', categoria: 'hospedagem', titulo: 'Netlify', url: 'https://app.netlify.com', usuario: 'contato@paobom.com', tem_senha: true },
@@ -191,6 +240,25 @@ const API = (() => {
       ]
     };
     const senhas = { x1: 'senha-exemplo-123', x2: 'outra-senha-456' };
+
+    // histórico de exemplo: 5 meses anteriores, para o gráfico
+    function mesMais(ym, n) { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+    function fimDe(ym) { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0); return `${ym}-${String(d.getDate()).padStart(2, '0')}`; }
+    db.custos_recorrentes = [{ id: 'r1', descricao: 'Netlify Pro', categoria: 'hospedagem', valor: 100, intervalo_meses: 1, dia_vencimento: 3, inicio: '2026-01-01', ativo: true }];
+    db.custos = [
+      { id: 'g0', descricao: `Netlify Pro ${mes.slice(5)}/${mes.slice(0, 4)}`, categoria: 'hospedagem', valor: 100, data: dia(3), custo_recorrente_id: 'r1' },
+      { id: 'g1', descricao: 'Domínio paobom.com.br', categoria: 'dominio', valor: 40, data: dia(2), cliente_id: 'c1' }
+    ];
+    db.manutencoes = [
+      { id: 'm1', cliente_id: 'c1', projeto_id: 'p1', data: dia(2), titulo: 'Trocar banner de Natal', descricao: 'Banner novo na home', feito_por: 'demo-enzo', horas: 1.5, valor: 80, cobranca_id: null },
+      { id: 'm2', cliente_id: 'c2', projeto_id: 'p2', data: dia(1), titulo: 'Atualizar preços', feito_por: 'demo-fabio', horas: 0.5, valor: 0, cobranca_id: null }
+    ];
+    [[-5, 950, 100], [-4, 1350, 160], [-3, 350, 100], [-2, 1200, 230], [-1, 700, 100]].forEach(([n, rec, cus], i) => {
+      const m = mesMais(mes, n);
+      db.cobrancas.push({ id: `h${i}`, cliente_id: i % 2 ? 'c1' : 'c2', tipo: 'avulsa', descricao: 'Recebimentos do mês', valor: rec, vencimento: `${m}-10`,
+                          status: 'pago', pago_em: `${m}-10`, valor_pago: rec, forma_pagamento: 'pix' });
+      db.custos.push({ id: `hc${i}`, descricao: 'Custos do mês', categoria: 'ferramenta', valor: cus, data: `${m}-05` });
+    });
 
     const cliente = (id) => db.clientes.find((c) => c.id === id);
     const projeto = (id) => db.projetos.find((p) => p.id === id);
@@ -303,7 +371,89 @@ const API = (() => {
         return ok(r);
       },
       apagarAcesso(id) { db.acessos = db.acessos.filter((a) => a.id !== id); return ok(null); },
-      revelarSenha(id) { return senhas[id] ? ok(senhas[id]) : erro('Este acesso não tem senha salva.'); }
+      revelarSenha(id) { return senhas[id] ? ok(senhas[id]) : erro('Este acesso não tem senha salva.'); },
+
+      painelResumo() {
+        const ini = `${mes}-01`, fim = fimDe(mes), ant = mesMais(mes, -1);
+        const rec = (a, b) => db.cobrancas.filter((k) => k.status === 'pago' && k.pago_em >= a && k.pago_em <= b).reduce((s, k) => s + Number(k.valor_pago), 0);
+        const cus = (a, b) => db.custos.filter((c) => c.data >= a && c.data <= b).reduce((s, c) => s + Number(c.valor), 0);
+        const r = rec(ini, fim), c = cus(ini, fim), ra = rec(`${ant}-01`, fimDe(ant)), ca = cus(`${ant}-01`, fimDe(ant));
+        const pend = db.cobrancas.filter((k) => k.status === 'pendente');
+        return ok({
+          mes: ini, receita: r, custos: c, lucro: r - c, lucro_por_socio: Math.round((r - c) / 2 * 100) / 100, numero_socios: 2,
+          receita_mes_anterior: ra, custos_mes_anterior: ca, lucro_mes_anterior: ra - ca,
+          a_receber_mes: pend.filter((k) => k.vencimento >= hoje() && k.vencimento <= fim).reduce((s, k) => s + k.valor, 0),
+          atrasado_total: pend.filter((k) => k.vencimento < hoje()).reduce((s, k) => s + k.valor, 0),
+          atrasado_qtd: pend.filter((k) => k.vencimento < hoje()).length,
+          receita_recorrente_mensal: db.assinaturas.filter((a) => a.ativa).reduce((s, a) => s + a.valor / a.intervalo_meses, 0),
+          clientes_ativos: db.clientes.filter((x) => x.status === 'ativo').length,
+          clientes_novos_mes: db.clientes.filter((x) => x.cliente_desde >= ini && x.cliente_desde <= fim).length,
+          clientes_novos_mes_anterior: db.clientes.filter((x) => x.cliente_desde >= `${ant}-01` && x.cliente_desde <= fimDe(ant)).length
+        });
+      },
+      resumoMensal(de, ate) {
+        const out = [];
+        for (let m = de.slice(0, 7); m <= ate.slice(0, 7); m = mesMais(m, 1)) {
+          const receita = db.cobrancas.filter((k) => k.status === 'pago' && k.pago_em?.startsWith(m)).reduce((s, k) => s + Number(k.valor_pago), 0);
+          const custos = db.custos.filter((c) => c.data.startsWith(m)).reduce((s, c) => s + Number(c.valor), 0);
+          out.push({ mes: `${m}-01`, receita, custos, lucro: receita - custos, lucro_por_socio: Math.round((receita - custos) / 2 * 100) / 100 });
+        }
+        return ok(out);
+      },
+      lucroPorCliente(de, ate) {
+        const l = db.clientes.map((c) => {
+          const receita = db.cobrancas.filter((k) => k.cliente_id === c.id && k.status === 'pago' && k.pago_em >= de && k.pago_em <= ate).reduce((s, k) => s + Number(k.valor_pago), 0);
+          const custos = db.custos.filter((x) => x.cliente_id === c.id && x.data >= de && x.data <= ate).reduce((s, x) => s + Number(x.valor), 0);
+          return { cliente_id: c.id, cliente_nome: c.nome, receita, custos, lucro: receita - custos };
+        }).filter((x) => x.receita || x.custos);
+        return ok(l.sort((a, b) => b.lucro - a.lucro));
+      },
+
+      listarManutencoes({ de, ate, cliente_id } = {}) {
+        let l = db.manutencoes.map((m) => ({ ...m, clientes: { nome: cliente(m.cliente_id)?.nome }, projetos: m.projeto_id ? { nome: projeto(m.projeto_id)?.nome } : null,
+                                             cobrancas: m.cobranca_id ? { status: db.cobrancas.find((k) => k.id === m.cobranca_id)?.status } : null }));
+        if (de) l = l.filter((m) => m.data >= de);
+        if (ate) l = l.filter((m) => m.data <= ate);
+        if (cliente_id) l = l.filter((m) => m.cliente_id === cliente_id);
+        return ok(l.sort((a, b) => b.data.localeCompare(a.data)));
+      },
+      registrarManutencao(m) {
+        if (!m.cliente_id && !m.projeto_id) return erro('Escolha o cliente ou o site.');
+        if (m.cobrar && !(Number(m.valor) > 0)) return erro('Para cobrar, informe um valor maior que zero.');
+        const r = upsert('manutencoes', { titulo: m.titulo, descricao: m.descricao, cliente_id: m.cliente_id, projeto_id: m.projeto_id,
+                                          data: m.data || hoje(), horas: m.horas, valor: Number(m.valor) || 0, feito_por: eu.user_id });
+        if (m.cobrar) {
+          const k = { id: uid(), cliente_id: r.cliente_id, projeto_id: r.projeto_id, tipo: 'avulsa', descricao: `Manutenção: ${r.titulo}`,
+                      valor: r.valor, vencimento: m.vencimento || hoje(), status: 'pendente' };
+          db.cobrancas.push(k); r.cobranca_id = k.id;
+        }
+        return ok({ ok: true, id: r.id, cobranca_id: r.cobranca_id || null });
+      },
+      salvarManutencao(m) {
+        const { clientes, projetos, cobrancas, cobrar, vencimento, ...d } = m;
+        return ok(upsert('manutencoes', d));
+      },
+      apagarManutencao(id) { db.manutencoes = db.manutencoes.filter((m) => m.id !== id); return ok(null); },
+
+      listarCustos({ de, ate } = {}) {
+        let l = db.custos.map((c) => ({ ...c, clientes: c.cliente_id ? { nome: cliente(c.cliente_id)?.nome } : null }));
+        if (de) l = l.filter((c) => c.data >= de);
+        if (ate) l = l.filter((c) => c.data <= ate);
+        return ok(l.sort((a, b) => a.data.localeCompare(b.data)));
+      },
+      salvarCusto(c) { const { clientes, ...d } = c; return ok(upsert('custos', { ...d, valor: Number(d.valor) })); },
+      apagarCusto(id) { db.custos = db.custos.filter((c) => c.id !== id); return ok(null); },
+      listarCustosRecorrentes() {
+        return ok(db.custos_recorrentes.map((c) => ({ ...c, clientes: c.cliente_id ? { nome: cliente(c.cliente_id)?.nome } : null })));
+      },
+      salvarCustoRecorrente(c) {
+        const { clientes, ...d } = c;
+        const nova = !d.id;
+        const r = upsert('custos_recorrentes', { ativo: true, intervalo_meses: 1, dia_vencimento: 1, inicio: hoje(), ...d, valor: Number(d.valor) });
+        if (nova && r.ativo) db.custos.push({ id: uid(), descricao: `${r.descricao} ${mes.slice(5)}/${mes.slice(0, 4)}`, categoria: r.categoria, valor: r.valor,
+                                             data: dia(Math.min(r.dia_vencimento, 28)), cliente_id: r.cliente_id, custo_recorrente_id: r.id });
+        return ok(r);
+      }
     };
   }
 

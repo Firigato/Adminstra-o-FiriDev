@@ -223,13 +223,13 @@
   // ---------------------------------------------------------------
   // estado e rotas
   // ---------------------------------------------------------------
-  const estado = { socio: null, filtroCob: 'todas', mesCob: hoje().slice(0, 7), buscaCli: '', statusCli: 'ativo', buscaAc: '', clienteAc: '' };
+  const estado = { socio: null, mesMan: hoje().slice(0, 7), clienteMan: '', mesCus: hoje().slice(0, 7), diaCal: null, filtroCob: 'todas', mesCob: hoje().slice(0, 7), buscaCli: '', statusCli: 'ativo', buscaAc: '', clienteAc: '' };
   const conteudo = $('#conteudo');
   const titulo = (t, acoes = '') => { $('#titulo').textContent = t; $('#topo-acoes').innerHTML = acoes; document.title = `${t} · Painel FiriDev`; };
 
   function rota() {
-    const [nome = 'cobrancas', id] = location.hash.replace(/^#\/?/, '').split('/');
-    return { nome: nome || 'cobrancas', id };
+    const [nome = 'dashboard', id] = location.hash.replace(/^#\/?/, '').split('/');
+    return { nome: nome || 'dashboard', id };
   }
   async function render() {
     if (!estado.socio) return;
@@ -237,18 +237,16 @@
     document.querySelectorAll('.menu a').forEach((a) => a.classList.toggle('ativo', a.dataset.rota === r.nome));
     $('#app').classList.remove('menu-aberto');
     conteudo.innerHTML = carregando();
-    const telas = { clientes: r.id ? () => telaCliente(r.id) : telaClientes, cobrancas: telaCobrancas, acessos: telaAcessos };
+    const telas = { dashboard: telaDashboard, clientes: r.id ? () => telaCliente(r.id) : telaClientes, cobrancas: telaCobrancas, acessos: telaAcessos, manutencoes: telaManutencoes, custos: telaCustos };
     await (telas[r.nome] || (() => telaEmBreve(r.nome)))();
   }
 
   // ---------------------------------------------------------------
   // tela: em breve (etapa 3)
   // ---------------------------------------------------------------
-  function telaEmBreve(nome) {
-    const nomes = { dashboard: 'Dashboard', manutencoes: 'Manutenções', custos: 'Custos e lucro' };
-    titulo(nomes[nome] || 'Página não encontrada');
-    conteudo.innerHTML = `<div class="cartao">${vazio(nomes[nome] ? 'Essa tela chega na próxima etapa.' : 'Página não encontrada.',
-      '<a class="btn btn-escuro" href="#/cobrancas">Ir para Cobranças</a>')}</div>`;
+  function telaEmBreve() {
+    titulo('Página não encontrada');
+    conteudo.innerHTML = `<div class="cartao">${vazio('Página não encontrada.', '<a class="btn btn-escuro" href="#/dashboard">Ir para o Dashboard</a>')}</div>`;
   }
 
   // ---------------------------------------------------------------
@@ -293,7 +291,8 @@
   // ---------------------------------------------------------------
   async function telaCliente(id) {
     titulo('Cliente');
-    const [cli, cobs, acs] = await Promise.all([API.obterCliente(id), API.listarCobrancas({ cliente_id: id }), API.listarAcessos({ cliente_id: id })]);
+    const [cli, cobs, acs, mans] = await Promise.all([API.obterCliente(id), API.listarCobrancas({ cliente_id: id }),
+      API.listarAcessos({ cliente_id: id }), API.listarManutencoes({ cliente_id: id }), socios()]);
     if (cli.error) { conteudo.innerHTML = `<div class="cartao">${falha(cli.error)}</div>`; return; }
     const c = cli.data;
     estado.cliente = c;
@@ -336,7 +335,10 @@
       <div class="cartao"><div class="cartao-cab"><h2>Cobranças</h2><button class="btn btn-claro btn-p" data-acao="nova-cobranca" data-cliente="${esc(c.id)}">+ Cobrança avulsa</button></div>
         ${cobs.error ? falha(cobs.error) : tabelaCobrancas(cobrancas.slice().reverse(), false)}</div>
       <div class="cartao"><div class="cartao-cab"><h2>Acessos</h2><button class="btn btn-claro btn-p" data-acao="novo-acesso" data-cliente="${esc(c.id)}">+ Acesso</button></div>
-        ${acs.error ? falha(acs.error) : gradeAcessos(acs.data, false)}</div>`;
+        ${acs.error ? falha(acs.error) : gradeAcessos(acs.data, false)}</div>
+      <div class="cartao"><div class="cartao-cab"><h2>Manutenções</h2><button class="btn btn-claro btn-p" data-acao="nova-manutencao" data-cliente="${esc(c.id)}">+ Manutenção</button></div>
+        ${mans.error ? falha(mans.error) : tabelaManutencoes(mans.data, false)}</div>`;
+    estado.manutencoes = mans.data || [];
     estado.cobrancas = cobrancas;
     estado.acessos = acs.data || [];
   }
@@ -568,6 +570,318 @@
   }
 
   // ---------------------------------------------------------------
+  // comuns da etapa 3
+  // ---------------------------------------------------------------
+  ROTULOS.categoria_custo = { hospedagem: 'Hospedagem', dominio: 'Domínio', banco_de_dados: 'Banco de dados', ferramenta: 'Ferramenta',
+                              imposto: 'Imposto', marketing: 'Marketing', equipamento: 'Equipamento', outro: 'Outro' };
+  const brlCurto = (v) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : String(Math.round(v)));
+  const MES_CURTO = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function variacao(atual, anterior, invertido = false) {
+    if (!anterior) return '';
+    const p = ((atual - anterior) / Math.abs(anterior)) * 100;
+    const bom = invertido ? p <= 0 : p >= 0;
+    return `<small class="var ${bom ? 'var-bom' : 'var-ruim'}">${p >= 0 ? '↗' : '↘'} ${Math.abs(p).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% <span>vs mês passado</span></small>`;
+  }
+  function navMes(acao, ym) {
+    return `<button class="btn-icone" data-acao="${acao}" data-n="-1" aria-label="Mês anterior">‹</button>
+      <strong style="min-width:150px;text-align:center">${esc(nomeMes(ym))}</strong>
+      <button class="btn-icone" data-acao="${acao}" data-n="1" aria-label="Próximo mês">›</button>`;
+  }
+  async function socios() {
+    if (!estado.socios) { const r = await API.listarSocios(); estado.socios = r.data || []; }
+    return estado.socios;
+  }
+  const nomeSocio = (id) => (estado.socios || []).find((s) => s.user_id === id)?.nome || '';
+  async function clientesTodos() {
+    const r = await API.listarClientes({});
+    if (!r.error) estado.listaClientes = r.data;
+    return r;
+  }
+
+  // Gráfico de barras agrupadas: receita x custos por mês (SVG, com tooltip).
+  function graficoBarras(meses) {
+    const estreito = window.innerWidth < 700;
+    const W = estreito ? 360 : 640, H = estreito ? 220 : 280, esq = 40, dir = 8, topo = 14, base = 30;
+    const max = Math.max(1, ...meses.flatMap((m) => [Number(m.receita), Number(m.custos)]));
+    const passo = [1, 2, 2.5, 5, 10].map((f) => f * 10 ** Math.floor(Math.log10(max / 4))).find((s) => max / s <= 4) || max / 4;
+    const teto = Math.ceil(max / passo) * passo;
+    const y = (v) => topo + (H - topo - base) * (1 - v / teto);
+    const larguraGrupo = (W - esq - dir) / meses.length;
+    const bw = Math.min(26, larguraGrupo / 3.2);
+    const barra = (x, v, cor) => {
+      const yy = y(v), h = H - base - yy, r = Math.min(4, h, bw / 2);
+      if (h <= 0) return '';
+      return `<path fill="${cor}" d="M${x},${H - base} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${H - base} Z"/>`;
+    };
+    let grade = '';
+    for (let v = 0; v <= teto + 1e-9; v += passo) {
+      grade += `<line x1="${esq}" x2="${W - dir}" y1="${y(v)}" y2="${y(v)}" class="g-grade"/><text x="${esq - 8}" y="${y(v) + 4}" class="g-eixo" text-anchor="end">${brlCurto(v)}</text>`;
+    }
+    const atual = hoje().slice(0, 7);
+    const grupos = meses.map((m, i) => {
+      const cx = esq + larguraGrupo * i + larguraGrupo / 2;
+      const ym = m.mes.slice(0, 7);
+      const tip = `${MES_CURTO[Number(ym.slice(5, 7)) - 1]}/${ym.slice(0, 4)}|Receita ${brl(m.receita)}|Custos ${brl(m.custos)}|Lucro ${brl(m.lucro)}|Cada sócio ${brl(m.lucro_por_socio)}`;
+      return `<g class="g-mes" data-tip="${esc(tip)}">
+        <rect x="${cx - larguraGrupo / 2}" y="${topo}" width="${larguraGrupo}" height="${H - topo}" fill="transparent"/>
+        ${barra(cx - bw - 1, Number(m.receita), 'var(--escuro)')}${barra(cx + 1, Number(m.custos), '#b4b4ba')}
+        <text x="${cx}" y="${H - 8}" text-anchor="middle" class="g-eixo ${ym === atual ? 'g-atual' : ''}">${MES_CURTO[Number(ym.slice(5, 7)) - 1]}</text></g>`;
+    }).join('');
+    return `<div class="grafico" role="img" aria-label="Receita e custos dos últimos ${meses.length} meses">
+      <div class="legenda"><span><i style="background:var(--escuro)"></i>Receita</span><span><i style="background:#b4b4ba"></i>Custos</span></div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%">${grade}${grupos}</svg><div class="g-tip" hidden></div></div>`;
+  }
+  document.addEventListener('mousemove', (e) => {
+    const g = e.target.closest && e.target.closest('.g-mes');
+    const tip = document.querySelector('.grafico .g-tip');
+    if (!tip) return;
+    if (!g) { tip.hidden = true; return; }
+    const [t, ...linhas] = g.dataset.tip.split('|');
+    tip.innerHTML = `<strong>${esc(t)}</strong>${linhas.map((l) => `<div>${esc(l)}</div>`).join('')}`;
+    const caixa = tip.parentElement.getBoundingClientRect();
+    tip.hidden = false;
+    tip.style.left = `${Math.min(e.clientX - caixa.left + 12, caixa.width - tip.offsetWidth - 4)}px`;
+    tip.style.top = `${Math.max(0, e.clientY - caixa.top - tip.offsetHeight - 10)}px`;
+  });
+
+  // ---------------------------------------------------------------
+  // tela: dashboard
+  // ---------------------------------------------------------------
+  async function telaDashboard() {
+    titulo('Dashboard', '<button class="btn btn-escuro" data-acao="nova-cobranca">+ Cobrança</button>');
+    const ym = hoje().slice(0, 7);
+    const [res, hist, doMes, atrasadas] = await Promise.all([
+      API.painelResumo(), API.resumoMensal(`${somaMes(ym, -5)}-01`, fimMes(ym)),
+      API.listarCobrancas({ de: `${ym}-01`, ate: fimMes(somaMes(ym, 1)) }), API.listarCobrancas({ situacao: 'atrasado' }), socios()
+    ]);
+    const err = res.error || hist.error || doMes.error || atrasadas.error;
+    if (err) { conteudo.innerHTML = `<div class="cartao">${falha(err)}</div>`; return; }
+    const r = res.data;
+    const nomes = (estado.socios || []).map((s) => s.nome).join(' e ') || 'cada sócio';
+    estado.calCobrancas = doMes.data.filter((k) => k.vencimento.startsWith(ym));
+    const proximos = [...atrasadas.data, ...doMes.data.filter((k) => k.situacao === 'pendente')].slice(0, 8);
+    estado.cobrancas = [...atrasadas.data, ...doMes.data];
+
+    conteudo.innerHTML = `
+      <div class="kpis">
+        <div class="kpi escuro"><span>Lucro de ${esc(MESES[Number(ym.slice(5)) - 1])}</span><strong>${brl(r.lucro)}</strong>${variacao(r.lucro, r.lucro_mes_anterior)}</div>
+        <div class="kpi"><span>Para cada sócio (÷ ${esc(r.numero_socios)})</span><strong>${brl(r.lucro_por_socio)}</strong><small class="sub">${esc(nomes)}</small></div>
+        <div class="kpi"><span>Recebido no mês</span><strong>${brl(r.receita)}</strong>${variacao(r.receita, r.receita_mes_anterior)}</div>
+        <div class="kpi ${r.atrasado_qtd ? 'alerta' : ''}"><span>Atrasado</span><strong>${brl(r.atrasado_total)}</strong><small class="sub">${r.atrasado_qtd} cobrança(s)</small></div>
+      </div>
+      <div class="grade-dash">
+        <div class="cartao"><div class="cartao-cab"><h2>Receita x custos</h2><a class="btn-icone" href="#/custos" aria-label="Ver custos e lucro">↗</a></div>
+          ${graficoBarras(hist.data)}</div>
+        <div class="cartao" id="calendario">${calendario(ym)}</div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>A receber no mês</span><strong>${brl(r.a_receber_mes)}</strong></div>
+        <div class="kpi"><span>Custos do mês</span><strong>${brl(r.custos)}</strong>${variacao(r.custos, r.custos_mes_anterior, true)}</div>
+        <div class="kpi"><span>Receita recorrente / mês</span><strong>${brl(r.receita_recorrente_mensal)}</strong></div>
+        <div class="kpi"><span>Clientes ativos</span><strong>${esc(r.clientes_ativos)}</strong><small class="sub">${esc(r.clientes_novos_mes)} novo(s) este mês</small></div>
+      </div>
+      <div class="cartao"><div class="cartao-cab"><h2>Próximos pagamentos</h2><a class="btn btn-claro btn-p" href="#/cobrancas">Ver todas</a></div>
+        ${proximos.length ? tabelaCobrancas(proximos, true) : vazio('Nada pendente. Tudo em dia.')}</div>`;
+  }
+  function calendario(ym) {
+    const ano = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    const primeiro = new Date(ano, m - 1, 1).getDay(); // 0 = domingo
+    const dias = new Date(ano, m, 0).getDate();
+    const porDia = {};
+    for (const k of estado.calCobrancas || []) (porDia[Number(k.vencimento.slice(8, 10))] ||= []).push(k);
+    const hj = hoje();
+    let celulas = '';
+    for (let i = 0; i < primeiro; i++) celulas += '<span></span>';
+    for (let d = 1; d <= dias; d++) {
+      const iso = `${ym}-${String(d).padStart(2, '0')}`;
+      const ks = porDia[d] || [];
+      const tipo = ks.some((k) => k.situacao === 'atrasado') ? 'atrasado' : ks.some((k) => k.situacao === 'pendente') ? 'pendente' : ks.length ? 'pago' : '';
+      celulas += `<button class="dia ${iso === hj ? 'hoje' : ''} ${estado.diaCal === iso ? 'escolhido' : ''}" data-acao="dia-cal" data-dia="${iso}"
+        aria-label="${d}${ks.length ? `, ${ks.length} vencimento(s)` : ''}">${d}${tipo ? `<i class="ponto ponto-${tipo}"></i>` : ''}</button>`;
+    }
+    const alvo = estado.diaCal;
+    const lista = alvo ? (estado.calCobrancas || []).filter((k) => k.vencimento === alvo)
+                       : (estado.calCobrancas || []).filter((k) => k.situacao !== 'cancelado' && k.situacao !== 'pago' && k.vencimento >= hj).slice(0, 4);
+    return `<div class="cartao-cab"><h2>${esc(nomeMes(ym).replace(/^./, (c) => c.toUpperCase()))}</h2></div>
+      <div class="cal">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<span class="cal-sem">${x}</span>`).join('')}${celulas}</div>
+      <div class="cal-leg"><span><i class="ponto ponto-pendente"></i>A vencer</span><span><i class="ponto ponto-atrasado"></i>Atrasado</span><span><i class="ponto ponto-pago"></i>Pago</span></div>
+      <h3 class="cal-tit">${alvo ? `Vencimentos em ${esc(data(alvo))}` : 'Próximos vencimentos'}</h3>
+      ${lista.length ? `<div class="lista">${lista.map((k) => `<div class="cal-item"><div><div class="forte">${esc(k.cliente_nome)}</div>
+        <div class="sub">${esc(data(k.vencimento))} · ${esc(k.descricao)}</div></div><div class="num"><div class="forte">${brl(k.valor)}</div>${selo(k.situacao)}</div></div>`).join('')}</div>`
+        : '<p class="sub">Nenhum vencimento.</p>'}`;
+  }
+
+  // ---------------------------------------------------------------
+  // tela: manutenções
+  // ---------------------------------------------------------------
+  const camposManutencao = (clientes, nova) => [
+    { n: 'cliente_id', l: 'Cliente', t: 'select', req: true, op: [['', 'Escolha...'], ...clientes.map((c) => [c.id, c.nome])] },
+    { n: 'projeto_id', l: 'Site', t: 'select', op: [['', 'Nenhum'], ...clientes.flatMap((c) => (c.projetos || []).map((p) => [p.id, `${c.nome} · ${p.nome}`]))] },
+    { n: 'titulo', l: 'O que foi feito', req: true, cheio: true, ph: 'Trocar banner, corrigir formulário...' },
+    { n: 'descricao', l: 'Detalhes', t: 'textarea', cheio: true },
+    { n: 'data', l: 'Data', t: 'date', req: true, padrao: hoje() },
+    { n: 'horas', l: 'Horas gastas', t: 'number', attrs: 'min="0"' },
+    { n: 'valor', l: 'Valor (R$)', t: 'number', padrao: 0, attrs: 'min="0"' },
+    ...(nova ? [
+      { n: 'vencimento', l: 'Vencimento da cobrança', t: 'date', padrao: new Date(Date.now() + 7 * 864e5).toLocaleDateString('sv-SE') },
+      { n: 'cobrar', l: 'Criar cobrança avulsa com esse valor', t: 'checkbox', cheio: true }
+    ] : [])
+  ];
+  async function telaManutencoes() {
+    titulo('Manutenções', '<button class="btn btn-escuro" data-acao="nova-manutencao">+ Manutenção</button>');
+    const [cr] = await Promise.all([clientesTodos(), socios()]);
+    if (cr.error) { conteudo.innerHTML = `<div class="cartao">${falha(cr.error)}</div>`; return; }
+    const ym = estado.mesMan;
+    conteudo.innerHTML = `
+      <div class="filtros">
+        <select id="cliente-man" aria-label="Filtrar por cliente" style="max-width:260px;border-radius:999px">
+          <option value="">Todos os clientes</option>
+          ${cr.data.map((c) => `<option value="${esc(c.id)}" ${estado.clienteMan === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}
+        </select>
+        <span style="flex:1"></span>${navMes('mes-man', ym)}
+      </div>
+      <div class="kpis" id="kpis-man"></div>
+      <div class="cartao" id="lista-man">${carregando()}</div>`;
+    $('#cliente-man').addEventListener('change', (e) => { estado.clienteMan = e.target.value; render(); });
+    const { data: lista, error } = await API.listarManutencoes({ de: `${ym}-01`, ate: fimMes(ym), cliente_id: estado.clienteMan || undefined });
+    if (error) { $('#lista-man').innerHTML = falha(error); return; }
+    estado.manutencoes = lista;
+    const horas = lista.reduce((s, m) => s + Number(m.horas || 0), 0);
+    const porSocio = (estado.socios || []).map((s) => `${s.nome}: ${lista.filter((m) => m.feito_por === s.user_id).length}`).join(' · ');
+    $('#kpis-man').innerHTML = `
+      <div class="kpi escuro"><span>Manutenções no mês</span><strong>${lista.length}</strong><small>${esc(porSocio)}</small></div>
+      <div class="kpi"><span>Horas</span><strong>${horas.toLocaleString('pt-BR')}</strong></div>
+      <div class="kpi"><span>Valor cobrado</span><strong>${brl(lista.reduce((s, m) => s + Number(m.valor || 0), 0))}</strong></div>
+      <div class="kpi"><span>Sem cobrança</span><strong>${lista.filter((m) => !Number(m.valor)).length}</strong></div>`;
+    $('#lista-man').innerHTML = tabelaManutencoes(lista, true);
+  }
+  function tabelaManutencoes(lista, comCliente) {
+    if (!lista.length) return vazio('Nenhuma manutenção registrada.');
+    return `<div class="tabela-wrap"><table class="resp">
+      <thead><tr><th>Data</th>${comCliente ? '<th>Cliente</th>' : ''}<th>O que foi feito</th><th>Quem fez</th><th class="num">Horas</th><th class="num">Valor</th><th class="num"></th></tr></thead>
+      <tbody>${lista.map((m) => `<tr>
+        <td>${esc(data(m.data))}</td>
+        ${comCliente ? `<td><a class="forte" href="#/clientes/${esc(m.cliente_id)}">${esc(m.clientes?.nome)}</a>${m.projetos?.nome ? `<div class="sub">${esc(m.projetos.nome)}</div>` : ''}</td>` : ''}
+        <td data-r="full"><div class="forte">${esc(m.titulo)}</div>${m.descricao ? `<div class="sub">${esc(m.descricao)}</div>` : ''}</td>
+        <td>${esc(nomeSocio(m.feito_por))}</td>
+        <td class="num">${m.horas ? esc(Number(m.horas).toLocaleString('pt-BR')) + 'h' : ''}</td>
+        <td class="num">${Number(m.valor) ? brl(m.valor) : '<span class="sub">—</span>'}${m.cobrancas?.status ? `<div>${selo(m.cobrancas.status)}</div>` : ''}</td>
+        <td class="num"><button class="btn btn-claro btn-p" data-acao="editar-manutencao" data-id="${esc(m.id)}">Editar</button></td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+  async function formManutencao(m = {}, clienteFixo) {
+    const cr = await clientesTodos();
+    if (cr.error) { toast(cr.error.message, 'erro'); return; }
+    const defs = camposManutencao(cr.data, !m.id);
+    const valores = { ...m, cliente_id: m.cliente_id || clienteFixo || '' };
+    abrirJanela(m.id ? 'Editar manutenção' : 'Nova manutenção', formHtml(campos(defs, valores)
+      + (m.id ? '<div class="cheio"><button type="button" class="link" data-acao="apagar-manutencao">Apagar esta manutenção</button></div>' : '')), async (form) => {
+      const dados = lerForm(form, defs);
+      const { error } = m.id ? await API.salvarManutencao({ ...dados, id: m.id }) : await API.registrarManutencao(dados);
+      if (error) return mostrarErro(form, error);
+      toast(dados.cobrar ? 'Manutenção e cobrança criadas.' : 'Manutenção salva.'); render();
+    });
+    estado.manutencaoEditando = m;
+  }
+
+  // ---------------------------------------------------------------
+  // tela: custos e lucro
+  // ---------------------------------------------------------------
+  const camposCusto = (clientes) => [
+    { n: 'descricao', l: 'Descrição', req: true, cheio: true, ph: 'Domínio, plugin, anúncio...' },
+    { n: 'categoria', l: 'Categoria', t: 'select', op: opcoes(ROTULOS.categoria_custo), padrao: 'outro' },
+    { n: 'valor', l: 'Valor (R$)', t: 'number', req: true, attrs: 'min="0.01"' },
+    { n: 'data', l: 'Data', t: 'date', req: true, padrao: hoje() },
+    { n: 'cliente_id', l: 'Cliente (se for custo de um cliente)', t: 'select', op: [['', 'FiriDev (geral)'], ...clientes.map((c) => [c.id, c.nome])] },
+    { n: 'observacoes', l: 'Observações', t: 'textarea', cheio: true }
+  ];
+  const camposCustoFixo = (clientes) => [
+    { n: 'descricao', l: 'Descrição', req: true, cheio: true, ph: 'Netlify Pro, Supabase, Canva...' },
+    { n: 'categoria', l: 'Categoria', t: 'select', op: opcoes(ROTULOS.categoria_custo), padrao: 'ferramenta' },
+    { n: 'valor', l: 'Valor (R$)', t: 'number', req: true, attrs: 'min="0.01"' },
+    { n: 'intervalo_meses', l: 'Repete', t: 'select', op: opcoes(ROTULOS.intervalo) },
+    { n: 'dia_vencimento', l: 'Dia', t: 'number', req: true, padrao: 1, attrs: 'min="1" max="31"' },
+    { n: 'cliente_id', l: 'Cliente (opcional)', t: 'select', op: [['', 'FiriDev (geral)'], ...clientes.map((c) => [c.id, c.nome])] },
+    { n: 'inicio', l: 'Começa em', t: 'date', padrao: hoje() },
+    { n: 'fim', l: 'Termina em (opcional)', t: 'date' },
+    { n: 'ativo', l: 'Ativo (lança sozinho todo período)', t: 'checkbox', padrao: true, cheio: true },
+    { n: 'observacoes', l: 'Observações', t: 'textarea', cheio: true }
+  ];
+  async function telaCustos() {
+    const ym = estado.mesCus;
+    titulo('Custos e lucro', `<button class="btn btn-claro" data-acao="novo-custo-fixo">+ Custo fixo</button>
+      <button class="btn btn-escuro" data-acao="novo-custo">+ Custo</button>`);
+    const ano = ym.slice(0, 4);
+    const [mesR, anoR, custosR, fixosR, porCli, cr] = await Promise.all([
+      API.resumoMensal(`${ym}-01`, fimMes(ym)), API.resumoMensal(`${ano}-01-01`, `${ano}-12-31`),
+      API.listarCustos({ de: `${ym}-01`, ate: fimMes(ym) }), API.listarCustosRecorrentes(),
+      API.lucroPorCliente(`${ym}-01`, fimMes(ym)), clientesTodos(), socios()
+    ]);
+    const err = mesR.error || anoR.error || custosR.error || fixosR.error || porCli.error || cr.error;
+    if (err) { conteudo.innerHTML = `<div class="cartao">${falha(err)}</div>`; return; }
+    const r = mesR.data[0] || { receita: 0, custos: 0, lucro: 0, lucro_por_socio: 0 };
+    estado.custos = custosR.data;
+    estado.custosFixos = fixosR.data;
+    const tot = anoR.data.reduce((a, m) => ({ receita: a.receita + Number(m.receita), custos: a.custos + Number(m.custos), lucro: a.lucro + Number(m.lucro), socio: a.socio + Number(m.lucro_por_socio) }), { receita: 0, custos: 0, lucro: 0, socio: 0 });
+
+    conteudo.innerHTML = `
+      <div class="filtros"><span style="flex:1"></span>${navMes('mes-cus', ym)}</div>
+      <div class="kpis">
+        <div class="kpi"><span>Recebido</span><strong>${brl(r.receita)}</strong></div>
+        <div class="kpi"><span>Custos</span><strong>${brl(r.custos)}</strong></div>
+        <div class="kpi ${Number(r.lucro) < 0 ? 'alerta' : ''}"><span>Lucro</span><strong>${brl(r.lucro)}</strong></div>
+        <div class="kpi escuro"><span>Cada sócio leva</span><strong>${brl(r.lucro_por_socio)}</strong>
+          <small>${(estado.socios || []).map((s) => esc(s.nome)).join(' · ')}</small></div>
+      </div>
+      <div class="grade-2">
+        <div class="cartao"><div class="cartao-cab"><h2>Custos do mês</h2></div>
+          ${custosR.data.length ? `<div class="lista">${custosR.data.map((c) => `<div class="item"><div class="item-info">
+            <div class="forte">${esc(c.descricao)}</div>
+            <div class="sub">${esc(data(c.data))} · ${esc(ROTULOS.categoria_custo[c.categoria] || c.categoria)}${c.clientes?.nome ? ` · ${esc(c.clientes.nome)}` : ''}${c.custo_recorrente_id ? ' · fixo' : ''}</div>
+            </div><strong>${brl(c.valor)}</strong><button class="btn btn-claro btn-p" data-acao="editar-custo" data-id="${esc(c.id)}">Editar</button></div>`).join('')}</div>`
+            : vazio('Nenhum custo neste mês.')}</div>
+        <div class="cartao"><div class="cartao-cab"><h2>Custos fixos</h2></div>
+          ${fixosR.data.length ? `<div class="lista">${fixosR.data.map((c) => `<div class="item"><div class="item-info">
+            <div class="forte">${esc(c.descricao)} ${c.ativo ? '' : selo('encerrado', { encerrado: 'Parado' })}</div>
+            <div class="sub">${esc(ROTULOS.intervalo[c.intervalo_meses])}, dia ${esc(c.dia_vencimento)}${c.clientes?.nome ? ` · ${esc(c.clientes.nome)}` : ''}</div>
+            </div><strong>${brl(c.valor)}</strong><button class="btn btn-claro btn-p" data-acao="editar-custo-fixo" data-id="${esc(c.id)}">Editar</button></div>`).join('')}</div>`
+            : vazio('Cadastre aqui o que você paga todo mês (hospedagem, ferramentas). Eles entram sozinhos nos custos.')}</div>
+      </div>
+      <div class="cartao"><div class="cartao-cab"><h2>Lucro por cliente no mês</h2></div>
+        ${porCli.data.length ? `<div class="tabela-wrap"><table class="resp"><thead><tr><th>Cliente</th><th class="num">Recebido</th><th class="num">Custos</th><th class="num">Lucro</th></tr></thead>
+          <tbody>${porCli.data.map((x) => `<tr><td><a class="forte" href="#/clientes/${esc(x.cliente_id)}">${esc(x.cliente_nome)}</a></td>
+            <td class="num">${brl(x.receita)}</td><td class="num">${brl(x.custos)}</td><td class="num forte">${brl(x.lucro)}</td></tr>`).join('')}</tbody></table></div>`
+          : vazio('Nenhum recebimento ou custo de cliente neste mês.')}
+        <p class="sub" style="margin:12px 0 0">Custos gerais da FiriDev (sem cliente) entram no lucro do mês, mas não aparecem aqui.</p></div>
+      <div class="cartao"><div class="cartao-cab"><h2>Resumo de ${esc(ano)}</h2></div>
+        <div class="tabela-wrap"><table><thead><tr><th>Mês</th><th class="num">Recebido</th><th class="num">Custos</th><th class="num">Lucro</th><th class="num">Cada sócio</th></tr></thead>
+          <tbody>${anoR.data.map((m) => `<tr ${m.mes.slice(0, 7) === ym ? 'class="linha-atual"' : ''}><td>${esc(MESES[Number(m.mes.slice(5, 7)) - 1].replace(/^./, (c) => c.toUpperCase()))}</td>
+            <td class="num">${brl(m.receita)}</td><td class="num">${brl(m.custos)}</td><td class="num">${brl(m.lucro)}</td><td class="num forte">${brl(m.lucro_por_socio)}</td></tr>`).join('')}
+            <tr class="linha-total"><td>Total</td><td class="num">${brl(tot.receita)}</td><td class="num">${brl(tot.custos)}</td><td class="num">${brl(tot.lucro)}</td><td class="num">${brl(tot.socio)}</td></tr>
+          </tbody></table></div></div>`;
+  }
+  function formCusto(c = {}) {
+    const defs = camposCusto(estado.listaClientes || []);
+    abrirJanela(c.id ? 'Editar custo' : 'Novo custo', formHtml(campos(defs, c)
+      + (c.id ? '<div class="cheio"><button type="button" class="link" data-acao="apagar-custo">Apagar este custo</button></div>' : '')), async (form) => {
+      const { error } = await API.salvarCusto({ ...lerForm(form, defs), id: c.id });
+      if (error) return mostrarErro(form, error);
+      toast('Custo salvo.'); render();
+    });
+    estado.custoEditando = c;
+  }
+  function formCustoFixo(c = {}) {
+    const defs = camposCustoFixo(estado.listaClientes || []);
+    abrirJanela(c.id ? 'Editar custo fixo' : 'Novo custo fixo', formHtml(campos(defs, c) + `<p class="sub cheio">${c.id
+      ? 'Mudanças valem do mês atual em diante. Custos de meses passados não mudam.'
+      : 'O custo deste mês e o do próximo são lançados na hora.'}</p>`), async (form) => {
+      const { error } = await API.salvarCustoRecorrente({ ...lerForm(form, defs), id: c.id });
+      if (error) return mostrarErro(form, error);
+      toast('Custo fixo salvo.'); render();
+    });
+  }
+
+  // ---------------------------------------------------------------
   // ações (cliques)
   // ---------------------------------------------------------------
   const acharCob = (id) => (estado.cobrancas || []).find((k) => k.id === id);
@@ -647,7 +961,34 @@
       const s = await senhaDe(el.dataset.id);
       el.disabled = false;
       if (s != null) copiar(s);
-    }
+    },
+
+    'dia-cal': (el) => {
+      estado.diaCal = estado.diaCal === el.dataset.dia ? null : el.dataset.dia;
+      $('#calendario').innerHTML = calendario(el.dataset.dia.slice(0, 7));
+    },
+    'mes-man': (el) => { estado.mesMan = somaMes(estado.mesMan, Number(el.dataset.n)); render(); },
+    'nova-manutencao': (el) => formManutencao({}, el.dataset.cliente),
+    'editar-manutencao': (el) => formManutencao((estado.manutencoes || []).find((m) => m.id === el.dataset.id)),
+    async 'apagar-manutencao'() {
+      const m = estado.manutencaoEditando;
+      if (!await confirmar('Apagar manutenção', `Apagar "${m.titulo}"? Se gerou cobrança, ela continua em Cobranças.`, 'Apagar')) return;
+      const { error } = await API.apagarManutencao(m.id);
+      if (error) { toast(error.message, 'erro'); return; }
+      toast('Manutenção apagada.'); render();
+    },
+    'mes-cus': (el) => { estado.mesCus = somaMes(estado.mesCus, Number(el.dataset.n)); render(); },
+    'novo-custo': () => formCusto(),
+    'editar-custo': (el) => formCusto(estado.custos.find((c) => c.id === el.dataset.id)),
+    async 'apagar-custo'() {
+      const c = estado.custoEditando;
+      if (!await confirmar('Apagar custo', `Apagar "${c.descricao}" de ${brl(c.valor)}?`, 'Apagar')) return;
+      const { error } = await API.apagarCusto(c.id);
+      if (error) { toast(error.message, 'erro'); return; }
+      toast('Custo apagado.'); render();
+    },
+    'novo-custo-fixo': () => formCustoFixo(),
+    'editar-custo-fixo': (el) => formCustoFixo(estado.custosFixos.find((c) => c.id === el.dataset.id))
   };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-acao]');

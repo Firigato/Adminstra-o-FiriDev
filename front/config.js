@@ -2,6 +2,6 @@
 // Nunca coloque a chave service_role neste arquivo.
 // Enquanto estiver "COLE_...", o painel abre em modo prévia com dados de exemplo.
 const CONFIG = {
-  SUPABASE_URL: 'COLE_A_URL',
-  SUPABASE_PUBLISHABLE_KEY: 'COLE_A_CHAVE_PUBLICAVEL'
+  SUPABASE_URL: 'https://rhnfmurljoynhrgxpgha.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_1rsz39agkmSAw9Tp9qZhiw_APdRY3dp'
 };

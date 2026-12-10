@@ -19,7 +19,7 @@ e qualquer e-mail/senha entra.
 | `api.js` | Todas as chamadas ao banco, sempre `{ data, error }`. Também tem os dados do modo prévia |
 | `app.js` | Telas e ações |
 
-## Telas desta etapa
+## Telas
 
 - **Login**: e-mail e senha do Supabase Auth. Só entra quem está na tabela `admins`.
 - **Clientes**: busca, filtro por status, cadastro completo e ficha com sites, mensalidades, cobranças e acessos.
@@ -27,7 +27,10 @@ e qualquer e-mail/senha entra.
   e botão "Cobrar" que abre o WhatsApp do cliente com a mensagem pronta.
 - **Acessos**: cofre com busca e filtro por cliente; ver e copiar senha (fica registrado), usuário e link.
 
-Dashboard, Manutenções e Custos e lucro aparecem no menu como "em breve" (etapa 3).
+- **Dashboard**: lucro do mês e quanto vai para cada sócio (lucro ÷ 2), recebido, atrasado, gráfico receita x custos
+  dos últimos 6 meses (passe o mouse para ver os valores), calendário de vencimentos e próximos pagamentos.
+- **Manutenções**: histórico por mês e por cliente, quem fez, horas e valor; pode criar a cobrança junto.
+- **Custos e lucro**: custos do mês, custos fixos (lançados sozinhos), lucro por cliente e resumo do ano com a parte de cada sócio.
 
 ## Testar localmente
 
