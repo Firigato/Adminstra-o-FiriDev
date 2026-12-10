@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel FiriDev</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="aviso-demo" class="aviso-demo" hidden>
+    Modo prévia: dados de exemplo. Preencha o <code>config.js</code> para usar o Supabase de verdade.
+  </div>
+
+  <!-- Login -->
+  <main id="tela-login" class="login" hidden>
+    <form id="form-login" class="login-card" novalidate>
+      <div class="logo">FiriDev<span>.</span></div>
+      <h1>Entrar no painel</h1>
+      <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+      <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
+      <p class="erro" id="erro-login" role="alert"></p>
+      <button class="btn btn-escuro btn-largo" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <div id="app" class="app" hidden>
+    <aside class="lateral" id="lateral">
+      <div class="logo">FiriDev<span>.</span></div>
+      <nav class="menu" aria-label="Menu principal">
+        <a href="#/dashboard" data-rota="dashboard"><span class="ic" aria-hidden="true">▦</span>Dashboard<small>em breve</small></a>
+        <a href="#/clientes" data-rota="clientes"><span class="ic" aria-hidden="true">☺</span>Clientes</a>
+        <a href="#/cobrancas" data-rota="cobrancas"><span class="ic" aria-hidden="true">$</span>Cobranças</a>
+        <a href="#/acessos" data-rota="acessos"><span class="ic" aria-hidden="true">⚿</span>Acessos</a>
+        <a href="#/manutencoes" data-rota="manutencoes"><span class="ic" aria-hidden="true">⚒</span>Manutenções<small>em breve</small></a>
+        <a href="#/custos" data-rota="custos"><span class="ic" aria-hidden="true">↘</span>Custos e lucro<small>em breve</small></a>
+      </nav>
+      <div class="lateral-pe">
+        <div class="eu"><span class="avatar" id="avatar"></span><span id="nome-socio"></span></div>
+        <button class="btn btn-claro btn-largo" data-acao="sair">Sair</button>
+      </div>
+    </aside>
+    <div class="fundo-menu" data-acao="fechar-menu"></div>
+
+    <div class="principal">
+      <header class="topo">
+        <button class="btn-icone so-celular" data-acao="abrir-menu" aria-label="Abrir menu">☰</button>
+        <h1 id="titulo"></h1>
+        <div id="topo-acoes" class="topo-acoes"></div>
+      </header>
+      <section id="conteudo" class="conteudo" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <!-- Janela (modal) reutilizável -->
+  <dialog id="janela" class="janela">
+    <div class="janela-cab"><h2 id="janela-titulo"></h2><button class="btn-icone" data-acao="fechar-janela" aria-label="Fechar">✕</button></div>
+    <div id="janela-corpo"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
