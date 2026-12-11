@@ -1,4 +1,4 @@
-// Tema claro/escuro: guarda a escolha no aparelho; sem escolha, segue o sistema.
+// Tema claro/escuro: claro por padrão; a escolha fica salva no aparelho.
 export type Tema = 'claro' | 'escuro'
 const CHAVE = 'firidev-tema'
 
@@ -16,11 +16,5 @@ export function aplicarTema(t: Tema, salvar = false) {
 export function iniciarTema() {
   let salvo: string | null = null
   try { salvo = localStorage.getItem(CHAVE) } catch { /* modo privado */ }
-  const sistema = window.matchMedia('(prefers-color-scheme: dark)')
-  aplicarTema(salvo === 'escuro' || salvo === 'claro' ? salvo : sistema.matches ? 'escuro' : 'claro')
-  sistema.addEventListener('change', (e) => {
-    let s: string | null = null
-    try { s = localStorage.getItem(CHAVE) } catch { /* */ }
-    if (!s) aplicarTema(e.matches ? 'escuro' : 'claro')
-  })
+  aplicarTema(salvo === 'escuro' ? 'escuro' : 'claro')
 }
