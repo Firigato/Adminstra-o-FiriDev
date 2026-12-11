@@ -1,6 +1,6 @@
 // Peças de interface do painel, em cima dos componentes Liquid Glass.
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { GlassButton, GlassCard, type GlassButtonProps } from '@/components/liquid-glass'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
+import { GlassButton, type GlassButtonProps } from '@/components/liquid-glass'
 import {
   GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog'
@@ -17,9 +17,16 @@ export function Fundo() {
 }
 
 // ---------------------------------------------------------------- cartões
+// Painel de vidro só em CSS. Sobre o fundo liso, o vidro WebGL não muda nada na tela, mas
+// refaz uma "foto" da página a cada troca de tela ou rolagem, e é isso que travava.
+const SOMBRA = 'shadow-[0_16px_36px_rgba(0,0,0,.08),0_26px_56px_rgba(0,0,0,.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,.35)]'
+export const VIDRO = `relative border border-black/[.04] bg-white/90 dark:border-white/30 dark:bg-[#232325] ${SOMBRA}`
+export function Vidro({ className = '', children, ...p }: { className?: string; children?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  return <div className={`${VIDRO} ${className}`} {...p}>{children}</div>
+}
 export function Cartao({ titulo, acao, children, className = '' }: { titulo?: ReactNode; acao?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <GlassCard className={`min-w-0 rounded-[28px] p-5 text-tinta sm:p-6 ${className}`}>
+    <Vidro className={`min-w-0 rounded-[28px] p-5 text-tinta sm:p-6 ${className}`}>
       {(titulo || acao) && (
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
           {titulo && <h2 className="mr-auto text-[17px] font-semibold tracking-tight">{titulo}</h2>}
@@ -27,20 +34,19 @@ export function Cartao({ titulo, acao, children, className = '' }: { titulo?: Re
         </div>
       )}
       {children}
-    </GlassCard>
+    </Vidro>
   )
 }
 
 export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactNode; valor: ReactNode; extra?: ReactNode; destaque?: boolean; alerta?: boolean }) {
   return (
-    <GlassCard
-      material={destaque ? 'tinted' : 'clear'}
-      className={`grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? 'bg-tinta/90 text-contra' : 'text-tinta'}`}
+    <div
+      className={`grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
     >
       <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
       <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}>{valor}</strong>
       {extra && <small className={`text-xs ${destaque ? 'text-contra/60' : 'text-tinta/50'}`}>{extra}</small>}
-    </GlassCard>
+    </div>
   )
 }
 

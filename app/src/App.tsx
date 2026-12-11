@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { GlassCard, GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { API } from '@/lib/api'
-import { Botao, BotaoTema, Confirmacao, Fundo, JanelaHost } from "@/ui"
+import { Botao, BotaoTema, Confirmacao, Vidro, Fundo, JanelaHost } from "@/ui"
 import { Dashboard } from '@/pages/Dashboard'
 import { Clientes, FichaCliente } from '@/pages/Clientes'
 import { Cobrancas } from '@/pages/Cobrancas'
@@ -69,7 +69,7 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
   return (
     <main className="relative grid min-h-dvh place-items-center p-5">
       <BotaoTema className="absolute top-4 right-4" />
-      <GlassCard className="w-full max-w-[400px] rounded-[34px] p-8 text-tinta">
+      <Vidro className="w-full max-w-[400px] rounded-[34px] p-8 text-tinta">
         <form onSubmit={enviar} className="grid gap-4">
           <div className="text-[28px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
           <h1 className="text-2xl font-bold tracking-tight">Entrar no painel</h1>
@@ -82,7 +82,7 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
           <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
           <Botao tom="principal" size="lg" type="submit" disabled={enviando} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
         </form>
-      </GlassCard>
+      </Vidro>
     </main>
   )
 }
@@ -107,7 +107,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
   }[rota.nome]
 
   const lateral = (
-    <GlassCard className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
+    <Vidro className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
       <div className="px-1 text-[27px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
       <GlassTabs
         aria-label="Menu"
@@ -129,7 +129,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
           <BotaoTema />
         </div>
       </div>
-    </GlassCard>
+    </Vidro>
   )
 
   return (
