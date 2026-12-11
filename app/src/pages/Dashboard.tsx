@@ -76,28 +76,28 @@ export function GraficoBarras({ meses }: { meses: Mes[] }) {
   const m = dica ? meses[dica.i] : null
   return (
     <div className="relative" role="img" aria-label={`Receita e custos dos últimos ${meses.length} meses`} onMouseLeave={() => setDica(null)}>
-      <div className="mb-2 flex gap-4 text-[13px] text-white/60">
-        <span><i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-[#f4f4f6]" />Receita</span>
+      <div className="mb-2 flex gap-4 text-[13px] text-tinta/60">
+        <span><i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-tinta" />Receita</span>
         <span><i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-[#6b6e78]" />Custos</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="block overflow-visible">
-        {linhas.map((v) => <g key={v}><line x1={esq} x2={W - dir} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,.07)" />
-          <text x={esq - 8} y={y(v) + 4} textAnchor="end" className="fill-white/45 text-[12px]">{curto(v)}</text></g>)}
+        {linhas.map((v) => <g key={v}><line x1={esq} x2={W - dir} y1={y(v)} y2={y(v)} stroke="rgb(var(--tinta-rgb)/.07)" />
+          <text x={esq - 8} y={y(v) + 4} textAnchor="end" className="fill-tinta/45 text-[12px]">{curto(v)}</text></g>)}
         {meses.map((mm, i) => {
           const cx = esq + lg * i + lg / 2
           const k = mm.mes.slice(0, 7)
           return (
             <g key={mm.mes} onMouseMove={(e) => { const b = (e.currentTarget.ownerSVGElement!.parentElement!).getBoundingClientRect(); setDica({ i, x: e.clientX - b.left, y: e.clientY - b.top }) }}
               onClick={(e) => { const b = (e.currentTarget.ownerSVGElement!.parentElement!).getBoundingClientRect(); setDica({ i, x: e.clientX - b.left, y: e.clientY - b.top }) }}>
-              <rect x={cx - lg / 2} y={topo} width={lg} height={H - topo} fill={dica?.i === i ? 'rgba(255,255,255,.05)' : 'transparent'} rx={10} />
-              {barra(cx - bw - 1, Number(mm.receita), '#f4f4f6')}{barra(cx + 1, Number(mm.custos), '#6b6e78')}
-              <text x={cx} y={H - 8} textAnchor="middle" className={`text-[12px] ${k === atual ? 'fill-white font-bold' : 'fill-white/45'}`}>{MES_CURTO[Number(k.slice(5, 7)) - 1]}</text>
+              <rect x={cx - lg / 2} y={topo} width={lg} height={H - topo} fill={dica?.i === i ? 'rgb(var(--tinta-rgb)/.05)' : 'transparent'} rx={10} />
+              {barra(cx - bw - 1, Number(mm.receita), 'var(--tinta)')}{barra(cx + 1, Number(mm.custos), '#6b6e78')}
+              <text x={cx} y={H - 8} textAnchor="middle" className={`text-[12px] ${k === atual ? 'fill-tinta font-bold' : 'fill-tinta/45'}`}>{MES_CURTO[Number(k.slice(5, 7)) - 1]}</text>
             </g>
           )
         })}
       </svg>
       {m && dica && (
-        <div className="pointer-events-none absolute z-10 rounded-2xl border border-white/15 bg-neutral-900/85 px-3.5 py-2.5 text-[13px] whitespace-nowrap text-white shadow-xl backdrop-blur-xl"
+        <div className="pointer-events-none absolute z-10 rounded-2xl border border-tinta/15 bg-contra/85 px-3.5 py-2.5 text-[13px] whitespace-nowrap text-tinta shadow-xl backdrop-blur-xl"
           style={{ left: Math.max(0, Math.min(dica.x + 12, 9999)), top: Math.max(0, dica.y - 110), transform: dica.x > 260 ? 'translateX(calc(-100% - 24px))' : undefined }}>
           <strong className="mb-0.5 block">{MES_CURTO[Number(m.mes.slice(5, 7)) - 1]}/{m.mes.slice(0, 4)}</strong>
           <div>Receita {brl(m.receita)}</div><div>Custos {brl(m.custos)}</div><div>Lucro {brl(m.lucro)}</div><div>Cada sócio {brl(m.lucro_por_socio)}</div>
@@ -117,12 +117,12 @@ function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
   for (const k of cobrancas) (porDia[Number(k.vencimento.slice(8, 10))] ||= []).push(k)
   const lista = dia ? cobrancas.filter((k) => k.vencimento === dia)
     : cobrancas.filter((k) => k.situacao === 'pendente' && k.vencimento >= hj).slice(0, 4)
-  const cor = { atrasado: 'bg-red-400 shadow-[0_0_8px_#f87171]', pendente: 'bg-white/70', pago: 'bg-emerald-400' } as Record<string, string>
+  const cor = { atrasado: 'bg-red-400 shadow-[0_0_8px_#f87171]', pendente: 'bg-tinta/70', pago: 'bg-emerald-400' } as Record<string, string>
   return (
-    <div className="text-white">
+    <div className="text-tinta">
       <h2 className="mb-4 text-[17px] font-semibold tracking-tight">{maiuscula(nomeMes(ym))}</h2>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <span key={i} className="py-1 text-xs text-white/45">{x}</span>)}
+        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <span key={i} className="py-1 text-xs text-tinta/45">{x}</span>)}
         {Array.from({ length: primeiro }, (_, i) => <span key={`v${i}`} />)}
         {Array.from({ length: dias }, (_, i) => {
           const d = i + 1, iso = `${ym}-${String(d).padStart(2, '0')}`, ks = porDia[d] || []
@@ -130,24 +130,24 @@ function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
           const eHoje = iso === hj
           return (
             <button key={d} type="button" onClick={() => setDia(dia === iso ? null : iso)} aria-label={`${d}${ks.length ? `, ${ks.length} vencimento(s)` : ''}`}
-              className={`relative cursor-pointer rounded-2xl border pt-2 pb-3 text-sm font-medium transition ${eHoje ? 'border-white/70 bg-white text-neutral-950 shadow-[0_6px_18px_-6px_rgba(255,255,255,.5)]' : 'border-transparent hover:bg-white/8'} ${dia === iso ? '!border-white/60' : ''}`}>
-              {d}{tipo && <i className={`absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full ${eHoje && tipo === 'pendente' ? 'bg-neutral-900' : cor[tipo]}`} />}
+              className={`relative cursor-pointer rounded-2xl border pt-2 pb-3 text-sm font-medium transition ${eHoje ? 'border-tinta/70 bg-tinta text-contra shadow-[0_6px_18px_-6px_rgb(var(--tinta-rgb)/.5)]' : 'border-transparent hover:bg-tinta/8'} ${dia === iso ? '!border-tinta/60' : ''}`}>
+              {d}{tipo && <i className={`absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full ${eHoje && tipo === 'pendente' ? 'bg-contra' : cor[tipo]}`} />}
             </button>
           )
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3 text-xs text-white/45">
-        <span><i className="mr-1 inline-block size-1.5 rounded-full bg-white/70" />A vencer</span>
+      <div className="mt-3 flex flex-wrap gap-3 text-xs text-tinta/45">
+        <span><i className="mr-1 inline-block size-1.5 rounded-full bg-tinta/70" />A vencer</span>
         <span><i className="mr-1 inline-block size-1.5 rounded-full bg-red-400" />Atrasado</span>
         <span><i className="mr-1 inline-block size-1.5 rounded-full bg-emerald-400" />Pago</span>
       </div>
       <h3 className="mt-4 mb-2 text-sm font-semibold">{dia ? `Vencimentos em ${data(dia)}` : 'Próximos vencimentos'}</h3>
       {lista.length ? lista.map((k) => (
-        <div key={k.id} className="flex justify-between gap-2.5 border-t border-white/6 py-2.5">
-          <div><div className="font-semibold">{k.cliente_nome}</div><div className="text-[13px] text-white/45">{data(k.vencimento)} · {k.descricao}</div></div>
+        <div key={k.id} className="flex justify-between gap-2.5 border-t border-tinta/6 py-2.5">
+          <div><div className="font-semibold">{k.cliente_nome}</div><div className="text-[13px] text-tinta/45">{data(k.vencimento)} · {k.descricao}</div></div>
           <div className="grid justify-items-end gap-1 text-right"><strong>{brl(k.valor)}</strong><Selo v={k.situacao} /></div>
         </div>
-      )) : <p className="text-[13px] text-white/45">Nenhum vencimento.</p>}
+      )) : <p className="text-[13px] text-tinta/45">Nenhum vencimento.</p>}
     </div>
   )
 }

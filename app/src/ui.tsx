@@ -6,26 +6,20 @@ import {
 } from '@/components/liquid-glass/glass-dialog'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { ROTULOS } from '@/lib/fmt'
+import { aplicarTema, temaAtual, type Tema } from '@/lib/tema'
 
 // ---------------------------------------------------------------- avisos
 export const avisar = (msg: string, tipo: 'ok' | 'erro' = 'ok') => (tipo === 'erro' ? toast.error(msg) : toast.success(msg))
 
 // ---------------------------------------------------------------- fundo
 export function Fundo() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#07080a]">
-      <div className="absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] [background-size:48px_48px]" />
-      <div className="mancha absolute -top-40 -left-32 size-[540px] rounded-full bg-[#3b5bff] opacity-50 blur-[100px]" />
-      <div className="mancha absolute top-[30%] -right-40 size-[480px] rounded-full bg-[#a24bff] opacity-45 blur-[100px] [animation-delay:-8s]" />
-      <div className="mancha absolute -bottom-52 left-[35%] size-[440px] rounded-full bg-[#00b3a4] opacity-30 blur-[100px] [animation-delay:-15s]" />
-    </div>
-  )
+  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[var(--fundo)]" />
 }
 
 // ---------------------------------------------------------------- cartões
 export function Cartao({ titulo, acao, children, className = '' }: { titulo?: ReactNode; acao?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <GlassCard className={`min-w-0 rounded-[28px] p-5 text-white sm:p-6 ${className}`}>
+    <GlassCard className={`min-w-0 rounded-[28px] p-5 text-tinta sm:p-6 ${className}`}>
       {(titulo || acao) && (
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
           {titulo && <h2 className="mr-auto text-[17px] font-semibold tracking-tight">{titulo}</h2>}
@@ -41,11 +35,11 @@ export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactN
   return (
     <GlassCard
       material={destaque ? 'tinted' : 'clear'}
-      className={`grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? 'bg-white/90 text-neutral-950' : 'text-white'}`}
+      className={`grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? 'bg-tinta/90 text-contra' : 'text-tinta'}`}
     >
-      <span className={`text-[13px] ${destaque ? 'text-neutral-600' : 'text-white/60'}`}>{rotulo}</span>
-      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] ${alerta ? 'text-[#ff6b6b]' : ''}`}>{valor}</strong>
-      {extra && <small className={`text-xs ${destaque ? 'text-neutral-600' : 'text-white/50'}`}>{extra}</small>}
+      <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
+      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}>{valor}</strong>
+      {extra && <small className={`text-xs ${destaque ? 'text-contra/60' : 'text-tinta/50'}`}>{extra}</small>}
     </GlassCard>
   )
 }
@@ -65,7 +59,7 @@ export function Variacao({ atual, anterior, invertido }: { atual: number; anteri
 type Tom = 'claro' | 'principal' | 'verde' | 'perigo'
 const TONS: Record<Tom, { material: 'clear' | 'tinted'; cls: string }> = {
   claro: { material: 'clear', cls: '' },
-  principal: { material: 'tinted', cls: 'bg-white text-neutral-950' },
+  principal: { material: 'tinted', cls: 'bg-tinta text-contra' },
   verde: { material: 'tinted', cls: 'bg-emerald-500 text-emerald-950' },
   perigo: { material: 'tinted', cls: 'bg-red-500 text-white' },
 }
@@ -82,26 +76,26 @@ export function BotaoLink({ href, children, tom = 'claro', size = 'md', externo 
   )
 }
 export function BotaoIcone({ rotulo, children, onClick, href }: { rotulo: string; children: ReactNode; onClick?: () => void; href?: string }) {
-  const cls = 'inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-white/12 bg-white/8 text-white transition hover:bg-white/15 active:scale-95'
+  const cls = 'inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta transition hover:bg-tinta/15 active:scale-95'
   return href ? <a href={href} aria-label={rotulo} className={cls}>{children}</a>
     : <button type="button" aria-label={rotulo} onClick={onClick} className={cls}>{children}</button>
 }
 
 // ---------------------------------------------------------------- selos e estados
 const SELO: Record<string, string> = {
-  pago: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/25', ativo: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/25',
-  pendente: 'bg-white/8 text-white/75 ring-white/12', atrasado: 'bg-red-400/15 text-red-300 ring-red-400/30',
-  cancelado: 'text-white/40 ring-white/10 line-through', encerrado: 'text-white/45 ring-white/10',
-  pausado: 'bg-amber-400/15 text-amber-300 ring-amber-400/25', em_desenvolvimento: 'bg-amber-400/15 text-amber-300 ring-amber-400/25',
+  pago: 'bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 ring-emerald-400/25', ativo: 'bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 ring-emerald-400/25',
+  pendente: 'bg-tinta/8 text-tinta/75 ring-tinta/12', atrasado: 'bg-red-400/15 text-red-600 dark:text-red-300 ring-red-400/30',
+  cancelado: 'text-tinta/40 ring-tinta/10 line-through', encerrado: 'text-tinta/45 ring-tinta/10',
+  pausado: 'bg-amber-400/15 text-amber-700 dark:text-amber-300 ring-amber-400/25', em_desenvolvimento: 'bg-amber-400/15 text-amber-700 dark:text-amber-300 ring-amber-400/25',
 }
 export function Selo({ v, mapa = ROTULOS.situacao }: { v: string; mapa?: Record<string, string> }) {
   return <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ${SELO[v] || SELO.pendente}`}>{mapa[v] || v}</span>
 }
 export function Carregando() {
-  return <div className="grid place-items-center py-10"><span aria-label="Carregando" className="size-6 animate-spin rounded-full border-2 border-white/15 border-t-white" /></div>
+  return <div className="grid place-items-center py-10"><span aria-label="Carregando" className="size-6 animate-spin rounded-full border-2 border-tinta/15 border-t-tinta" /></div>
 }
 export function Vazio({ children, acao }: { children: ReactNode; acao?: ReactNode }) {
-  return <div className="grid justify-items-center gap-3 px-3 py-9 text-center text-white/50"><p>{children}</p>{acao}</div>
+  return <div className="grid justify-items-center gap-3 px-3 py-9 text-center text-tinta/50"><p>{children}</p>{acao}</div>
 }
 export function Falha({ erro, tentar }: { erro: { message: string }; tentar?: () => void }) {
   return <Vazio acao={tentar && <Botao size="sm" onClick={tentar}>Tentar de novo</Botao>}>{erro.message}</Vazio>
@@ -126,26 +120,26 @@ export type Campo = {
   n?: string; l?: string; t?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'number' | 'password' | 'select' | 'textarea' | 'checkbox'
   op?: [string, string][]; req?: boolean; cheio?: boolean; h?: string; ph?: string; padrao?: unknown; min?: number; max?: number; step?: string
 }
-const CAMPO = 'w-full rounded-[14px] border border-white/10 bg-black/30 px-3.5 py-2.5 text-[15px] text-white shadow-[inset_0_1px_2px_rgba(0,0,0,.4)] outline-none transition placeholder:text-white/30 hover:border-white/20 focus:border-white/45 focus:bg-black/40 focus:ring-4 focus:ring-white/8'
+const CAMPO = 'w-full rounded-[14px] border border-tinta/10 bg-campo px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(0,0,0,.4)] outline-none transition placeholder:text-tinta/30 hover:border-tinta/20 focus:border-tinta/45 focus:bg-black/40 focus:ring-4 focus:ring-tinta/8'
 export const classeCampo = CAMPO
 
 export function Campos({ defs, valores = {} }: { defs: Campo[]; valores?: Record<string, unknown> }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {defs.map((c, i) => {
-        if (c.h) return <h3 key={i} className="mt-2 text-xs font-semibold tracking-[.08em] text-white/45 uppercase sm:col-span-2">{c.h}</h3>
+        if (c.h) return <h3 key={i} className="mt-2 text-xs font-semibold tracking-[.08em] text-tinta/45 uppercase sm:col-span-2">{c.h}</h3>
         const v = valores[c.n!] ?? c.padrao ?? ''
         const span = c.cheio ? 'sm:col-span-2' : ''
         if (c.t === 'checkbox') {
           return (
-            <label key={c.n} className={`flex items-center gap-2.5 text-sm text-white ${span}`}>
-              <input type="checkbox" name={c.n} defaultChecked={v === true || (v === '' && Boolean(c.padrao))} className="size-[18px] accent-white" /> {c.l}
+            <label key={c.n} className={`flex items-center gap-2.5 text-sm text-tinta ${span}`}>
+              <input type="checkbox" name={c.n} defaultChecked={v === true || (v === '' && Boolean(c.padrao))} className="size-[18px] accent-[var(--tinta)]" /> {c.l}
             </label>
           )
         }
         let input: ReactNode
         if (c.t === 'select') {
-          input = <select name={c.n} required={c.req} defaultValue={String(v)} className={CAMPO}>{c.op!.map(([o, r]) => <option key={o} value={o} className="bg-neutral-900">{r}</option>)}</select>
+          input = <select name={c.n} required={c.req} defaultValue={String(v)} className={CAMPO}>{c.op!.map(([o, r]) => <option key={o} value={o} className="bg-contra">{r}</option>)}</select>
         } else if (c.t === 'textarea') {
           input = <textarea name={c.n} defaultValue={String(v)} className={`${CAMPO} min-h-20`} />
         } else {
@@ -155,7 +149,7 @@ export function Campos({ defs, valores = {} }: { defs: Campo[]; valores?: Record
               autoComplete={c.t === 'password' ? 'new-password' : undefined} className={`${CAMPO} [color-scheme:dark]`} />
           )
         }
-        return <label key={c.n} className={`grid gap-1.5 text-[13px] font-medium text-white/65 ${span}`}>{c.l}{c.req ? ' *' : ''}{input}</label>
+        return <label key={c.n} className={`grid gap-1.5 text-[13px] font-medium text-tinta/65 ${span}`}>{c.l}{c.req ? ' *' : ''}{input}</label>
       })}
     </div>
   )
@@ -194,17 +188,17 @@ export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: 
   }
   return (
     <GlassDialog open={Boolean(janela)} onOpenChange={(o) => { if (!o) fechar() }}>
-      <GlassDialogContent className="!w-[min(40rem,calc(100%-1.5rem))] text-white">
+      <GlassDialogContent className="!w-[min(40rem,calc(100%-1.5rem))] text-tinta">
         {j && (
           <form onSubmit={enviar} noValidate className="grid gap-4">
             <GlassDialogTitle>{j.titulo}</GlassDialogTitle>
             {j.descricao && <GlassDialogDescription>{j.descricao}</GlassDialogDescription>}
             <div className="-mx-1 grid max-h-[min(58dvh,560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
-            <p role="alert" className="min-h-[1em] text-sm text-red-400">{erro}</p>
+            <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
             <GlassDialogFooter>
               <GlassDialogClose type="button">Cancelar</GlassDialogClose>
               <button type="submit" disabled={enviando}
-                className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-white px-5 text-[15px] font-semibold text-neutral-950 transition hover:brightness-95 active:scale-[0.97] disabled:opacity-50">
+                className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-tinta px-5 text-[15px] font-semibold text-contra transition hover:brightness-95 active:scale-[0.97] disabled:opacity-50">
                 {enviando ? 'Salvando…' : j.textoBotao || 'Salvar'}
               </button>
             </GlassDialogFooter>
@@ -230,7 +224,7 @@ export function Confirmacao() {
   const responder = (sim: boolean) => { p?.responder(sim); setP(null) }
   return (
     <GlassDialog alert open={Boolean(p)} onOpenChange={(o) => { if (!o) responder(false) }}>
-      <GlassDialogContent className="text-white">
+      <GlassDialogContent className="text-tinta">
         {q && <>
           <GlassDialogTitle>{q.titulo}</GlassDialogTitle>
           <GlassDialogDescription>{q.msg}</GlassDialogDescription>
@@ -245,9 +239,9 @@ export function Confirmacao() {
 }
 
 // ---------------------------------------------------------------- tabela responsiva
-export const TH = 'px-3 py-2.5 text-left text-[11px] font-medium tracking-[.07em] whitespace-nowrap text-white/45 uppercase border-b border-white/10'
-export const TD = 'px-3 py-3 align-middle border-b border-white/5 max-md:p-0 max-md:border-0'
-export const TR = 'transition-colors hover:bg-white/[.03] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-white/8 max-md:py-3.5 last:[&>td]:border-0'
+export const TH = 'px-3 py-2.5 text-left text-[11px] font-medium tracking-[.07em] whitespace-nowrap text-tinta/45 uppercase border-b border-tinta/10'
+export const TD = 'px-3 py-3 align-middle border-b border-tinta/5 max-md:p-0 max-md:border-0'
+export const TR = 'transition-colors hover:bg-tinta/[.03] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-tinta/8 max-md:py-3.5 last:[&>td]:border-0'
 
 // ---------------------------------------------------------------- janela global
 let mostrarJanela: (j: Janela | null) => void = () => {}
@@ -262,9 +256,9 @@ export function JanelaHost() {
 export function Topo({ titulo, acoes, voltar }: { titulo: ReactNode; acoes?: ReactNode; voltar?: { href: string; texto: string } }) {
   return (
     <header className="mb-5 grid gap-2">
-      {voltar && <a href={voltar.href} className="text-sm text-white/50 no-underline hover:text-white">← {voltar.texto}</a>}
+      {voltar && <a href={voltar.href} className="text-sm text-tinta/50 no-underline hover:text-tinta">← {voltar.texto}</a>}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-[28px] font-extrabold tracking-[-0.045em] text-white sm:text-[36px]">{titulo}</h1>
+        <h1 className="mr-auto text-[28px] font-extrabold tracking-[-0.045em] text-tinta sm:text-[36px]">{titulo}</h1>
         {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
       </div>
     </header>
@@ -274,7 +268,7 @@ export function Topo({ titulo, acoes, voltar }: { titulo: ReactNode; acoes?: Rea
 export function NavMes({ ym, mudar }: { ym: string; mudar: (n: number) => void }) {
   const nome = (() => { const m = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']; return `${m[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}` })()
   return (
-    <div className="flex items-center gap-2 text-white">
+    <div className="flex items-center gap-2 text-tinta">
       <BotaoIcone rotulo="Mês anterior" onClick={() => mudar(-1)}>‹</BotaoIcone>
       <strong className="min-w-[150px] text-center">{nome}</strong>
       <BotaoIcone rotulo="Próximo mês" onClick={() => mudar(1)}>›</BotaoIcone>
@@ -284,3 +278,23 @@ export function NavMes({ ym, mudar }: { ym: string; mudar: (n: number) => void }
 export const Grade = ({ children, cols = 'kpis' }: { children: ReactNode; cols?: 'kpis' | '2' | 'dash' }) => (
   <div className={`grid gap-4 ${cols === 'kpis' ? 'grid-cols-2 lg:grid-cols-4' : cols === '2' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.7fr_1fr]'}`}>{children}</div>
 )
+
+// ---------------------------------------------------------------- tema claro/escuro
+export function BotaoTema({ className = '' }: { className?: string }) {
+  const [tema, setTema] = useState<Tema>(temaAtual)
+  useEffect(() => {
+    const ouvir = () => setTema(temaAtual())
+    window.addEventListener('firidev-tema', ouvir)
+    return () => window.removeEventListener('firidev-tema', ouvir)
+  }, [])
+  const trocar = () => aplicarTema(tema === 'escuro' ? 'claro' : 'escuro', true)
+  const rotulo = tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'
+  return (
+    <button type="button" onClick={trocar} aria-label={rotulo} title={rotulo}
+      className={`inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta transition hover:bg-tinta/15 active:scale-95 ${className}`}>
+      {tema === 'escuro'
+        ? <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        : <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>}
+    </button>
+  )
+}

@@ -3,7 +3,7 @@ import { GlassCard, GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { API } from '@/lib/api'
-import { Botao, Confirmacao, Fundo, JanelaHost } from "@/ui"
+import { Botao, BotaoTema, Confirmacao, Fundo, JanelaHost } from "@/ui"
 import { Dashboard } from '@/pages/Dashboard'
 import { Clientes, FichaCliente } from '@/pages/Clientes'
 import { Cobrancas } from '@/pages/Cobrancas'
@@ -40,7 +40,7 @@ export default function App() {
     <>
       <Fundo />
       {API.demo && (
-        <div className="border-b border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-center text-[13px] text-amber-200">
+        <div className="border-b border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-center text-[13px] text-amber-800 dark:text-amber-200">
           Modo prévia: dados de exemplo, nada é salvo no Supabase.
         </div>
       )}
@@ -67,18 +67,19 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
     entrar(r.data)
   }
   return (
-    <main className="grid min-h-dvh place-items-center p-5">
-      <GlassCard className="w-full max-w-[400px] rounded-[34px] p-8 text-white">
+    <main className="relative grid min-h-dvh place-items-center p-5">
+      <BotaoTema className="absolute top-4 right-4" />
+      <GlassCard className="w-full max-w-[400px] rounded-[34px] p-8 text-tinta">
         <form onSubmit={enviar} className="grid gap-4">
-          <div className="text-[28px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-white/40">.</span></div>
+          <div className="text-[28px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
           <h1 className="text-2xl font-bold tracking-tight">Entrar no painel</h1>
-          <label className="grid gap-1.5 text-[13px] text-white/65">E-mail
+          <label className="grid gap-1.5 text-[13px] text-tinta/65">E-mail
             <GlassInput name="email" type="email" autoComplete="username" required className="w-full" clearLabel="Limpar e-mail" />
           </label>
-          <label className="grid gap-1.5 text-[13px] text-white/65">Senha
+          <label className="grid gap-1.5 text-[13px] text-tinta/65">Senha
             <GlassInput name="senha" type="password" autoComplete="current-password" required className="w-full" clearable={false} />
           </label>
-          <p role="alert" className="min-h-[1em] text-sm text-red-400">{erro}</p>
+          <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
           <Botao tom="principal" size="lg" type="submit" disabled={enviando} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
         </form>
       </GlassCard>
@@ -106,24 +107,27 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
   }[rota.nome]
 
   const lateral = (
-    <GlassCard className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-white">
-      <div className="px-1 text-[27px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-white/40">.</span></div>
+    <GlassCard className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
+      <div className="px-1 text-[27px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
       <GlassTabs
         aria-label="Menu"
         orientation="vertical"
         size="lg"
         value={rota.nome}
         onValueChange={ir}
-        highlightClassName="bg-white/90"
-        className="w-full !bg-transparent [&_[role=radio]]:justify-start [&_[role=radio]]:text-[15px] [&_[role=radio][aria-checked=true]]:text-neutral-950"
+        highlightClassName="bg-tinta/90"
+        className="w-full !bg-transparent [&_[role=radio]]:justify-start [&_[role=radio]]:text-[15px] [&_[role=radio][aria-checked=true]]:text-contra"
         options={ROTAS.map((r) => ({ value: r.value, label: r.label, icon: <span className="w-4 text-center opacity-80">{r.ic}</span> }))}
       />
       <div className="mt-auto grid gap-3">
         <div className="flex items-center gap-2.5 font-semibold">
-          <span className="grid size-9 place-items-center rounded-full bg-white font-extrabold text-neutral-950">{socio.nome.slice(0, 1).toUpperCase()}</span>
+          <span className="grid size-9 place-items-center rounded-full bg-tinta font-extrabold text-contra">{socio.nome.slice(0, 1).toUpperCase()}</span>
           {socio.nome}
         </div>
-        <Botao onClick={sair} className="w-full justify-center">Sair</Botao>
+        <div className="flex gap-2">
+          <Botao onClick={sair} className="flex-1 justify-center">Sair</Botao>
+          <BotaoTema />
+        </div>
       </div>
     </GlassCard>
   )
@@ -138,8 +142,8 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
         </div>
       )}
       <div className="min-w-0 px-3.5 pt-4 pb-14 sm:px-7 sm:pt-7">
-        <button aria-label="Abrir menu" onClick={() => setMenu(true)}
-          className="mb-3 inline-grid size-10 place-items-center rounded-full border border-white/12 bg-white/8 text-white md:hidden">☰</button>
+        <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
+          className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta">☰</button><BotaoTema /></div>
         <div className="animate-[aparece_.35s_ease_both]" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>
     </div>

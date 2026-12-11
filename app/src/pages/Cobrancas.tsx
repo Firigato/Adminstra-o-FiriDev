@@ -23,9 +23,9 @@ export function Cobrancas() {
     <>
       <Topo titulo="Cobranças" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}>+ Cobrança avulsa</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="max-w-full overflow-x-auto"><GlassTabs aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} highlightClassName="bg-white/90" className="[&_[aria-checked=true]]:text-neutral-950" /></div>
+        <div className="max-w-full overflow-x-auto"><GlassTabs aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} highlightClassName="bg-tinta/90" className="[&_[aria-checked=true]]:text-contra" /></div>
         <span className="flex-1" />
-        {filtro === 'atrasado' ? <span className="text-[13px] text-white/50">Todas as atrasadas, de qualquer mês</span> : <NavMes ym={ym} mudar={(n) => setYm(somaMes(ym, n))} />}
+        {filtro === 'atrasado' ? <span className="text-[13px] text-tinta/50">Todas as atrasadas, de qualquer mês</span> : <NavMes ym={ym} mudar={(n) => setYm(somaMes(ym, n))} />}
       </div>
       {d.carregando && !d.data ? <Carregando /> : d.error || !d.data ? <Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao> : (() => {
         const { m, at } = d.data

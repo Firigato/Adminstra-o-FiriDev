@@ -40,22 +40,22 @@ export function Clientes() {
       <Topo titulo="Clientes" acoes={<Botao tom="principal" onClick={() => formCliente()}>+ Novo cliente</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <GlassInput aria-label="Buscar cliente" placeholder="Buscar nome, e-mail ou WhatsApp" value={busca} onValueChange={(v: string) => setBusca(v)}
-          start={<span className="text-white/45">⌕</span>} clearLabel="Limpar busca" className="w-full sm:w-80" />
-        <GlassTabs aria-label="Status" value={status} onValueChange={setStatus} options={FILTROS} highlightClassName="bg-white/90" className="[&_[aria-checked=true]]:text-neutral-950" />
+          start={<span className="text-tinta/45">⌕</span>} clearLabel="Limpar busca" className="w-full sm:w-80" />
+        <GlassTabs aria-label="Status" value={status} onValueChange={setStatus} options={FILTROS} highlightClassName="bg-tinta/90" className="[&_[aria-checked=true]]:text-contra" />
       </div>
       <Cartao>
         {d.carregando && !d.data ? <Carregando /> : d.error ? <Falha erro={d.error} tentar={d.recarregar} />
           : !(d.data as any[]).length ? <Vazio acao={<Botao tom="principal" onClick={() => formCliente()}>+ Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
           : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-white">
+              <table className="w-full border-collapse text-tinta">
                 <thead className="max-md:hidden"><tr><th className={TH}>Cliente</th><th className={TH}>Contato</th><th className={TH}>Sites</th><th className={TH}>Status</th></tr></thead>
                 <tbody>{(d.data as any[]).map((c) => (
                   <tr key={c.id} tabIndex={0} className={`${TR} cursor-pointer`} onClick={() => { location.hash = `#/clientes/${c.id}` }}
                     onKeyDown={(e) => { if (e.key === 'Enter') location.hash = `#/clientes/${c.id}` }}>
-                    <td className={TD}><div className="font-semibold">{c.nome}</div><div className="text-[13px] text-white/45">{c.razao_social || doc(c.documento)}</div></td>
-                    <td className={TD}>{fone(c.whatsapp)}<div className="text-[13px] text-white/45">{c.email}</div></td>
-                    <td className={`${TD} text-[13px] text-white/55 max-md:col-span-2`}>{(c.projetos || []).map((p: any) => p.dominio || p.nome).join(', ') || '—'}</td>
+                    <td className={TD}><div className="font-semibold">{c.nome}</div><div className="text-[13px] text-tinta/45">{c.razao_social || doc(c.documento)}</div></td>
+                    <td className={TD}>{fone(c.whatsapp)}<div className="text-[13px] text-tinta/45">{c.email}</div></td>
+                    <td className={`${TD} text-[13px] text-tinta/55 max-md:col-span-2`}>{(c.projetos || []).map((p: any) => p.dominio || p.nome).join(', ') || '—'}</td>
                     <td className={TD}><Selo v={c.status} mapa={ROTULOS.status} /></td>
                   </tr>
                 ))}</tbody>
@@ -93,7 +93,7 @@ export function FichaCliente({ id }: { id: string }) {
     titulo: p.id ? 'Editar site' : 'Novo site',
     corpo: <>
       <Campos defs={CAMPOS_PROJETO} valores={p} />
-      {p.id && <button type="button" className="justify-self-start text-sm text-white/45 underline hover:text-red-400" onClick={async () => {
+      {p.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
         if (!await confirmar('Apagar site', `Apagar o site ${p.nome}? Os acessos ligados a ele também serão apagados.`, 'Apagar')) return
         const { error } = await API.apagarProjeto(p.id)
         if (error) return avisar(error.message, 'erro')
@@ -140,8 +140,8 @@ export function FichaCliente({ id }: { id: string }) {
           <Kpi rotulo="Sites" valor={(c.projetos || []).length} />
         </Grade>
         <Cartao titulo="Dados">
-          <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-4 text-white">
-            {info.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-white/45">{k}</dt><dd className="m-0 mt-0.5 [overflow-wrap:anywhere]">{v}</dd></div>)}
+          <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-4 text-tinta">
+            {info.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-tinta/45">{k}</dt><dd className="m-0 mt-0.5 [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
         </Cartao>
         <Grade cols="2">
@@ -149,8 +149,8 @@ export function FichaCliente({ id }: { id: string }) {
             {!(c.projetos || []).length ? <Vazio>Nenhum site cadastrado.</Vazio> : <div className="grid gap-2.5">{c.projetos.map((p: any) => (
               <Item key={p.id} acao={<Botao size="sm" onClick={() => formProjeto(p)}>Editar</Botao>}>
                 <div className="flex flex-wrap items-center gap-2 font-semibold">{p.nome} <Selo v={p.status} mapa={ROTULOS.status} /></div>
-                {linkSeguro(p.url) && <a href={linkSeguro(p.url)} target="_blank" rel="noopener" className="text-[13px] text-white/55 hover:text-white">{p.url}</a>}
-                <div className="text-[13px] text-white/45">{[p.hospedagem && `Hospedagem: ${p.hospedagem}`, p.banco_dados && `Banco: ${p.banco_dados}`, p.dominio_vencimento && `Domínio vence ${data(p.dominio_vencimento)}`].filter(Boolean).join(' · ')}</div>
+                {linkSeguro(p.url) && <a href={linkSeguro(p.url)} target="_blank" rel="noopener" className="text-[13px] text-tinta/55 hover:text-tinta">{p.url}</a>}
+                <div className="text-[13px] text-tinta/45">{[p.hospedagem && `Hospedagem: ${p.hospedagem}`, p.banco_dados && `Banco: ${p.banco_dados}`, p.dominio_vencimento && `Domínio vence ${data(p.dominio_vencimento)}`].filter(Boolean).join(' · ')}</div>
               </Item>
             ))}</div>}
           </Cartao>
@@ -160,7 +160,7 @@ export function FichaCliente({ id }: { id: string }) {
               return (
                 <Item key={a.id} acao={<Botao size="sm" onClick={() => formAssinatura(a)}>Editar</Botao>}>
                   <div className="flex flex-wrap items-center gap-2 font-semibold">{a.descricao} · {brl(a.valor)} {!a.ativa && <Selo v="encerrado" mapa={{ encerrado: 'Parada' }} />}</div>
-                  <div className="text-[13px] text-white/45">{ROTULOS.intervalo[a.intervalo_meses]}, vence dia {a.dia_vencimento}{p ? ` · ${p.nome}` : ''}{a.fim ? ` · até ${data(a.fim)}` : ''}</div>
+                  <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[a.intervalo_meses]}, vence dia {a.dia_vencimento}{p ? ` · ${p.nome}` : ''}{a.fim ? ` · até ${data(a.fim)}` : ''}</div>
                 </Item>
               )
             })}</div>}
@@ -182,7 +182,7 @@ export function FichaCliente({ id }: { id: string }) {
 
 export function Item({ children, acao }: { children: React.ReactNode; acao?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-white/10 bg-white/[.03] px-4 py-3 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.06)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-tinta/10 bg-tinta/[.03] px-4 py-3 text-tinta shadow-[inset_0_1px_0_rgb(var(--tinta-rgb)/.06)]">
       <div className="min-w-[180px] flex-1">{children}</div>{acao}
     </div>
   )

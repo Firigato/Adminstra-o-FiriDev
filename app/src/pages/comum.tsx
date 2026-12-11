@@ -129,7 +129,7 @@ export function formManutencao(m: any, clienteFixo: string | undefined, depois: 
       titulo: m.id ? 'Editar manutenção' : 'Nova manutenção',
       corpo: <>
         <Campos defs={defs} valores={{ ...m, cliente_id: m.cliente_id || clienteFixo || '' }} />
-        {m.id && <button type="button" className="justify-self-start text-sm text-white/45 underline hover:text-red-400" onClick={async () => {
+        {m.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar manutenção', `Apagar "${m.titulo}"? Se gerou cobrança, ela continua em Cobranças.`, 'Apagar')) return
           const { error } = await API.apagarManutencao(m.id)
           if (error) return avisar(error.message, 'erro')
@@ -153,7 +153,7 @@ export function formAcesso(a: any, clienteFixo: string | undefined, depois: () =
       titulo: a.id ? 'Editar acesso' : 'Novo acesso',
       corpo: <>
         <Campos defs={defs} valores={{ ...a, cliente_id: a.id ? a.cliente_id : clienteFixo || '' }} />
-        {a.id && <button type="button" className="justify-self-start text-sm text-white/45 underline hover:text-red-400" onClick={async () => {
+        {a.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar acesso', `Apagar o acesso ${a.titulo} e a senha salva?`, 'Apagar')) return
           const { error } = await API.apagarAcesso(a.id)
           if (error) return avisar(error.message, 'erro')
@@ -218,7 +218,7 @@ export function TabelaCobrancas({ lista, comCliente, depois }: { lista: any[]; c
   if (!lista.length) return <Vazio>Nenhuma cobrança.</Vazio>
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-white">
+      <table className="w-full border-collapse text-tinta">
         <thead className="max-md:hidden"><tr>
           {comCliente && <th className={TH}>Cliente</th>}<th className={TH}>Descrição</th><th className={TH}>Vencimento</th>
           <th className={`${TH} text-right`}>Valor</th><th className={TH}>Situação</th><th className={`${TH} text-right`}>Ações</th>
@@ -226,9 +226,9 @@ export function TabelaCobrancas({ lista, comCliente, depois }: { lista: any[]; c
         <tbody>{lista.map((k) => (
           <tr key={k.id} className={TR}>
             {comCliente && <td className={TD}><a href={`#/clientes/${k.cliente_id}`} className="font-semibold hover:underline">{k.cliente_nome}</a>
-              {k.projeto_nome && <div className="text-[13px] text-white/45">{k.projeto_nome}</div>}</td>}
-            <td className={TD}>{k.descricao}{k.situacao === 'pago' && <div className="text-[13px] text-white/45">Pago em {data(k.pago_em)}{k.forma_pagamento ? ` · ${ROTULOS.forma[k.forma_pagamento]}` : ''}</div>}</td>
-            <td className={TD}>{data(k.vencimento)}{k.dias_atraso > 0 && <div className="text-[13px] text-red-400">{k.dias_atraso} dia(s) de atraso</div>}</td>
+              {k.projeto_nome && <div className="text-[13px] text-tinta/45">{k.projeto_nome}</div>}</td>}
+            <td className={TD}>{k.descricao}{k.situacao === 'pago' && <div className="text-[13px] text-tinta/45">Pago em {data(k.pago_em)}{k.forma_pagamento ? ` · ${ROTULOS.forma[k.forma_pagamento]}` : ''}</div>}</td>
+            <td className={TD}>{data(k.vencimento)}{k.dias_atraso > 0 && <div className="text-[13px] text-red-600 dark:text-red-400">{k.dias_atraso} dia(s) de atraso</div>}</td>
             <td className={`${TD} text-right font-semibold whitespace-nowrap`}>{brl(k.situacao === 'pago' ? k.valor_pago : k.valor)}</td>
             <td className={TD}><Selo v={k.situacao} /></td>
             <td className={`${TD} max-md:col-span-2`}><AcoesCobranca k={k} depois={depois} /></td>
@@ -242,14 +242,14 @@ export function TabelaCobrancas({ lista, comCliente, depois }: { lista: any[]; c
 // ---------------------------------------------------------------- acessos
 function CampoCopia({ texto, children, acoes }: { texto?: string; children: React.ReactNode; acoes: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-xl border border-white/6 bg-black/30 py-1.5 pr-1.5 pl-3" title={texto}>
-      <code className="flex-1 truncate text-[13px] text-white">{children}</code>{acoes}
+    <div className="flex items-center gap-1.5 rounded-xl border border-tinta/6 bg-campo py-1.5 pr-1.5 pl-3" title={texto}>
+      <code className="flex-1 truncate text-[13px] text-tinta">{children}</code>{acoes}
     </div>
   )
 }
 const MiniBotao = ({ rotulo, onClick, children }: { rotulo: string; onClick: () => void; children: React.ReactNode }) => (
   <button type="button" aria-label={rotulo} onClick={onClick}
-    className="grid size-[30px] cursor-pointer place-items-center rounded-full text-[13px] text-white/80 transition hover:bg-white/12 active:scale-90">{children}</button>
+    className="grid size-[30px] cursor-pointer place-items-center rounded-full text-[13px] text-tinta/80 transition hover:bg-tinta/12 active:scale-90">{children}</button>
 )
 async function copiar(texto: string) {
   try { await navigator.clipboard.writeText(texto); avisar('Copiado.') } catch { avisar('Não consegui copiar. Selecione e copie manualmente.', 'erro') }
@@ -264,16 +264,16 @@ function CartaoAcesso({ a, comCliente, depois }: { a: any; comCliente: boolean; 
     return s as string
   }
   return (
-    <article className="grid gap-2.5 rounded-[22px] border border-white/10 bg-gradient-to-br from-white/[.08] to-white/[.02] p-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.1)]">
+    <article className="grid gap-2.5 rounded-[22px] border border-tinta/10 bg-gradient-to-br from-tinta/[.08] to-tinta/[.02] p-4 text-tinta shadow-[inset_0_1px_0_rgb(var(--tinta-rgb)/.1)]">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] tracking-[.08em] text-white/45 uppercase">{ROTULOS.categoria[a.categoria] || a.categoria}</div>
+          <div className="text-[11px] tracking-[.08em] text-tinta/45 uppercase">{ROTULOS.categoria[a.categoria] || a.categoria}</div>
           <div className="font-semibold">{a.titulo}</div>
-          {dono && <div className="text-[13px] text-white/45">{dono}</div>}
+          {dono && <div className="text-[13px] text-tinta/45">{dono}</div>}
         </div>
         <MiniBotao rotulo={`Editar ${a.titulo}`} onClick={() => formAcesso(a, undefined, depois)}>✎</MiniBotao>
       </div>
-      {url && <a href={url} target="_blank" rel="noopener" className="truncate text-[13px] text-white/55 hover:text-white">{a.url}</a>}
+      {url && <a href={url} target="_blank" rel="noopener" className="truncate text-[13px] text-tinta/55 hover:text-tinta">{a.url}</a>}
       {a.usuario && <CampoCopia texto={a.usuario} acoes={<MiniBotao rotulo="Copiar usuário" onClick={() => copiar(a.usuario)}>⧉</MiniBotao>}>{a.usuario}</CampoCopia>}
       {a.tem_senha ? (
         <CampoCopia acoes={<>
@@ -284,8 +284,8 @@ function CartaoAcesso({ a, comCliente, depois }: { a: any; comCliente: boolean; 
           }}>{senha ? '◡' : '👁'}</MiniBotao>
           <MiniBotao rotulo="Copiar senha" onClick={async () => { const s = senha ?? await buscar(); if (s != null) copiar(s) }}>⧉</MiniBotao>
         </>}>{senha ?? '••••••••'}</CampoCopia>
-      ) : <div className="text-[13px] text-white/40">Sem senha salva</div>}
-      {a.observacoes && <div className="text-[13px] text-white/50">{a.observacoes}</div>}
+      ) : <div className="text-[13px] text-tinta/40">Sem senha salva</div>}
+      {a.observacoes && <div className="text-[13px] text-tinta/50">{a.observacoes}</div>}
     </article>
   )
 }
@@ -299,7 +299,7 @@ export function TabelaManutencoes({ lista, comCliente, depois }: { lista: any[];
   if (!lista.length) return <Vazio>Nenhuma manutenção registrada.</Vazio>
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-white">
+      <table className="w-full border-collapse text-tinta">
         <thead className="max-md:hidden"><tr>
           <th className={TH}>Data</th>{comCliente && <th className={TH}>Cliente</th>}<th className={TH}>O que foi feito</th><th className={TH}>Quem fez</th>
           <th className={`${TH} text-right`}>Horas</th><th className={`${TH} text-right`}>Valor</th><th className={TH} />
@@ -308,11 +308,11 @@ export function TabelaManutencoes({ lista, comCliente, depois }: { lista: any[];
           <tr key={m.id} className={TR}>
             <td className={TD}>{data(m.data)}</td>
             {comCliente && <td className={TD}><a className="font-semibold hover:underline" href={`#/clientes/${m.cliente_id}`}>{m.clientes?.nome}</a>
-              {m.projetos?.nome && <div className="text-[13px] text-white/45">{m.projetos.nome}</div>}</td>}
-            <td className={`${TD} max-md:col-span-2`}><div className="font-semibold">{m.titulo}</div>{m.descricao && <div className="text-[13px] text-white/45">{m.descricao}</div>}</td>
+              {m.projetos?.nome && <div className="text-[13px] text-tinta/45">{m.projetos.nome}</div>}</td>}
+            <td className={`${TD} max-md:col-span-2`}><div className="font-semibold">{m.titulo}</div>{m.descricao && <div className="text-[13px] text-tinta/45">{m.descricao}</div>}</td>
             <td className={TD}>{nomeSocio(m.feito_por)}</td>
             <td className={`${TD} text-right`}>{m.horas ? `${Number(m.horas).toLocaleString('pt-BR')}h` : ''}</td>
-            <td className={`${TD} text-right whitespace-nowrap`}>{Number(m.valor) ? brl(m.valor) : <span className="text-white/35">—</span>}
+            <td className={`${TD} text-right whitespace-nowrap`}>{Number(m.valor) ? brl(m.valor) : <span className="text-tinta/35">—</span>}
               {m.cobrancas?.status && <div className="mt-1"><Selo v={m.cobrancas.status} /></div>}</td>
             <td className={`${TD} text-right`}><Botao size="sm" onClick={() => formManutencao(m, undefined, depois)}>Editar</Botao></td>
           </tr>
