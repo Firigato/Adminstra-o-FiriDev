@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { API } from '@/lib/api'
+import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
+import { Botao, BotaoIcone, Carregando, Cartao, Falha, Grade, Kpi, Selo, Topo, useDados, Variacao, Vazio } from '@/ui'
+import { carregarSocios, formCobranca, nomesSocios, TabelaCobrancas } from './comum'
+
+type Mes = { mes: string; receita: number; custos: number; lucro: number; lucro_por_socio: number }
+
+export function Dashboard() {
+  const ym = hoje().slice(0, 7)
+  const d = useDados(async () => {
+    const [res, hist, doMes, atrasadas] = await Promise.all([
+      API.painelResumo(), API.resumoMensal(`${somaMes(ym, -5)}-01`, fimMes(ym)),
+      API.listarCobrancas({ de: `${ym}-01`, ate: fimMes(somaMes(ym, 1)) }), API.listarCobrancas({ situacao: 'atrasado' }), carregarSocios(),
+    ])
+    const error = res.error || hist.error || doMes.error || atrasadas.error
+    return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data }, error }
+  }, [])
+
+  const topo = <Topo titulo="Dashboard" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}>+ Cobrança</Botao>} />
+  if (d.carregando && !d.data) return <>{topo}<Carregando /></>
+  if (d.error || !d.data) return <>{topo}<Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao></>
+  const { r, hist, doMes, atrasadas } = d.data
+  const proximos = [...atrasadas, ...doMes.filter((k: any) => k.situacao === 'pendente')].slice(0, 8)
+  const nomes = nomesSocios().join(' e ') || 'cada sócio'
+
+  return (
+    <>
+      {topo}
+      <div className="grid gap-4">
+        <Grade>
+          <Kpi destaque rotulo={`Lucro de ${MESES[Number(ym.slice(5)) - 1]}`} valor={brl(r.lucro)} extra={<Variacao atual={r.lucro} anterior={r.lucro_mes_anterior} />} />
+          <Kpi rotulo={`Para cada sócio (÷ ${r.numero_socios})`} valor={brl(r.lucro_por_socio)} extra={nomes} />
+          <Kpi rotulo="Recebido no mês" valor={brl(r.receita)} extra={<Variacao atual={r.receita} anterior={r.receita_mes_anterior} />} />
+          <Kpi alerta={r.atrasado_qtd > 0} rotulo="Atrasado" valor={brl(r.atrasado_total)} extra={`${r.atrasado_qtd} cobrança(s)`} />
+        </Grade>
+        <Grade cols="dash">
+          <Cartao titulo="Receita x custos" acao={<BotaoIcone rotulo="Ver custos e lucro" href="#/custos">↗</BotaoIcone>}>
+            <GraficoBarras meses={hist} />
+          </Cartao>
+          <Cartao><Calendario ym={ym} cobrancas={doMes.filter((k: any) => k.vencimento.startsWith(ym))} /></Cartao>
+        </Grade>
+        <Grade>
+          <Kpi rotulo="A receber no mês" valor={brl(r.a_receber_mes)} />
+          <Kpi rotulo="Custos do mês" valor={brl(r.custos)} extra={<Variacao atual={r.custos} anterior={r.custos_mes_anterior} invertido />} />
+          <Kpi rotulo="Receita recorrente / mês" valor={brl(r.receita_recorrente_mensal)} />
+          <Kpi rotulo="Clientes ativos" valor={r.clientes_ativos} extra={`${r.clientes_novos_mes} novo(s) este mês`} />
+        </Grade>
+        <Cartao titulo="Próximos pagamentos" acao={<Botao size="sm" onClick={() => { location.hash = '#/cobrancas' }}>Ver todas</Botao>}>
+          {proximos.length ? <TabelaCobrancas lista={proximos} comCliente depois={d.recarregar} /> : <Vazio>Nada pendente. Tudo em dia.</Vazio>}
+        </Cartao>
+      </div>
+    </>
+  )
+}
+
+// Barras agrupadas receita x custos, com dica ao passar o mouse (ou tocar).
+export function GraficoBarras({ meses }: { meses: Mes[] }) {
+  const [dica, setDica] = useState<{ i: number; x: number; y: number } | null>(null)
+  const estreito = typeof window !== 'undefined' && window.innerWidth < 700
+  const W = estreito ? 360 : 640, H = estreito ? 220 : 280, esq = 40, dir = 8, topo = 14, base = 30
+  const max = Math.max(1, ...meses.flatMap((m) => [Number(m.receita), Number(m.custos)]))
+  const passo = [1, 2, 2.5, 5, 10].map((f) => f * 10 ** Math.floor(Math.log10(max / 4))).find((s) => max / s <= 4) || max / 4
+  const teto = Math.ceil(max / passo) * passo
+  const y = (v: number) => topo + (H - topo - base) * (1 - v / teto)
+  const lg = (W - esq - dir) / meses.length
+  const bw = Math.min(26, lg / 3.2)
+  const atual = hoje().slice(0, 7)
+  const barra = (x: number, v: number, cor: string) => {
+    const yy = y(v), h = H - base - yy, r = Math.min(4, h, bw / 2)
+    if (h <= 0) return null
+    return <path fill={cor} d={`M${x},${H - base} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${H - base} Z`} />
+  }
+  const linhas: number[] = []
+  for (let v = 0; v <= teto + 1e-9; v += passo) linhas.push(v)
+  const m = dica ? meses[dica.i] : null
+  return (
+    <div className="relative" role="img" aria-label={`Receita e custos dos últimos ${meses.length} meses`} onMouseLeave={() => setDica(null)}>
+      <div className="mb-2 flex gap-4 text-[13px] text-white/60">
+        <span><i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-[#f4f4f6]" />Receita</span>
+        <span><i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-[#6b6e78]" />Custos</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="block overflow-visible">
+        {linhas.map((v) => <g key={v}><line x1={esq} x2={W - dir} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,.07)" />
+          <text x={esq - 8} y={y(v) + 4} textAnchor="end" className="fill-white/45 text-[12px]">{curto(v)}</text></g>)}
+        {meses.map((mm, i) => {
+          const cx = esq + lg * i + lg / 2
+          const k = mm.mes.slice(0, 7)
+          return (
+            <g key={mm.mes} onMouseMove={(e) => { const b = (e.currentTarget.ownerSVGElement!.parentElement!).getBoundingClientRect(); setDica({ i, x: e.clientX - b.left, y: e.clientY - b.top }) }}
+              onClick={(e) => { const b = (e.currentTarget.ownerSVGElement!.parentElement!).getBoundingClientRect(); setDica({ i, x: e.clientX - b.left, y: e.clientY - b.top }) }}>
+              <rect x={cx - lg / 2} y={topo} width={lg} height={H - topo} fill={dica?.i === i ? 'rgba(255,255,255,.05)' : 'transparent'} rx={10} />
+              {barra(cx - bw - 1, Number(mm.receita), '#f4f4f6')}{barra(cx + 1, Number(mm.custos), '#6b6e78')}
+              <text x={cx} y={H - 8} textAnchor="middle" className={`text-[12px] ${k === atual ? 'fill-white font-bold' : 'fill-white/45'}`}>{MES_CURTO[Number(k.slice(5, 7)) - 1]}</text>
+            </g>
+          )
+        })}
+      </svg>
+      {m && dica && (
+        <div className="pointer-events-none absolute z-10 rounded-2xl border border-white/15 bg-neutral-900/85 px-3.5 py-2.5 text-[13px] whitespace-nowrap text-white shadow-xl backdrop-blur-xl"
+          style={{ left: Math.max(0, Math.min(dica.x + 12, 9999)), top: Math.max(0, dica.y - 110), transform: dica.x > 260 ? 'translateX(calc(-100% - 24px))' : undefined }}>
+          <strong className="mb-0.5 block">{MES_CURTO[Number(m.mes.slice(5, 7)) - 1]}/{m.mes.slice(0, 4)}</strong>
+          <div>Receita {brl(m.receita)}</div><div>Custos {brl(m.custos)}</div><div>Lucro {brl(m.lucro)}</div><div>Cada sócio {brl(m.lucro_por_socio)}</div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
+  const [dia, setDia] = useState<string | null>(null)
+  const ano = Number(ym.slice(0, 4)), mm = Number(ym.slice(5, 7))
+  const primeiro = new Date(ano, mm - 1, 1).getDay()
+  const dias = new Date(ano, mm, 0).getDate()
+  const hj = hoje()
+  const porDia: Record<number, any[]> = {}
+  for (const k of cobrancas) (porDia[Number(k.vencimento.slice(8, 10))] ||= []).push(k)
+  const lista = dia ? cobrancas.filter((k) => k.vencimento === dia)
+    : cobrancas.filter((k) => k.situacao === 'pendente' && k.vencimento >= hj).slice(0, 4)
+  const cor = { atrasado: 'bg-red-400 shadow-[0_0_8px_#f87171]', pendente: 'bg-white/70', pago: 'bg-emerald-400' } as Record<string, string>
+  return (
+    <div className="text-white">
+      <h2 className="mb-4 text-[17px] font-semibold tracking-tight">{maiuscula(nomeMes(ym))}</h2>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <span key={i} className="py-1 text-xs text-white/45">{x}</span>)}
+        {Array.from({ length: primeiro }, (_, i) => <span key={`v${i}`} />)}
+        {Array.from({ length: dias }, (_, i) => {
+          const d = i + 1, iso = `${ym}-${String(d).padStart(2, '0')}`, ks = porDia[d] || []
+          const tipo = ks.some((k) => k.situacao === 'atrasado') ? 'atrasado' : ks.some((k) => k.situacao === 'pendente') ? 'pendente' : ks.length ? 'pago' : ''
+          const eHoje = iso === hj
+          return (
+            <button key={d} type="button" onClick={() => setDia(dia === iso ? null : iso)} aria-label={`${d}${ks.length ? `, ${ks.length} vencimento(s)` : ''}`}
+              className={`relative cursor-pointer rounded-2xl border pt-2 pb-3 text-sm font-medium transition ${eHoje ? 'border-white/70 bg-white text-neutral-950 shadow-[0_6px_18px_-6px_rgba(255,255,255,.5)]' : 'border-transparent hover:bg-white/8'} ${dia === iso ? '!border-white/60' : ''}`}>
+              {d}{tipo && <i className={`absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full ${eHoje && tipo === 'pendente' ? 'bg-neutral-900' : cor[tipo]}`} />}
+            </button>
+          )
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-3 text-xs text-white/45">
+        <span><i className="mr-1 inline-block size-1.5 rounded-full bg-white/70" />A vencer</span>
+        <span><i className="mr-1 inline-block size-1.5 rounded-full bg-red-400" />Atrasado</span>
+        <span><i className="mr-1 inline-block size-1.5 rounded-full bg-emerald-400" />Pago</span>
+      </div>
+      <h3 className="mt-4 mb-2 text-sm font-semibold">{dia ? `Vencimentos em ${data(dia)}` : 'Próximos vencimentos'}</h3>
+      {lista.length ? lista.map((k) => (
+        <div key={k.id} className="flex justify-between gap-2.5 border-t border-white/6 py-2.5">
+          <div><div className="font-semibold">{k.cliente_nome}</div><div className="text-[13px] text-white/45">{data(k.vencimento)} · {k.descricao}</div></div>
+          <div className="grid justify-items-end gap-1 text-right"><strong>{brl(k.valor)}</strong><Selo v={k.situacao} /></div>
+        </div>
+      )) : <p className="text-[13px] text-white/45">Nenhum vencimento.</p>}
+    </div>
+  )
+}

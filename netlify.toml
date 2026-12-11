@@ -1,7 +1,11 @@
-# Netlify: publica só a pasta front/ (site estático, sem build).
+# Netlify: painel em React (pasta app/). O front antigo em front/ fica só como referência.
 [build]
-  publish = "front"
-  command = ""
+  base = "app"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/*"
@@ -11,4 +15,4 @@
     Referrer-Policy = "no-referrer"
     X-Robots-Tag = "noindex, nofollow"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rhnfmurljoynhrgxpgha.supabase.co wss://rhnfmurljoynhrgxpgha.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://rhnfmurljoynhrgxpgha.supabase.co wss://rhnfmurljoynhrgxpgha.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

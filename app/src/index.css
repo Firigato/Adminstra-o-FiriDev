@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* o painel é sempre escuro */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html { background: #07080a; color-scheme: dark; }
+body { margin: 0; color: #f4f4f6; -webkit-font-smoothing: antialiased;
+  font-family: "SF Pro Display", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+::selection { background: rgb(255 255 255 / .25); }
+select option { background: #15161a; color: #f4f4f6; }
+
+@keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
+@keyframes flutua { to { transform: translate(60px, 40px) scale(1.12); } }
+.mancha { animation: flutua 26s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .mancha { animation: none; } }
