@@ -148,3 +148,26 @@ exception when raise_exception then if sqlerrm not like 'Chave do cofre%' then r
 reset role;
 -- service_role (cron) gera
 set role service_role; select public._gerar_lancamentos(null) as cron_ok; reset role;
+
+-- tarefas: sócio usa o quadro, visitante e não-sócio não
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000f';
+do $$ declare v uuid; begin
+  insert into public.tarefas(titulo) values ('Ligar pro Zé') returning id into v;
+  perform pg_temp.ok((select dia = public.hoje() and status = 'a_fazer' and criado_por = auth.uid() from public.tarefas where id = v), 'tarefa nasce hoje, a fazer');
+  update public.tarefas set status = 'feito' where id = v;
+  perform pg_temp.ok((select concluida_em is not null from public.tarefas where id = v), 'concluida_em preenchido');
+  update public.tarefas set status = 'fazendo' where id = v;
+  perform pg_temp.ok((select concluida_em is null from public.tarefas where id = v), 'concluida_em limpo ao voltar');
+  perform pg_temp.ok(exists(select 1 from public.auditoria where tabela = 'tarefas'), 'tarefa auditada');
+end $$;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000aa';
+do $$ begin
+  perform pg_temp.ok((select count(*) from public.tarefas) = 0, 'não-sócio não vê tarefas');
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  perform 1 from public.tarefas; raise exception 'X';
+exception when insufficient_privilege then raise notice 'ok: visitante não lê tarefas'; end $$;
+reset role;

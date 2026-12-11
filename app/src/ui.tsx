@@ -126,7 +126,7 @@ export type Campo = {
   n?: string; l?: string; t?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'number' | 'password' | 'select' | 'textarea' | 'checkbox'
   op?: [string, string][]; req?: boolean; cheio?: boolean; h?: string; ph?: string; padrao?: unknown; min?: number; max?: number; step?: string
 }
-const CAMPO = 'w-full rounded-[14px] border border-tinta/10 bg-campo px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(0,0,0,.4)] outline-none transition placeholder:text-tinta/30 hover:border-tinta/20 focus:border-tinta/45 focus:bg-black/40 focus:ring-4 focus:ring-tinta/8'
+const CAMPO = 'w-full rounded-[14px] border border-tinta/10 bg-campo px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(0,0,0,.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,.4)] outline-none transition placeholder:text-tinta/30 hover:border-tinta/20 focus:border-tinta/45 focus:bg-tinta/[.02] dark:focus:bg-black/40 focus:ring-4 focus:ring-tinta/8'
 export const classeCampo = CAMPO
 
 export function Campos({ defs, valores = {} }: { defs: Campo[]; valores?: Record<string, unknown> }) {
@@ -152,7 +152,7 @@ export function Campos({ defs, valores = {} }: { defs: Campo[]; valores?: Record
           input = (
             <input name={c.n} type={c.t || 'text'} required={c.req} defaultValue={String(v)} placeholder={c.ph}
               step={c.t === 'number' ? c.step || 'any' : undefined} min={c.min} max={c.max}
-              autoComplete={c.t === 'password' ? 'new-password' : undefined} className={`${CAMPO} [color-scheme:dark]`} />
+              autoComplete={c.t === 'password' ? 'new-password' : undefined} className={`${CAMPO}`} />
           )
         }
         return <label key={c.n} className={`grid gap-1.5 text-[13px] font-medium text-tinta/65 ${span}`}>{c.l}{c.req ? ' *' : ''}{input}</label>

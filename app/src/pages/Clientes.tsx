@@ -93,7 +93,7 @@ export function FichaCliente({ id }: { id: string }) {
     titulo: p.id ? 'Editar site' : 'Novo site',
     corpo: <>
       <Campos defs={CAMPOS_PROJETO} valores={p} />
-      {p.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
+      {p.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
         if (!await confirmar('Apagar site', `Apagar o site ${p.nome}? Os acessos ligados a ele também serão apagados.`, 'Apagar')) return
         const { error } = await API.apagarProjeto(p.id)
         if (error) return avisar(error.message, 'erro')

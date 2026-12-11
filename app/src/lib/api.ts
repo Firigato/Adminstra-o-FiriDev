@@ -21,6 +21,7 @@ export const API: any = (() => {
     if (/documento_valido/.test(msg)) return 'CPF precisa ter 11 dígitos e CNPJ 14.';
     if (/uf_check/.test(msg)) return 'UF precisa ter 2 letras (ex.: SP).';
     if (/pagamento_coerente/.test(msg)) return 'Para marcar como pago, informe a data e o valor.';
+    if (/public\.tarefas|relation .*tarefas/.test(msg)) return 'Falta criar a tabela de tarefas no Supabase (migração 20261211000005_tarefas.sql).';
     if (code === '23514') return 'Algum campo está com valor inválido.';
     if (code === '23503') return 'Esse registro está ligado a outro e não pode ser salvo assim.';
     if (code === '42501') return 'Sem permissão.';
@@ -182,6 +183,22 @@ export const API: any = (() => {
       },
       apagarManutencao(id) { return wrap(sb.from('manutencoes').delete().eq('id', id)); },
 
+      // ---- tarefas (quadro do dia) ----
+      listarTarefas(dia) {
+        let q = sb.from('tarefas').select('*, clientes(nome)').order('ordem');
+        // no quadro de hoje, o que ficou pendente de dias anteriores também aparece
+        q = dia === hoje() ? q.or(`dia.eq.${dia},and(dia.lt.${dia},status.neq.feito)`) : q.eq('dia', dia);
+        return wrap(q);
+      },
+      salvarTarefa(t) {
+        const { id, clientes, created_at, updated_at, concluida_em, criado_por, ...dados } = t;
+        const d = limpa(dados);
+        return wrap(id ? sb.from('tarefas').update(d).eq('id', id).select('*, clientes(nome)').single()
+                       : sb.from('tarefas').insert(d).select('*, clientes(nome)').single());
+      },
+      moverTarefa(id, campos) { return wrap(sb.from('tarefas').update(campos).eq('id', id)); },
+      apagarTarefa(id) { return wrap(sb.from('tarefas').delete().eq('id', id)); },
+
       // ---- custos ----
       listarCustos({ de, ate } = {}) {
         let q = sb.from('custos').select('*, clientes(nome)').order('data');
@@ -254,6 +271,12 @@ export const API: any = (() => {
       { id: 'g0', descricao: `Netlify Pro ${mes.slice(5)}/${mes.slice(0, 4)}`, categoria: 'hospedagem', valor: 100, data: dia(3), custo_recorrente_id: 'r1' },
       { id: 'g1', descricao: 'Domínio paobom.com.br', categoria: 'dominio', valor: 40, data: dia(2), cliente_id: 'c1' }
     ];
+    db.tarefas = [
+      { id: 't1', titulo: 'Responder orçamento da Oficina do Zé', dia: new Date(Date.now() - 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), status: 'a_fazer', prioridade: 'alta', ordem: 1, cliente_id: 'c3', responsavel: 'demo-fabio' },
+      { id: 't2', titulo: 'Trocar fotos do cardápio', descricao: 'Fotos novas no WhatsApp', dia: hoje(), status: 'a_fazer', prioridade: 'normal', ordem: 2, cliente_id: 'c1', responsavel: 'demo-enzo' },
+      { id: 't3', titulo: 'Revisar layout da loja', dia: hoje(), status: 'fazendo', prioridade: 'normal', ordem: 3, cliente_id: 'c2', responsavel: 'demo-enzo' },
+      { id: 't4', titulo: 'Renovar domínio paobom.com.br', dia: hoje(), status: 'feito', prioridade: 'baixa', ordem: 4, cliente_id: 'c1', responsavel: 'demo-fabio' }
+    ];
     db.manutencoes = [
       { id: 'm1', cliente_id: 'c1', projeto_id: 'p1', data: dia(2), titulo: 'Trocar banner de Natal', descricao: 'Banner novo na home', feito_por: 'demo-enzo', horas: 1.5, valor: 80, cobranca_id: null },
       { id: 'm2', cliente_id: 'c2', projeto_id: 'p2', data: dia(1), titulo: 'Atualizar preços', feito_por: 'demo-fabio', horas: 0.5, valor: 0, cobranca_id: null }
@@ -296,6 +319,22 @@ export const API: any = (() => {
       logout() { logado = false; return ok(null); },
       quemSouEu() { return ok(logado ? eu : null); },
       listarSocios() { return ok([eu, { user_id: 'demo-enzo', nome: 'Enzo' }]); },
+
+      // ---- tarefas ----
+      listarTarefas(d) {
+        const l = db.tarefas.filter((t) => t.dia === d || (d === hoje() && t.dia < d && t.status !== 'feito'))
+          .map((t) => ({ ...t, clientes: t.cliente_id ? { nome: cliente(t.cliente_id)?.nome } : null }))
+          .sort((a, b) => a.ordem - b.ordem);
+        return ok(l);
+      },
+      salvarTarefa(t) {
+        const { clientes, ...d } = t;
+        if (!d.id) { d.status = d.status || 'a_fazer'; d.dia = d.dia || hoje(); d.prioridade = d.prioridade || 'normal'; d.ordem = d.ordem ?? Date.now(); }
+        const r = upsert('tarefas', d);
+        return ok({ ...r, clientes: r.cliente_id ? { nome: cliente(r.cliente_id)?.nome } : null });
+      },
+      moverTarefa(id, campos) { const t = db.tarefas.find((x) => x.id === id); Object.assign(t, campos); return ok(t); },
+      apagarTarefa(id) { db.tarefas = db.tarefas.filter((t) => t.id !== id); return ok(null); },
 
       listarClientes({ busca, status } = {}) {
         let l = db.clientes.map((c) => ({ ...c, projetos: db.projetos.filter((p) => p.cliente_id === c.id) }));

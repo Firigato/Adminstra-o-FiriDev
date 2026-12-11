@@ -49,7 +49,7 @@ export function Custos() {
       titulo: c.id ? 'Editar custo' : 'Novo custo',
       corpo: <>
         <Campos defs={defs} valores={c} />
-        {c.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
+        {c.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar custo', `Apagar "${c.descricao}" de ${brl(c.valor)}?`, 'Apagar')) return
           const { error } = await API.apagarCusto(c.id)
           if (error) return avisar(error.message, 'erro')

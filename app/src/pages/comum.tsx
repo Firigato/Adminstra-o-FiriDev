@@ -129,7 +129,7 @@ export function formManutencao(m: any, clienteFixo: string | undefined, depois: 
       titulo: m.id ? 'Editar manutenção' : 'Nova manutenção',
       corpo: <>
         <Campos defs={defs} valores={{ ...m, cliente_id: m.cliente_id || clienteFixo || '' }} />
-        {m.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
+        {m.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar manutenção', `Apagar "${m.titulo}"? Se gerou cobrança, ela continua em Cobranças.`, 'Apagar')) return
           const { error } = await API.apagarManutencao(m.id)
           if (error) return avisar(error.message, 'erro')
@@ -153,7 +153,7 @@ export function formAcesso(a: any, clienteFixo: string | undefined, depois: () =
       titulo: a.id ? 'Editar acesso' : 'Novo acesso',
       corpo: <>
         <Campos defs={defs} valores={{ ...a, cliente_id: a.id ? a.cliente_id : clienteFixo || '' }} />
-        {a.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:text-red-400" onClick={async () => {
+        {a.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar acesso', `Apagar o acesso ${a.titulo} e a senha salva?`, 'Apagar')) return
           const { error } = await API.apagarAcesso(a.id)
           if (error) return avisar(error.message, 'erro')

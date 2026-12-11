@@ -10,11 +10,13 @@ import { Cobrancas } from '@/pages/Cobrancas'
 import { Acessos } from '@/pages/Acessos'
 import { Manutencoes } from '@/pages/Manutencoes'
 import { Custos } from '@/pages/Custos'
+import { Tarefas } from '@/pages/Tarefas'
 
 export type Socio = { user_id: string; nome: string }
 
 const ROTAS = [
   { value: 'dashboard', label: 'Dashboard', ic: '▦' },
+  { value: 'tarefas', label: 'Tarefas', ic: '☑' },
   { value: 'clientes', label: 'Clientes', ic: '☺' },
   { value: 'cobrancas', label: 'Cobranças', ic: '$' },
   { value: 'acessos', label: 'Acessos', ic: '⚿' },
@@ -100,6 +102,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
   const tela = {
     dashboard: <Dashboard />,
     clientes: rota.id ? <FichaCliente id={rota.id} key={rota.id} /> : <Clientes />,
+    tarefas: <Tarefas />,
     cobrancas: <Cobrancas />,
     acessos: <Acessos />,
     manutencoes: <Manutencoes />,

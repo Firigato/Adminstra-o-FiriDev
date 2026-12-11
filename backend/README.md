@@ -12,6 +12,7 @@ manutenções, custos e calcula o lucro do mês já dividido por 2.
 | `supabase/migrations/..._cofre.sql` | Cofre de senhas cifradas (pgcrypto + Vault) |
 | `supabase/migrations/..._financeiro.sql` | Geração automática de mensalidades e custos, pagamento, manutenção, relatórios de lucro |
 | `supabase/migrations/..._cron.sql` | Roda a geração todo dia às 06:00 (Brasília) |
+| `supabase/migrations/..._tarefas.sql` | Quadro de tarefas do dia (A fazer, Fazendo, Feito) |
 | `CONTRATO.md` | Como o front chama cada coisa, com código pronto |
 | `testes/` | 42 testes em Postgres local |
 
