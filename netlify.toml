@@ -1,0 +1,14 @@
+# Netlify: publica só a pasta front/ (site estático, sem build).
+[build]
+  publish = "front"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rhnfmurljoynhrgxpgha.supabase.co wss://rhnfmurljoynhrgxpgha.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
