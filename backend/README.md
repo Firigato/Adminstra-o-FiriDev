@@ -48,7 +48,7 @@ manutenções, custos e calcula o lucro do mês já dividido por 2.
    `..._base.sql`, `..._cofre.sql`, `..._financeiro.sql`, `..._cron.sql`.
 3. **Criar a chave do cofre** no SQL Editor (gere uma senha longa e aleatória, 32+ caracteres, e guarde num lugar seguro fora do Supabase também):
    ```sql
-   select vault.create_secret('COLE-AQUI-UMA-CHAVE-LONGA-E-ALEATORIA', 'cofre_firidev');
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'base64'), 'cofre_firidev');  -- gera a chave lá dentro
    ```
    Se perder essa chave, as senhas salvas no cofre não podem mais ser lidas.
 4. **Desligar cadastro público**: Authentication > Sign In / Providers > desmarcar "Allow new users to sign up".
