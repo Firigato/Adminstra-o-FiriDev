@@ -7,6 +7,7 @@ import { API } from '@/lib/api'
 import { data as dataBr, hoje } from '@/lib/fmt'
 import { abrirJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
 import { carregarSocios, nomeSocio } from './comum'
+import { Confete, Gato } from '@/gato'
 
 type Status = 'a_fazer' | 'fazendo' | 'feito'
 type Tarefa = {
@@ -82,6 +83,15 @@ export function Tarefas() {
 
   const total = lista?.length || 0
   const feitas = lista?.filter((t) => t.status === 'feito').length || 0
+  const tudo = total > 0 && feitas === total
+  // confete quando a última tarefa do dia é concluída (não ao abrir um dia já completo)
+  const [confete, setConfete] = useState(0)
+  const antes = useRef<{ dia: string; tudo: boolean } | null>(null)
+  useEffect(() => {
+    if (!lista) return
+    if (antes.current && antes.current.dia === dia && !antes.current.tudo && tudo) setConfete(Date.now())
+    antes.current = { dia, tudo }
+  }, [lista, dia, tudo])
 
   return (
     <>
@@ -98,11 +108,13 @@ export function Tarefas() {
         {dia !== hoje() && <Botao size="sm" onClick={() => setDia(hoje())}>Voltar para hoje</Botao>}
         <span className="flex-1" />
         {total > 0 && (
-          <div className="flex min-w-[180px] items-center gap-3 text-[13px] text-tinta/60 max-sm:w-full">
-            <span className="whitespace-nowrap">{feitas} de {total} feitas</span>
+          <div className="relative flex min-w-[200px] items-center gap-3 text-[13px] text-tinta/60 max-sm:w-full">
+            {tudo && <Gato soCabeca humor="feliz" tamanho={34} className="-my-2" />}
+            <span className="whitespace-nowrap">{tudo ? <b className="text-tinta">Tudo feito!</b> : <>{feitas} de {total} feitas</>}</span>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-tinta/10">
-              <span className="block h-full rounded-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${(feitas / total) * 100}%` }} />
+              <span className="block h-full rounded-full bg-emerald-400 transition-[width] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]" style={{ width: `${(feitas / total) * 100}%` }} />
             </span>
+            <Confete disparo={confete} />
           </div>
         )}
       </div>
@@ -168,8 +180,9 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
         </div>
       ))}
       {alvo === 'fim' && <div className="h-1 rounded-full bg-tinta/30" />}
-      {!tarefas.length && alvo !== 'fim' && <p className="rounded-2xl border border-dashed border-tinta/12 px-3 py-5 text-center text-[13px] text-tinta/40">
-        {col.id === 'feito' ? 'Nada concluído ainda.' : col.id === 'fazendo' ? 'Arraste pra cá o que começou.' : 'Nada pra fazer. Boa!'}</p>}
+      {!tarefas.length && alvo !== 'fim' && <div className="grid justify-items-center gap-1 rounded-2xl border border-dashed border-tinta/12 px-3 py-5 text-center text-[13px] text-tinta/40">
+        {col.id === 'a_fazer' && !lista.length && <Gato humor="dormindo" tamanho={92} />}
+        {col.id === 'feito' ? 'Nada concluído ainda.' : col.id === 'fazendo' ? 'Arraste pra cá o que começou.' : lista.length ? 'Nada pra fazer. Boa!' : 'Dia livre. Bora planejar?'}</div>}
 
       {col.id !== 'feito' && (
         <form onSubmit={adicionar} className="flex items-center gap-2 rounded-2xl px-1.5 focus-within:bg-tinta/[.04]">
@@ -192,7 +205,7 @@ function CartaoTarefa({ t, dia, abrir, alternar, voltar, avancar }: { t: Tarefa;
     <article draggable
       onDragStart={(e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; setArrastando(true) }}
       onDragEnd={() => setArrastando(false)}
-      className={`group grid cursor-grab gap-2 rounded-[18px] border border-tinta/8 bg-[var(--fundo)] p-3 shadow-[0_1px_2px_rgba(0,0,0,.05)] transition hover:border-tinta/20 active:cursor-grabbing ${arrastando ? 'opacity-40' : ''}`}>
+      className={`group grid cursor-grab gap-2 rounded-[18px] animate-[sobe_.4s_cubic-bezier(.2,.9,.25,1.12)_both] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(0,0,0,.18)] border border-tinta/8 bg-[var(--fundo)] p-3 shadow-[0_1px_2px_rgba(0,0,0,.05)] transition hover:border-tinta/20 active:cursor-grabbing ${arrastando ? 'opacity-40' : ''}`}>
       <div className="flex items-start gap-2.5">
         <button type="button" onClick={alternar} aria-label={feito ? 'Marcar como não feita' : 'Marcar como feita'}
           className={`mt-0.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] text-[11px] transition ${feito ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-tinta/30 hover:border-emerald-500'}`}>

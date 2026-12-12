@@ -1,4 +1,4 @@
-import { LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
+import { Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -12,6 +12,7 @@ import { Acessos } from '@/pages/Acessos'
 import { Manutencoes } from '@/pages/Manutencoes'
 import { Custos } from '@/pages/Custos'
 import { Tarefas } from '@/pages/Tarefas'
+import { Gato, type Humor } from '@/gato'
 
 export type Socio = { user_id: string; nome: string }
 
@@ -59,33 +60,51 @@ export default function App() {
 function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicial: string }) {
   const [erro, setErro] = useState(erroInicial)
   const [enviando, setEnviando] = useState(false)
+  const [verSenha, setVerSenha] = useState(false)
+  const [foco, setFoco] = useState<'' | 'email' | 'senha'>('')
+  const [reacao, setReacao] = useState<Humor | null>(null)
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setEnviando(true); setErro('')
     const r = await API.login(String(f.get('email') || '').trim(), String(f.get('senha') || ''))
     setEnviando(false)
-    if (r.error) return setErro(r.error.message)
-    if (!r.data) return setErro('Não foi possível entrar.')
-    entrar(r.data)
+    if (r.error || !r.data) {
+      setErro(r.error?.message || 'Não foi possível entrar.')
+      setReacao('triste'); setTimeout(() => setReacao(null), 1400)
+      return
+    }
+    setReacao('feliz')
+    setTimeout(() => entrar(r.data), 650)
   }
+  const humor: Humor = reacao || (foco === 'senha' ? (verSenha ? 'espiando' : 'tampando') : foco === 'email' ? 'digitando' : 'olhando')
   return (
     <main className="relative grid min-h-dvh place-items-center p-5">
       <BotaoTema className="absolute top-4 right-4" />
-      <Vidro className="w-full max-w-[400px] rounded-[34px] p-8 text-tinta">
-        <form onSubmit={enviar} className="grid gap-4">
-          <div className="text-[28px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
-          <h1 className="text-2xl font-bold tracking-tight">Entrar no painel</h1>
-          <label className="grid gap-1.5 text-[13px] text-tinta/65">E-mail
-            <GlassInput name="email" type="email" autoComplete="username" required className="w-full" clearLabel="Limpar e-mail" />
-          </label>
-          <label className="grid gap-1.5 text-[13px] text-tinta/65">Senha
-            <GlassInput name="senha" type="password" autoComplete="current-password" required className="w-full" clearable={false} />
-          </label>
-          <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
-          <Botao tom="principal" size="lg" type="submit" disabled={enviando} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
-        </form>
-      </Vidro>
+      <div className="cascata grid w-full max-w-[400px] grid-cols-[minmax(0,1fr)] justify-items-center">
+        <Gato humor={humor} tamanho={210} className="relative z-10 -mb-[18px]" rotulo="Gatinho da FiriDev" />
+        <Vidro className="w-full rounded-[34px] p-8 pt-9 text-tinta">
+          <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4"
+            onFocus={(e) => { const n = (e.target as unknown as HTMLInputElement).name; setFoco(n === 'senha' ? 'senha' : n === 'email' ? 'email' : '') }}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFoco('') }}>
+            <div className="text-[28px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
+            <h1 className="text-2xl font-bold tracking-tight">Entrar no painel</h1>
+            <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-[13px] text-tinta/65">E-mail
+              <GlassInput name="email" type="email" autoComplete="username" required className="w-full" clearLabel="Limpar e-mail" />
+            </label>
+            <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-[13px] text-tinta/65">Senha
+              <GlassInput name="senha" type={verSenha ? 'text' : 'password'} autoComplete="current-password" required className="w-full" clearable={false}
+                end={<button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setVerSenha((v) => !v)}
+                  aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'} aria-pressed={verSenha}
+                  className="-mr-1 grid size-8 cursor-pointer place-items-center rounded-full text-tinta/55 transition hover:bg-tinta/8 hover:text-tinta active:scale-90">
+                  {verSenha ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                </button>} />
+            </label>
+            <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
+            <Botao tom="principal" size="lg" type="submit" disabled={enviando} className="w-full justify-center">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
+          </form>
+        </Vidro>
+      </div>
     </main>
   )
 }
@@ -112,7 +131,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
 
   const lateral = (
     <Vidro className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
-      <div className="px-1 text-[27px] font-extrabold tracking-[-0.05em]">FiriDev<span className="text-tinta/40">.</span></div>
+      <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><Gato soCabeca tamanho={40} className="levanta -mt-1" />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
       <GlassTabs
         aria-label="Menu"
         orientation="vertical"
@@ -148,7 +167,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
       <div className="min-w-0 px-3.5 pt-4 pb-14 sm:px-7 sm:pt-7">
         <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
           className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button><BotaoTema /></div>
-        <div className="animate-[aparece_.35s_ease_both]" key={rota.nome + (rota.id || '')}>{tela}</div>
+        <div className="cascata" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>
     </div>
   )

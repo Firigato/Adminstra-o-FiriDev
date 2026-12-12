@@ -147,7 +147,7 @@ export function FichaCliente({ id }: { id: string }) {
         </Cartao>
         <Grade cols="2">
           <Cartao titulo="Sites" acao={<Botao size="sm" onClick={() => formProjeto()}><Plus />Site</Botao>}>
-            {!(c.projetos || []).length ? <Vazio>Nenhum site cadastrado.</Vazio> : <div className="grid gap-2.5">{c.projetos.map((p: any) => (
+            {!(c.projetos || []).length ? <Vazio gato={false}>Nenhum site cadastrado.</Vazio> : <div className="grid gap-2.5">{c.projetos.map((p: any) => (
               <Item key={p.id} acao={<Botao size="sm" onClick={() => formProjeto(p)}><Pencil />Editar</Botao>}>
                 <div className="flex flex-wrap items-center gap-2 font-semibold">{p.nome} <Selo v={p.status} mapa={ROTULOS.status} /></div>
                 {linkSeguro(p.url) && <a href={linkSeguro(p.url)} target="_blank" rel="noopener" className="text-[13px] text-tinta/55 hover:text-tinta">{p.url}</a>}
@@ -156,7 +156,7 @@ export function FichaCliente({ id }: { id: string }) {
             ))}</div>}
           </Cartao>
           <Cartao titulo="Mensalidades" acao={<Botao size="sm" onClick={() => formAssinatura()}><Plus />Mensalidade</Botao>}>
-            {!(c.assinaturas || []).length ? <Vazio>Nenhuma mensalidade.</Vazio> : <div className="grid gap-2.5">{c.assinaturas.map((a: any) => {
+            {!(c.assinaturas || []).length ? <Vazio gato={false}>Nenhuma mensalidade.</Vazio> : <div className="grid gap-2.5">{c.assinaturas.map((a: any) => {
               const p = (c.projetos || []).find((x: any) => x.id === a.projeto_id)
               return (
                 <Item key={a.id} acao={<Botao size="sm" onClick={() => formAssinatura(a)}><Pencil />Editar</Botao>}>

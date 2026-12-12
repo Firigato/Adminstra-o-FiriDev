@@ -1,8 +1,9 @@
 import { ArrowUpRight, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { API } from '@/lib/api'
 import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
-import { Botao, BotaoIcone, Carregando, Cartao, Falha, Grade, Kpi, Selo, Topo, useDados, Variacao, Vazio } from '@/ui'
+import { Gato } from '@/gato'
+import { Vidro, Botao, BotaoIcone, Carregando, Cartao, Falha, Grade, Kpi, Selo, Topo, useDados, Variacao, Vazio } from '@/ui'
 import { carregarSocios, formCobranca, nomesSocios, TabelaCobrancas } from './comum'
 
 type Mes = { mes: string; receita: number; custos: number; lucro: number; lucro_por_socio: number }
@@ -10,24 +11,25 @@ type Mes = { mes: string; receita: number; custos: number; lucro: number; lucro_
 export function Dashboard() {
   const ym = hoje().slice(0, 7)
   const d = useDados(async () => {
-    const [res, hist, doMes, atrasadas] = await Promise.all([
+    const [res, hist, doMes, atrasadas, , eu, tarefas] = await Promise.all([
       API.painelResumo(), API.resumoMensal(`${somaMes(ym, -5)}-01`, fimMes(ym)),
       API.listarCobrancas({ de: `${ym}-01`, ate: fimMes(somaMes(ym, 1)) }), API.listarCobrancas({ situacao: 'atrasado' }), carregarSocios(),
+      API.quemSouEu(), API.listarTarefas(hoje()),
     ])
     const error = res.error || hist.error || doMes.error || atrasadas.error
-    return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data }, error }
+    return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data, nome: eu.data?.nome || '', tarefas: (tarefas.data || []) as any[] }, error }
   }, [])
 
   const topo = <Topo titulo="Dashboard" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao>} />
   if (d.carregando && !d.data) return <>{topo}<Carregando /></>
   if (d.error || !d.data) return <>{topo}<Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao></>
-  const { r, hist, doMes, atrasadas } = d.data
+  const { r, hist, doMes, atrasadas, nome, tarefas } = d.data
   const proximos = [...atrasadas, ...doMes.filter((k: any) => k.situacao === 'pendente')].slice(0, 8)
   const nomes = nomesSocios().join(' e ') || 'cada sócio'
 
   return (
     <>
-      {topo}
+      <Saudacao nome={nome} tarefas={tarefas} atrasadas={atrasadas.length} acao={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao>} />
       <div className="grid gap-4">
         <Grade>
           <Kpi destaque rotulo={`Lucro de ${MESES[Number(ym.slice(5)) - 1]}`} valor={brl(r.lucro)} extra={<Variacao atual={r.lucro} anterior={r.lucro_mes_anterior} />} />
@@ -48,7 +50,7 @@ export function Dashboard() {
           <Kpi rotulo="Clientes ativos" valor={r.clientes_ativos} extra={`${r.clientes_novos_mes} novo(s) este mês`} />
         </Grade>
         <Cartao titulo="Próximos pagamentos" acao={<Botao size="sm" onClick={() => { location.hash = '#/cobrancas' }}>Ver todas</Botao>}>
-          {proximos.length ? <TabelaCobrancas lista={proximos} comCliente depois={d.recarregar} /> : <Vazio>Nada pendente. Tudo em dia.</Vazio>}
+          {proximos.length ? <TabelaCobrancas lista={proximos} comCliente depois={d.recarregar} /> : <Vazio gato="feliz">Nada pendente. Tudo em dia.</Vazio>}
         </Cartao>
       </div>
     </>
@@ -150,5 +152,34 @@ function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
         </div>
       )) : <p className="text-[13px] text-tinta/45">Nenhum vencimento.</p>}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- saudação com o gatinho
+function Saudacao({ nome, tarefas, atrasadas, acao }: { nome: string; tarefas: any[]; atrasadas: number; acao: ReactNode }) {
+  const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' })) % 24
+  const oi = h < 5 ? 'Madrugando' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
+  const pendentes = tarefas.filter((t) => t.status !== 'feito').length
+  const feitas = tarefas.length - pendentes
+  const linkT = pendentes ? <a href="#/tarefas" className="font-semibold text-tinta underline decoration-[#8fd61f] decoration-2 underline-offset-4 dark:decoration-[#b8f34a]">{pendentes} tarefa{pendentes > 1 ? 's' : ''} pra fazer</a> : null
+  const linkA = atrasadas ? <a href="#/cobrancas" className="font-semibold text-red-600 underline decoration-2 underline-offset-4 dark:text-red-400">{atrasadas} cobrança{atrasadas > 1 ? 's' : ''} atrasada{atrasadas > 1 ? 's' : ''}</a> : null
+  const frase = linkT && linkA ? <>Hoje tem {linkT} e {linkA}.</>
+    : linkT ? <>Hoje tem {linkT}.</>
+    : linkA ? <>{feitas ? 'Tarefas de hoje feitas. ' : ''}Falta resolver {linkA}.</>
+    : feitas ? 'Tarefas de hoje feitas e nada atrasado. O gatinho aprova.' : 'Tudo em dia por aqui. O gatinho aprova.'
+  const humor = !pendentes && !atrasadas ? 'feliz' : 'digitando'
+  return (
+    <Vidro className="relative mb-4 flex items-center gap-4 overflow-hidden rounded-[30px] px-6 pt-6 pb-0 text-tinta sm:px-8 max-sm:flex-col max-sm:items-start">
+      <div className="grid flex-1 gap-2 pb-6 sm:pb-8">
+        <h1 className="text-[30px] leading-[1.05] font-extrabold tracking-[-0.045em] sm:text-[44px]">
+          {oi}{nome ? `, ${nome}` : ''}<span className="text-[#8fd61f] dark:text-[#b8f34a]">.</span>
+        </h1>
+        <p className="text-[15px] text-tinta/60 sm:text-base">
+          {frase}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">{acao}</div>
+      </div>
+      <Gato humor={humor} tamanho={230} className="shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
+    </Vidro>
   )
 }

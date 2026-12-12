@@ -41,7 +41,7 @@ export function Cobrancas() {
             </Grade>
             <Cartao>
               {lista.length ? <TabelaCobrancas lista={lista} comCliente depois={d.recarregar} />
-                : <Vazio>{filtro === 'atrasado' ? 'Nenhuma cobrança atrasada.' : 'Nenhuma cobrança aqui.'}</Vazio>}
+                : <Vazio gato={filtro === 'atrasado' ? 'feliz' : 'dormindo'}>{filtro === 'atrasado' ? 'Nenhuma cobrança atrasada.' : 'Nenhuma cobrança aqui.'}</Vazio>}
             </Cartao>
           </div>
         )

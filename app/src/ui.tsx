@@ -7,6 +7,7 @@ import {
 } from '@/components/liquid-glass/glass-dialog'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { ROTULOS } from '@/lib/fmt'
+import { Gato, type Humor } from '@/gato'
 import { aplicarTema, temaAtual, type Tema } from '@/lib/tema'
 
 // ---------------------------------------------------------------- avisos
@@ -39,13 +40,40 @@ export function Cartao({ titulo, acao, children, className = '' }: { titulo?: Re
   )
 }
 
+// Número que "conta" até o valor ao aparecer ou mudar (R$ ou inteiro); o resto passa direto.
+function useConta(alvo: number | null, ms = 900) {
+  const [v, setV] = useState(alvo ?? 0)
+  const de = useRef(0)
+  useEffect(() => {
+    if (alvo == null) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(alvo); de.current = alvo; return }
+    const ini = performance.now(), a = de.current
+    let q = 0
+    const passo = (t: number) => {
+      const p = Math.min(1, (t - ini) / ms), e = 1 - Math.pow(1 - p, 4)
+      setV(a + (alvo - a) * e)
+      if (p < 1) q = requestAnimationFrame(passo); else de.current = alvo
+    }
+    q = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(q)
+  }, [alvo, ms])
+  return v
+}
+function Contador({ valor }: { valor: ReactNode }) {
+  const brlTxt = typeof valor === 'string' && /^-?\s*R\$/.test(valor.trim())
+  const alvo = typeof valor === 'number' ? valor : brlTxt ? Number((valor as string).replace(/[^\d,-]/g, '').replace(',', '.')) : null
+  const v = useConta(alvo != null && Number.isFinite(alvo) ? alvo : null)
+  if (alvo == null || !Number.isFinite(alvo)) return <>{valor}</>
+  return <>{brlTxt ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : Math.round(v).toLocaleString('pt-BR')}</>
+}
+
 export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactNode; valor: ReactNode; extra?: ReactNode; destaque?: boolean; alerta?: boolean }) {
   return (
     <div
-      className={`grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
+      className={`levanta grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
     >
       <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
-      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}>{valor}</strong>
+      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] tabular-nums ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}><Contador valor={valor} /></strong>
       {extra && <small className={`text-xs ${destaque ? 'text-contra/60' : 'text-tinta/50'}`}>{extra}</small>}
     </div>
   )
@@ -101,11 +129,16 @@ export function Selo({ v, mapa = ROTULOS.situacao }: { v: string; mapa?: Record<
 export function Carregando() {
   return <div className="grid place-items-center py-10"><span aria-label="Carregando" className="size-6 animate-spin rounded-full border-2 border-tinta/15 border-t-tinta" /></div>
 }
-export function Vazio({ children, acao }: { children: ReactNode; acao?: ReactNode }) {
-  return <div className="grid justify-items-center gap-3 px-3 py-9 text-center text-tinta/50"><p>{children}</p>{acao}</div>
+export function Vazio({ children, acao, gato = 'dormindo' }: { children: ReactNode; acao?: ReactNode; gato?: Humor | false }) {
+  return (
+    <div className="grid justify-items-center gap-3 px-3 py-8 text-center text-tinta/50">
+      {gato && <Gato humor={gato} tamanho={104} className="opacity-90" />}
+      <p>{children}</p>{acao}
+    </div>
+  )
 }
 export function Falha({ erro, tentar }: { erro: { message: string }; tentar?: () => void }) {
-  return <Vazio acao={tentar && <Botao size="sm" onClick={tentar}>Tentar de novo</Botao>}>{erro.message}</Vazio>
+  return <Vazio gato="triste" acao={tentar && <Botao size="sm" onClick={tentar}>Tentar de novo</Botao>}>{erro.message}</Vazio>
 }
 
 // ---------------------------------------------------------------- dados assíncronos
@@ -283,7 +316,7 @@ export function NavMes({ ym, mudar }: { ym: string; mudar: (n: number) => void }
   )
 }
 export const Grade = ({ children, cols = 'kpis' }: { children: ReactNode; cols?: 'kpis' | '2' | 'dash' }) => (
-  <div className={`grid gap-4 ${cols === 'kpis' ? 'grid-cols-2 lg:grid-cols-4' : cols === '2' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.7fr_1fr]'}`}>{children}</div>
+  <div className={`cascata grid gap-4 ${cols === 'kpis' ? 'grid-cols-2 lg:grid-cols-4' : cols === '2' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.7fr_1fr]'}`}>{children}</div>
 )
 
 // ---------------------------------------------------------------- tema claro/escuro
