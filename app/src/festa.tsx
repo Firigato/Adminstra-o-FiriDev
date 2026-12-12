@@ -22,23 +22,30 @@ const aleatorio = (i: number, s: number) => { const x = Math.sin(i * 12.9898 + s
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const brlCurto = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
-// número que anda de `de` até `ate` começando em `inicio` segundos
-function useConta(de: number, ate: number, inicio: number, dur = 1500) {
-  const [v, setV] = useState(de)
+// número que anda de `de` até `ate` começando em `inicio` segundos.
+// Escreve direto no texto (sem re-render do React a cada quadro, pra animação não travar).
+function Conta({ de, ate, inicio, dur = 1500, fmt, className }: { de: number; ate: number; inicio: number; dur?: number; fmt: (v: number) => string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(ate); return }
+    const el = ref.current
+    if (!el) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(ate); return }
     const t0 = performance.now() + inicio * 1000
-    let q = 0
+    let q = 0, ultimo = ''
     const passo = (t: number) => {
       const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 3)
-      setV(de + (ate - de) * e)
+      const txt = fmt(de + (ate - de) * e)
+      if (txt !== ultimo) { el.textContent = txt; ultimo = txt }
       if (p < 1) q = requestAnimationFrame(passo)
     }
     q = requestAnimationFrame(passo)
     return () => cancelAnimationFrame(q)
-  }, [de, ate, inicio, dur])
-  return v
+  }, [de, ate, inicio, dur, fmt])
+  return <span ref={ref} className={className}>{fmt(de)}</span>
 }
+const fmtPct = (v: number) => `${Math.floor(v)}%`
+const fmtFalta = (v: number) => brlCurto(Math.ceil(v))
+const fmtBrl = (v: number) => brl(v)
 
 function Explosao({ s, n = 64, cores = CORES, atraso = 0.18 }: { s: number; n?: number; cores?: string[]; atraso?: number }) {
   return (
@@ -185,46 +192,38 @@ function CenaPorquinho({ festa, meta, s, bateu }: { festa: Festa; meta: Meta; s:
 
 function PainelMeta({ meta, inicio }: { meta: Meta; inicio: number }) {
   const p0 = Math.min(1, meta.antes / meta.alvo), p1 = Math.min(1, meta.depois / meta.alvo)
-  const pct = useConta(p0 * 100, (meta.depois / meta.alvo) * 100, inicio)
-  const falta = useConta(Math.max(0, meta.alvo - meta.antes), Math.max(0, meta.alvo - meta.depois), inicio)
-  const cheio = meta.antes >= meta.alvo || falta < 0.5
+  const jaTinha = meta.antes >= meta.alvo
+  const [cheio, setCheio] = useState(jaTinha)
+  useEffect(() => {
+    if (jaTinha || meta.depois < meta.alvo) return
+    const t = setTimeout(() => setCheio(true), (inicio + 1.5) * 1000)
+    return () => clearTimeout(t)
+  }, [jaTinha, meta.depois, meta.alvo, inicio])
   return (
     <div className="meta-pop mt-2 w-[min(360px,86vw)] rounded-[22px] border border-black/[.06] bg-white/80 p-4 text-left shadow-[0_18px_50px_-24px_rgba(0,0,0,.35)] dark:border-white/15 dark:bg-white/[.06]"
       style={{ animationDelay: '1.1s', '--p0': p0, '--p1': p1, '--enche': `${inicio}s` } as CSSProperties}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[13px] font-semibold text-tinta/55">Meta FiriDev · {brlCurto(meta.alvo)}</span>
-        <strong className="text-[22px] font-black tracking-[-0.04em] tabular-nums">{Math.floor(pct)}%</strong>
+        <strong className="text-[22px] font-black tracking-[-0.04em] tabular-nums"><Conta de={p0 * 100} ate={(meta.depois / meta.alvo) * 100} inicio={inicio} fmt={fmtPct} /></strong>
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-tinta/10">
         <span className="meta-barra block h-full w-full rounded-full bg-[#b8f34a]" />
       </div>
       <p className="mt-2 text-[14px] font-semibold">
         {cheio
-          ? meta.antes >= meta.alvo
+          ? jaTinha
             ? <>Meta já batida! Já entrou <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brlCurto(meta.depois)}</span>.</>
             : <>Meta batida! <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brlCurto(meta.depois)}</span> no total. Bora pra próxima!</>
-          : <>Faltam <span className="tabular-nums text-[#5d8f12] dark:text-[#b8f34a]">{brlCurto(Math.ceil(falta))}</span> pra bater a meta</>}
+          : <>Faltam <Conta className="tabular-nums text-[#5d8f12] dark:text-[#b8f34a]" de={Math.max(0, meta.alvo - meta.antes)} ate={Math.max(0, meta.alvo - meta.depois)} inicio={inicio} fmt={fmtFalta} /> pra bater a meta</>}
       </p>
     </div>
   )
 }
 
 function ValorContando({ valor }: { valor: number }) {
-  const [v, setV] = useState(0)
-  useEffect(() => {
-    const ini = performance.now() + 450, dur = 1100
-    let q = 0
-    const passo = (t: number) => {
-      const p = Math.max(0, Math.min(1, (t - ini) / dur)), e = 1 - Math.pow(1 - p, 4)
-      setV(valor * e)
-      if (p < 1) q = requestAnimationFrame(passo)
-    }
-    q = requestAnimationFrame(passo)
-    return () => cancelAnimationFrame(q)
-  }, [valor])
   return (
     <strong className="festa-valor relative inline-block text-[44px] leading-none font-black tracking-[-0.05em] tabular-nums sm:text-[60px]">
-      {brl(v)}
+      <Conta de={0} ate={valor} inicio={0.45} dur={1100} fmt={fmtBrl} />
       <span className="festa-risco absolute -bottom-1 left-0 h-[6px] w-full origin-left rounded-full bg-[#b8f34a]" />
     </strong>
   )

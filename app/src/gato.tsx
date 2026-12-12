@@ -23,7 +23,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
   // segue o ponteiro: cabeça inclina e os olhos olham (só variáveis CSS, 1x por quadro)
   useEffect(() => {
     const svg = ref.current
-    if (!svg || humor === 'dormindo') return
+    if (!svg || humor === 'dormindo' || oculosCaem) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let q = 0
     const mover = (e: PointerEvent) => {
@@ -43,7 +43,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     }
     addEventListener('pointermove', mover, { passive: true })
     return () => { removeEventListener('pointermove', mover); cancelAnimationFrame(q) }
-  }, [humor])
+  }, [humor, oculosCaem])
 
   const vb = soCabeca ? '28 14 144 122' : item && item !== 'notebook' ? '0 0 236 222' : '20 0 160 226'
   const [, , w, h] = vb.split(' ').map(Number)
@@ -51,10 +51,10 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     : humor === 'triste' ? 'M89 141 Q100 131 111 141'
       : 'M86 130 q0 9 7 9 q6 0 7 -6 q1 6 7 6 q7 0 7 -9'
 
-  return (
+  const svg = (
     <svg ref={ref} viewBox={vb} width={tamanho} height={(tamanho * h) / w}
       role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true}
-      className={`gato gato-${humor} ${oculosCaem ? 'gato-cai' : ''} ${className}`} style={{ overflow: 'visible' }}>
+      className={oculosCaem ? `gato gato-${humor} gato-cai block` : `gato gato-${humor} ${className}`} style={{ overflow: 'visible' }}>
       <defs>
         <clipPath id={`${id}c`}><path d={`${CORPO} Z`} /></clipPath>
         <clipPath id={`${id}l`}><path d={LENTES} /></clipPath>
@@ -116,6 +116,24 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
         </g>
       )}
     </svg>
+  )
+  if (!oculosCaem) return svg
+  // Os óculos caem numa camada HTML própria (animada pela GPU, não trava),
+  // e no fim da queda trocam pelos óculos do desenho.
+  const [vx, vy] = vb.split(' ').map(Number), k = tamanho / w
+  return (
+    <span className={`gato-cai-caixa relative block ${className}`} style={{ width: tamanho }}>
+      {svg}
+      <svg viewBox="46 94 108 28" aria-hidden className="oculos-voando pointer-events-none absolute"
+        style={{ left: (46 - vx) * k, top: (94 - vy) * k, width: 108 * k, height: 28 * k, overflow: 'visible' }}>
+        <defs><clipPath id={`${id}v`}><path d={LENTES} /></clipPath></defs>
+        <path d={LENTES} fill="var(--gato-det)" />
+        <g fill="var(--gato-corpo)" clipPath={`url(#${id}v)`}>
+          <path d="M60 122 L76 96 H85 L69 122 Z" /><path d="M76 122 L92 96 H96 L80 122 Z" />
+          <path d="M112 122 L128 96 H137 L121 122 Z" /><path d="M128 122 L144 96 H148 L132 122 Z" />
+        </g>
+      </svg>
+    </span>
   )
 }
 

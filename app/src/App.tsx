@@ -1,4 +1,4 @@
-import { Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
+import { BadgeDollarSign, Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -12,6 +12,7 @@ import { Acessos } from '@/pages/Acessos'
 import { Manutencoes } from '@/pages/Manutencoes'
 import { Custos } from '@/pages/Custos'
 import { Tarefas } from '@/pages/Tarefas'
+import { Venda } from '@/pages/Venda'
 import { Gato, type Humor } from '@/gato'
 import { BoasVindas, FestaHost } from '@/festa'
 
@@ -26,11 +27,11 @@ const ROTAS = [
   { value: 'manutencoes', label: 'Manutenções', ic: Wrench },
   { value: 'custos', label: 'Custos e lucro', ic: ChartPie },
 ] as const
-type Rota = (typeof ROTAS)[number]['value']
+type Rota = (typeof ROTAS)[number]['value'] | 'venda'
 
 function lerHash() {
   const [nome, id] = location.hash.replace(/^#\/?/, '').split('/')
-  return { nome: (ROTAS.some((r) => r.value === nome) ? nome : 'dashboard') as Rota, id }
+  return { nome: (nome === 'venda' || ROTAS.some((r) => r.value === nome) ? nome : 'dashboard') as Rota, id }
 }
 
 export default function App() {
@@ -132,11 +133,15 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
     acessos: <Acessos />,
     manutencoes: <Manutencoes />,
     custos: <Custos />,
+    venda: <Venda />,
   }[rota.nome]
 
   const lateral = (
     <Vidro className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
       <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><Gato soCabeca tamanho={40} className="levanta -mt-1" />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
+      <a href="#/venda" className={`venda-botao -mt-2 flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold ${rota.nome === 'venda' ? 'ring-4 ring-[#b8f34a]/35' : ''}`}>
+        <BadgeDollarSign className="size-5" />Nova venda
+      </a>
       <GlassTabs
         aria-label="Menu"
         orientation="vertical"
@@ -171,7 +176,8 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
       )}
       <div className="min-w-0 px-3.5 pt-4 pb-14 sm:px-7 sm:pt-7">
         <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
-          className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button><BotaoTema /></div>
+          className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button>
+          <div className="flex items-center gap-2"><a href="#/venda" className="venda-botao flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-extrabold"><BadgeDollarSign className="size-[18px]" />Nova venda</a><BotaoTema /></div></div>
         <span aria-hidden key={'b' + rota.nome + (rota.id || '')} className="barra-rota pointer-events-none fixed top-0 left-0 z-50 h-[3px] w-full bg-[#8fd61f] dark:bg-[#b8f34a]" />
         <div className="cascata" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>

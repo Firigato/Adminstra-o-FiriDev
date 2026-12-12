@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowUpRight, BadgeDollarSign, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { API } from '@/lib/api'
 import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
@@ -32,7 +32,7 @@ export function Dashboard() {
 
   return (
     <>
-      <Saudacao nome={nome} tarefas={tarefas} atrasadas={atrasadas.length} acao={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao>} />
+      <Saudacao nome={nome} tarefas={tarefas} atrasadas={atrasadas.length} acao={<div className="flex flex-wrap gap-2"><a href="#/venda" className="venda-botao flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-extrabold"><BadgeDollarSign className="size-[18px]" />Nova venda</a><Botao onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao></div>} />
       <div className="grid gap-4">
         <Grade>
           <Kpi destaque rotulo={`Lucro de ${MESES[Number(ym.slice(5)) - 1]}`} valor={brl(r.lucro)} extra={<Variacao atual={r.lucro} anterior={r.lucro_mes_anterior} />} />
