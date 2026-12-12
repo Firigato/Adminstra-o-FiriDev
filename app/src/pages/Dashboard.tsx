@@ -50,7 +50,7 @@ export function Dashboard() {
           <Kpi rotulo="Clientes ativos" valor={r.clientes_ativos} extra={`${r.clientes_novos_mes} novo(s) este mês`} />
         </Grade>
         <Cartao titulo="Próximos pagamentos" acao={<Botao size="sm" onClick={() => { location.hash = '#/cobrancas' }}>Ver todas</Botao>}>
-          {proximos.length ? <TabelaCobrancas lista={proximos} comCliente depois={d.recarregar} /> : <Vazio gato="feliz">Nada pendente. Tudo em dia.</Vazio>}
+          {proximos.length ? <TabelaCobrancas lista={proximos} comCliente depois={d.recarregar} /> : <Vazio gato="feliz" item="coracao">Nada pendente. Tudo em dia.</Vazio>}
         </Cartao>
       </div>
     </>
@@ -72,7 +72,7 @@ export function GraficoBarras({ meses }: { meses: Mes[] }) {
   const barra = (x: number, v: number, cor: string) => {
     const yy = y(v), h = H - base - yy, r = Math.min(4, h, bw / 2)
     if (h <= 0) return null
-    return <path fill={cor} d={`M${x},${H - base} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${H - base} Z`} />
+    return <path className="barra-cresce" style={{ animationDelay: `${0.15 + x / W * 0.5}s` }} fill={cor} d={`M${x},${H - base} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${H - base} Z`} />
   }
   const linhas: number[] = []
   for (let v = 0; v <= teto + 1e-9; v += passo) linhas.push(v)
@@ -132,8 +132,8 @@ function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
           const tipo = ks.some((k) => k.situacao === 'atrasado') ? 'atrasado' : ks.some((k) => k.situacao === 'pendente') ? 'pendente' : ks.length ? 'pago' : ''
           const eHoje = iso === hj
           return (
-            <button key={d} type="button" onClick={() => setDia(dia === iso ? null : iso)} aria-label={`${d}${ks.length ? `, ${ks.length} vencimento(s)` : ''}`}
-              className={`relative cursor-pointer rounded-2xl border pt-2 pb-3 text-sm font-medium transition ${eHoje ? 'border-tinta/70 bg-tinta text-contra shadow-[0_6px_18px_-6px_rgb(var(--tinta-rgb)/.5)]' : 'border-transparent hover:bg-tinta/8'} ${dia === iso ? '!border-tinta/60' : ''}`}>
+            <button key={d} type="button" style={{ animationDelay: `${0.1 + i * 0.012}s` }} onClick={() => setDia(dia === iso ? null : iso)} aria-label={`${d}${ks.length ? `, ${ks.length} vencimento(s)` : ''}`}
+              className={`dia-entra relative cursor-pointer rounded-2xl border pt-2 pb-3 text-sm font-medium transition ${eHoje ? 'border-tinta/70 bg-tinta text-contra shadow-[0_6px_18px_-6px_rgb(var(--tinta-rgb)/.5)]' : 'border-transparent hover:bg-tinta/8'} ${dia === iso ? '!border-tinta/60' : ''}`}>
               {d}{tipo && <i className={`absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full ${eHoje && tipo === 'pendente' ? 'bg-contra' : cor[tipo]}`} />}
             </button>
           )
@@ -179,7 +179,7 @@ function Saudacao({ nome, tarefas, atrasadas, acao }: { nome: string; tarefas: a
         </p>
         <div className="mt-2 flex flex-wrap gap-2">{acao}</div>
       </div>
-      <Gato humor={humor} tamanho={230} className="shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
+      <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 220 : 170} className="-mb-[26px] shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
     </Vidro>
   )
 }

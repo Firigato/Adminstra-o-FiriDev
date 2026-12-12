@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { API } from '@/lib/api'
+import { celebrar } from '@/festa'
 import { brl, data, doc, fone, linkSeguro, ROTULOS, zap } from '@/lib/fmt'
 import {
   abrirJanela, avisar, Botao, BotaoLink, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, Selo, TD, TH, Topo, TR, useDados, Vazio,
@@ -22,8 +23,8 @@ function formCliente(c: any = {}, depois?: () => void) {
       if (d.uf) d.uf = String(d.uf).toUpperCase()
       const { data: salvo, error } = await API.salvarCliente({ ...d, id: c.id })
       if (error) return error.message
-      avisar('Cliente salvo.')
-      if (c.id) depois?.(); else location.hash = `#/clientes/${salvo.id}`
+      if (c.id) { avisar('Cliente salvo.'); depois?.() }
+      else { location.hash = `#/clientes/${salvo.id}`; celebrar({ titulo: 'Cliente novo na área!', sub: `${salvo.nome || d.nome} agora faz parte da FiriDev.`, item: 'estrela' }) }
     },
   })
 }
@@ -46,7 +47,7 @@ export function Clientes() {
       </div>
       <Cartao>
         {d.carregando && !d.data ? <Carregando /> : d.error ? <Falha erro={d.error} tentar={d.recarregar} />
-          : !(d.data as any[]).length ? <Vazio acao={<Botao tom="principal" onClick={() => formCliente()}><Plus />Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
+          : !(d.data as any[]).length ? <Vazio item="estrela" acao={<Botao tom="principal" onClick={() => formCliente()}><Plus />Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
           : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-tinta">

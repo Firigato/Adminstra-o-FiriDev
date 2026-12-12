@@ -1,13 +1,14 @@
 // Peças de interface do painel, em cima dos componentes Liquid Glass.
 import { TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
+import type React from 'react'
 import { GlassButton, type GlassButtonProps } from '@/components/liquid-glass'
 import {
   GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { ROTULOS } from '@/lib/fmt'
-import { Gato, type Humor } from '@/gato'
+import { GatoNaBorda, type Humor, type Item } from '@/gato'
 import { aplicarTema, temaAtual, type Tema } from '@/lib/tema'
 
 // ---------------------------------------------------------------- avisos
@@ -22,7 +23,7 @@ export function Fundo() {
 // Painel de vidro só em CSS. Sobre o fundo liso, o vidro WebGL não muda nada na tela, mas
 // refaz uma "foto" da página a cada troca de tela ou rolagem, e é isso que travava.
 const SOMBRA = 'shadow-[0_16px_36px_rgba(0,0,0,.08),0_26px_56px_rgba(0,0,0,.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,.35)]'
-export const VIDRO = `relative border border-black/[.04] bg-white/90 dark:border-white/30 dark:bg-[#232325] ${SOMBRA}`
+export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/30 dark:bg-[#232325] ${SOMBRA}`
 export function Vidro({ className = '', children, ...p }: { className?: string; children?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return <div className={`${VIDRO} ${className}`} {...p}>{children}</div>
 }
@@ -67,10 +68,19 @@ function Contador({ valor }: { valor: ReactNode }) {
   return <>{brlTxt ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : Math.round(v).toLocaleString('pt-BR')}</>
 }
 
+// inclina o cartão em 3D seguindo o mouse
+function inclinar(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return
+  const el = e.currentTarget, r = el.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+  el.style.transform = `perspective(700px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg) translateY(-3px)`
+}
+const endireitar = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.transform = '' }
+
 export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactNode; valor: ReactNode; extra?: ReactNode; destaque?: boolean; alerta?: boolean }) {
   return (
-    <div
-      className={`levanta grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
+    <div onPointerMove={inclinar} onPointerLeave={endireitar}
+      className={`inclina grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
     >
       <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
       <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] tabular-nums ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}><Contador valor={valor} /></strong>
@@ -129,10 +139,10 @@ export function Selo({ v, mapa = ROTULOS.situacao }: { v: string; mapa?: Record<
 export function Carregando() {
   return <div className="grid place-items-center py-10"><span aria-label="Carregando" className="size-6 animate-spin rounded-full border-2 border-tinta/15 border-t-tinta" /></div>
 }
-export function Vazio({ children, acao, gato = 'dormindo' }: { children: ReactNode; acao?: ReactNode; gato?: Humor | false }) {
+export function Vazio({ children, acao, gato = 'dormindo', item }: { children: ReactNode; acao?: ReactNode; gato?: Humor | false; item?: Item }) {
   return (
     <div className="grid justify-items-center gap-3 px-3 py-8 text-center text-tinta/50">
-      {gato && <Gato humor={gato} tamanho={104} className="opacity-90" />}
+      {gato && <GatoNaBorda humor={gato} item={item} tamanho={item ? 130 : 96} />}
       <p>{children}</p>{acao}
     </div>
   )
@@ -327,7 +337,15 @@ export function BotaoTema({ className = '' }: { className?: string }) {
     window.addEventListener('firidev-tema', ouvir)
     return () => window.removeEventListener('firidev-tema', ouvir)
   }, [])
-  const trocar = () => aplicarTema(tema === 'escuro' ? 'claro' : 'escuro', true)
+  const trocar = (e: React.MouseEvent) => {
+    const novo = tema === 'escuro' ? 'claro' : 'escuro'
+    const doc = document as Document & { startViewTransition?: (f: () => void) => unknown }
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return aplicarTema(novo, true)
+    const r = e.currentTarget.getBoundingClientRect()
+    document.documentElement.style.setProperty('--vt-x', `${r.left + r.width / 2}px`)
+    document.documentElement.style.setProperty('--vt-y', `${r.top + r.height / 2}px`)
+    doc.startViewTransition(() => aplicarTema(novo, true))
+  }
   const rotulo = tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'
   return (
     <button type="button" onClick={trocar} aria-label={rotulo} title={rotulo}

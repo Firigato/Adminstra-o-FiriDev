@@ -1,5 +1,5 @@
 import { Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
@@ -13,6 +13,7 @@ import { Manutencoes } from '@/pages/Manutencoes'
 import { Custos } from '@/pages/Custos'
 import { Tarefas } from '@/pages/Tarefas'
 import { Gato, type Humor } from '@/gato'
+import { BoasVindas, FestaHost } from '@/festa'
 
 export type Socio = { user_id: string; nome: string }
 
@@ -35,6 +36,8 @@ function lerHash() {
 export default function App() {
   const [socio, setSocio] = useState<Socio | null | undefined>(undefined)
   const [erroLogin, setErroLogin] = useState('')
+  const [boasVindas, setBoasVindas] = useState('')
+  const fimBoasVindas = useCallback(() => setBoasVindas(''), [])
 
   useEffect(() => {
     API.quemSouEu().then((r: any) => { setSocio(r.data); if (r.error) setErroLogin(r.error.message) })
@@ -49,7 +52,9 @@ export default function App() {
         </div>
       )}
       {socio === undefined ? null : socio ? <Painel socio={socio} sair={async () => { await API.logout(); setSocio(null) }} />
-        : <Login erroInicial={erroLogin} entrar={setSocio} />}
+        : <Login erroInicial={erroLogin} entrar={(s) => { setBoasVindas(s.nome); setSocio(s) }} />}
+      {boasVindas && <BoasVindas nome={boasVindas} fim={fimBoasVindas} />}
+      <FestaHost />
       <GlassToaster labels={{ less: 'Mostrar menos', clear: 'Limpar' }} side="bottom" align="center" />
       <Confirmacao />
       <JanelaHost />
@@ -75,15 +80,15 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
       return
     }
     setReacao('feliz')
-    setTimeout(() => entrar(r.data), 650)
+    setTimeout(() => entrar(r.data), 520)
   }
   const humor: Humor = reacao || (foco === 'senha' ? (verSenha ? 'espiando' : 'tampando') : foco === 'email' ? 'digitando' : 'olhando')
   return (
     <main className="relative grid min-h-dvh place-items-center p-5">
       <BotaoTema className="absolute top-4 right-4" />
       <div className="cascata grid w-full max-w-[400px] grid-cols-[minmax(0,1fr)] justify-items-center">
-        <Gato humor={humor} tamanho={210} className="relative z-10 -mb-[18px]" rotulo="Gatinho da FiriDev" />
-        <Vidro className="w-full rounded-[34px] p-8 pt-9 text-tinta">
+        <Gato humor={humor} tamanho={150} className="relative z-0 -mb-[58px]" rotulo="Gatinho da FiriDev" />
+        <Vidro className="relative z-10 w-full rounded-[34px] p-8 pt-9 text-tinta">
           <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4"
             onFocus={(e) => { const n = (e.target as unknown as HTMLInputElement).name; setFoco(n === 'senha' ? 'senha' : n === 'email' ? 'email' : '') }}
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFoco('') }}>
@@ -167,6 +172,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
       <div className="min-w-0 px-3.5 pt-4 pb-14 sm:px-7 sm:pt-7">
         <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
           className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button><BotaoTema /></div>
+        <span aria-hidden key={'b' + rota.nome + (rota.id || '')} className="barra-rota pointer-events-none fixed top-0 left-0 z-50 h-[3px] w-full bg-[#8fd61f] dark:bg-[#b8f34a]" />
         <div className="cascata" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>
     </div>

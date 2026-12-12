@@ -101,7 +101,7 @@ export function Custos() {
                     <div className="font-semibold">{c.descricao}</div>
                     <div className="text-[13px] text-tinta/45">{data(c.data)} · {ROTULOS.categoria_custo[c.categoria] || c.categoria}{c.clientes?.nome ? ` · ${c.clientes.nome}` : ''}{c.custo_recorrente_id ? ' · fixo' : ''}</div>
                   </Item>
-                ))}</div> : <Vazio>Nenhum custo neste mês.</Vazio>}
+                ))}</div> : <Vazio item="moeda">Nenhum custo neste mês.</Vazio>}
               </Cartao>
               <Cartao titulo="Custos fixos">
                 {fixos.length ? <div className="grid gap-2.5">{fixos.map((c) => (

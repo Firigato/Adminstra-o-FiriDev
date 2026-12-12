@@ -7,7 +7,8 @@ import { API } from '@/lib/api'
 import { data as dataBr, hoje } from '@/lib/fmt'
 import { abrirJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
 import { carregarSocios, nomeSocio } from './comum'
-import { Confete, Gato } from '@/gato'
+import { Confete, Gato, GatoNaBorda } from '@/gato'
+import { celebrar } from '@/festa'
 
 type Status = 'a_fazer' | 'fazendo' | 'feito'
 type Tarefa = {
@@ -89,7 +90,7 @@ export function Tarefas() {
   const antes = useRef<{ dia: string; tudo: boolean } | null>(null)
   useEffect(() => {
     if (!lista) return
-    if (antes.current && antes.current.dia === dia && !antes.current.tudo && tudo) setConfete(Date.now())
+    if (antes.current && antes.current.dia === dia && !antes.current.tudo && tudo) { setConfete(Date.now()); celebrar({ titulo: 'Dia zerado!', sub: `${total} tarefa${total > 1 ? 's' : ''} concluída${total > 1 ? 's' : ''}. Pode tirar um cochilo.`, item: 'coracao' }) }
     antes.current = { dia, tudo }
   }, [lista, dia, tudo])
 
@@ -181,7 +182,7 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
       ))}
       {alvo === 'fim' && <div className="h-1 rounded-full bg-tinta/30" />}
       {!tarefas.length && alvo !== 'fim' && <div className="grid justify-items-center gap-1 rounded-2xl border border-dashed border-tinta/12 px-3 py-5 text-center text-[13px] text-tinta/40">
-        {col.id === 'a_fazer' && !lista.length && <Gato humor="dormindo" tamanho={92} />}
+        {col.id === 'a_fazer' && !lista.length && <GatoNaBorda humor="dormindo" tamanho={84} className="mb-2" />}
         {col.id === 'feito' ? 'Nada concluído ainda.' : col.id === 'fazendo' ? 'Arraste pra cá o que começou.' : lista.length ? 'Nada pra fazer. Boa!' : 'Dia livre. Bora planejar?'}</div>}
 
       {col.id !== 'feito' && (

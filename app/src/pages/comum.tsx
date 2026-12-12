@@ -3,6 +3,7 @@ import { MessageCircle, Pencil, EyeOff, Eye, Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, hoje, linkSeguro, opcoes, ROTULOS, zap } from '@/lib/fmt'
+import { celebrar } from '@/festa'
 import { abrirJanela, avisar, Botao, BotaoLink, Campos, confirmar, lerForm, Selo, TD, TH, TR, Vazio, type Campo } from '@/ui'
 
 // ---------------------------------------------------------------- sócios (cache)
@@ -111,7 +112,8 @@ export function formCobranca(clienteFixo: string | undefined, depois: () => void
         const d = lerForm(f, defs)
         const { error } = await API.salvarCobranca({ ...d, cliente_id: clienteFixo || d.cliente_id })
         if (error) return error.message
-        avisar('Cobrança criada.'); depois()
+        depois()
+        celebrar({ titulo: 'Cobrança criada!', valor: Number(d.valor) || 0, sub: d.descricao ? `${d.descricao} · vence ${data(d.vencimento)}` : undefined, item: 'foguete' })
       },
     })
   }
@@ -141,7 +143,9 @@ export function formManutencao(m: any, clienteFixo: string | undefined, depois: 
         const d = lerForm(f, defs)
         const { error } = m.id ? await API.salvarManutencao({ ...d, id: m.id }) : await API.registrarManutencao(d)
         if (error) return error.message
-        avisar(d.cobrar ? 'Manutenção e cobrança criadas.' : 'Manutenção salva.'); depois()
+        depois()
+        if (m.id) avisar('Manutenção salva.')
+        else celebrar({ titulo: d.cobrar ? 'Manutenção e cobrança feitas!' : 'Manutenção registrada!', valor: Number(d.valor) || undefined, sub: d.titulo, item: 'ferramenta' })
       },
     })
   })
@@ -165,7 +169,9 @@ export function formAcesso(a: any, clienteFixo: string | undefined, depois: () =
         const { senha, apagar_senha, ...d } = lerForm(f, defs)
         const { error } = await API.salvarAcesso({ ...d, id: a.id }, apagar_senha ? '' : senha || undefined)
         if (error) return error.message
-        avisar('Acesso salvo.'); depois()
+        depois()
+        if (a.id) avisar('Acesso salvo.')
+        else celebrar({ titulo: 'Acesso guardado no cofre!', sub: senha ? `${d.titulo}: senha criptografada` : d.titulo, item: 'chave' })
       },
     })
   })
@@ -182,9 +188,11 @@ function formPagamento(k: any, depois: () => void) {
     titulo: 'Registrar pagamento', descricao: `${k.cliente_nome || ''} · ${k.descricao} · ${brl(k.valor)}`, textoBotao: 'Confirmar pagamento',
     corpo: <Campos defs={defs} />,
     aoEnviar: async (f) => {
-      const { error } = await API.marcarPago(k.id, lerForm(f, defs))
+      const pg = lerForm(f, defs)
+      const { error } = await API.marcarPago(k.id, pg)
       if (error) return error.message
-      avisar('Pagamento registrado.'); depois()
+      depois()
+      celebrar({ titulo: 'Pagamento recebido!', valor: Number(pg.valor_pago) || Number(k.valor), sub: [k.cliente_nome, k.descricao].filter(Boolean).join(' · '), item: 'moeda', moedas: true })
     },
   })
 }
@@ -216,7 +224,7 @@ function AcoesCobranca({ k, depois }: { k: any; depois: () => void }) {
   )
 }
 export function TabelaCobrancas({ lista, comCliente, depois }: { lista: any[]; comCliente: boolean; depois: () => void }) {
-  if (!lista.length) return <Vazio>Nenhuma cobrança.</Vazio>
+  if (!lista.length) return <Vazio item="moeda">Nenhuma cobrança.</Vazio>
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-tinta">
@@ -291,13 +299,13 @@ function CartaoAcesso({ a, comCliente, depois }: { a: any; comCliente: boolean; 
   )
 }
 export function GradeAcessos({ lista, comCliente, depois }: { lista: any[]; comCliente: boolean; depois: () => void }) {
-  if (!lista.length) return <Vazio>Nenhum acesso salvo.</Vazio>
+  if (!lista.length) return <Vazio item="chave">Nenhum acesso salvo.</Vazio>
   return <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5">{lista.map((a) => <CartaoAcesso key={a.id} a={a} comCliente={comCliente} depois={depois} />)}</div>
 }
 
 // ---------------------------------------------------------------- manutenções
 export function TabelaManutencoes({ lista, comCliente, depois }: { lista: any[]; comCliente: boolean; depois: () => void }) {
-  if (!lista.length) return <Vazio>Nenhuma manutenção registrada.</Vazio>
+  if (!lista.length) return <Vazio item="ferramenta">Nenhuma manutenção registrada.</Vazio>
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-tinta">

@@ -28,45 +28,69 @@ select option { background: var(--fundo); color: var(--tinta); }
 
 @keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
 /* ------------------------------------------------------------ gatinho */
-:root { --gato-pelo: #17171a; --gato-linha: #f4f4f6; --gato-olho: #b8f34a; --gato-rosa: #ff8fab;
-  --gato-note: #ececef; --gato-note-borda: #d4d4d8; --gato-z: rgb(var(--tinta-rgb) / .35); }
-.dark { --gato-pelo: #f1f1f3; --gato-linha: #17171a; --gato-note: #26262a; --gato-note-borda: #3a3a40; }
+:root { --gato-corpo: #121214; --gato-linha: #121214; --gato-det: #f4f4f6; --gato-acento: #b8f34a; --gato-z: rgb(var(--tinta-rgb) / .35); }
+.dark { --gato-corpo: #0b0b0d; --gato-linha: #f4f4f6; }
 .gato * { transform-box: fill-box; transform-origin: center; }
-.gato .gato-pupila { transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: transform .18s cubic-bezier(.2,.8,.3,1); }
-.gato .gato-olho { animation: gato-pisca 5.2s infinite; }
-.gato .gato-olho:last-child { animation-delay: .04s; }
-@keyframes gato-pisca { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
-.gato .gato-orelha-d { transform-origin: 30% 100%; animation: gato-orelha 7s infinite; }
-@keyframes gato-orelha { 0%, 60%, 66%, 100% { transform: rotate(0); } 62% { transform: rotate(-12deg); } 64% { transform: rotate(4deg); } }
-.gato .gato-rabo { transform-box: view-box; transform-origin: 184px 168px; animation: gato-rabo 2.6s ease-in-out infinite; }
-@keyframes gato-rabo { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
-.gato .gato-cabeca { transform-origin: 50% 90%; animation: gato-respira 4s ease-in-out infinite; }
-@keyframes gato-respira { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.5px) rotate(-.6deg); } }
-.gato .gato-logo { animation: gato-brilho 2.4s ease-in-out infinite; }
-@keyframes gato-brilho { 0%, 100% { opacity: .75; } 50% { opacity: 1; filter: drop-shadow(0 0 4px var(--gato-olho)); } }
-.gato .gato-pata-e, .gato .gato-pata-d { transition: transform .38s cubic-bezier(.3,1.5,.5,1); }
-/* digitando: patinhas batucando no notebook */
-.gato-digitando .gato-pata-e { animation: gato-tecla .32s ease-in-out infinite alternate; }
-.gato-digitando .gato-pata-d { animation: gato-tecla .32s ease-in-out .16s infinite alternate; }
-@keyframes gato-tecla { to { transform: translateY(-4px); } }
-/* tampando os olhos (digitando a senha) e espiando (senha visível) */
-.gato-tampando .gato-pata-e, .gato-espiando .gato-pata-e { transform: translate(8px, -37px) rotate(-8deg); }
-.gato-tampando .gato-pata-d { transform: translate(-8px, -37px) rotate(8deg); }
-.gato-espiando .gato-pata-d { transform: translate(-4px, -16px) rotate(18deg); }
-.gato-espiando .gato-pupila { transform: translate(-2.5px, 3px); }
-/* feliz: pulinho */
-.gato-feliz { animation: gato-pulo .7s cubic-bezier(.3,1.6,.5,1) 2; }
-@keyframes gato-pulo { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px) scale(1.02); } }
-/* triste (erro no login): balança a cabeça */
-.gato-triste .gato-cabeca { animation: gato-nao .6s ease-in-out 1; }
-@keyframes gato-nao { 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(5deg); } }
+.gato .gato-tudo { transform-box: view-box; transform-origin: 100px 214px; transform: rotate(var(--hr, 0deg));
+  transition: transform .5s cubic-bezier(.2,.9,.3,1.2); animation: gato-respira 3.6s ease-in-out infinite; }
+@keyframes gato-respira { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 .99; } }
+.gato .gato-cabeca { transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: transform .25s cubic-bezier(.2,.8,.3,1); }
+/* desenha o contorno ao aparecer */
+.gato .gato-contorno { stroke-dasharray: 1; animation: gato-desenha 1.1s cubic-bezier(.6,0,.2,1) both; }
+@keyframes gato-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* reflexo passando nos óculos */
+.gato .gato-reflexo { animation: gato-reflexo 4.8s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes gato-reflexo { 0%, 22%, 100% { transform: translateX(0); } 10% { transform: translateX(70px); } 10.01% { transform: translateX(-70px); } }
+/* de vez em quando espia por cima dos óculos */
+.gato .gato-oculos { transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+.gato-olhando .gato-oculos { animation: gato-espia-cima 9s ease-in-out 2s infinite; }
+@keyframes gato-espia-cima { 0%, 84%, 96%, 100% { transform: translateY(0); } 87%, 93% { transform: translateY(-13px) rotate(-3deg); } }
+.gato .gato-pupilas { transform: translate(calc(var(--ox, 0px) * .8), calc(var(--oy, 0px) * .8)); }
+/* patinhas */
+.gato .gato-pata { transform: translateY(124px); transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+.gato-tampando .gato-pata-e { transform: translate(4px, -22px) rotate(-8deg); }
+.gato-tampando .gato-pata-d { transform: translate(-4px, -22px) rotate(8deg); transition-delay: .06s; }
+.gato-tampando .gato-oculos, .gato-tampando .gato-cabeca { animation: none; }
+/* espiando: óculos descem e ele olha a senha */
+.gato-espiando .gato-oculos { transform: translateY(17px) rotate(-5deg); animation: none; }
+.gato-espiando .gato-pupilas { transform: translate(-2.5px, 3px); }
+.gato-espiando .gato-pata-e { transform: translate(4px, -22px) rotate(-8deg); }
+.gato-espiando .gato-pata-d { transform: translate(-2px, 4px) rotate(16deg); }
+/* digitando: balança no ritmo */
+.gato-digitando { animation: gato-bate .36s ease-in-out infinite alternate; }
+@keyframes gato-bate { to { translate: 0 -3px; } }
+.gato-digitando .gato-boca { animation: gato-fala .36s ease-in-out infinite alternate; }
+@keyframes gato-fala { to { transform: scaleY(.75); } }
+/* feliz: óculos na testa, pulinhos e brilhos */
+.gato-feliz .gato-oculos { transform: translateY(-31px) rotate(-4deg); }
+.gato-feliz { animation: gato-pulo .62s cubic-bezier(.3,1.6,.5,1) 3; }
+@keyframes gato-pulo { 0%, 100% { translate: 0 0; } 40% { translate: 0 -16px; } }
+.gato-brilhos path { animation: gato-brilha 1.2s ease-in-out infinite; }
+.gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
+@keyframes gato-brilha { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+/* triste */
+.gato-triste .gato-oculos { transform: translateY(7px) rotate(7deg); }
+.gato-triste { animation: gato-nao .55s ease-in-out 1; }
+@keyframes gato-nao { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 /* dormindo */
-.gato-dormindo .gato-cabeca { animation: gato-sono 3.6s ease-in-out infinite; }
-@keyframes gato-sono { 0%, 100% { transform: rotate(-4deg) translateY(3px); } 50% { transform: rotate(-2deg) translateY(5px); } }
-.gato-dormindo .gato-rabo { animation-duration: 6s; }
+.gato-dormindo .gato-oculos { transform: translateY(-30px) rotate(-8deg); }
+.gato-dormindo .gato-tudo { animation-duration: 5s; }
 .gato-zzz text { animation: gato-z 2.8s ease-in infinite; opacity: 0; }
 .gato-zzz text:nth-child(2) { animation-delay: .9s; } .gato-zzz text:nth-child(3) { animation-delay: 1.8s; }
-@keyframes gato-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -12px); } }
+@keyframes gato-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -14px); } }
+/* itens */
+.gato-item { animation: gato-flutua 2.8s ease-in-out infinite; }
+@keyframes gato-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+.gato-item-2 { animation: gato-gira 1.8s linear infinite; }
+@keyframes gato-gira { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.15); } }
+.gato-item-coracao { animation: gato-pulsa 1.1s ease-in-out infinite; }
+@keyframes gato-pulsa { 0%, 100% { scale: 1; } 15% { scale: 1.15; } 30% { scale: .97; } }
+.gato-item-estrela { animation: gato-flutua 2.8s ease-in-out infinite, gato-roda 9s linear infinite; }
+@keyframes gato-roda { to { rotate: 360deg; } }
+.gato-fogo { animation: gato-fogo .18s ease-in-out infinite alternate; transform-origin: 50% 0; }
+@keyframes gato-fogo { to { transform: scaleY(1.35); } }
+.gato-logo { animation: gato-luz 2.4s ease-in-out infinite; }
+@keyframes gato-luz { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 
 /* ------------------------------------------------------------ movimento */
 .confete { position: absolute; width: 7px; height: 9px; margin: -4px; animation: confete .95s cubic-bezier(.15,.7,.3,1) both; }
@@ -81,5 +105,75 @@ select option { background: var(--fundo); color: var(--tinta); }
 .levanta { transition: transform .3s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; }
 .levanta:hover { transform: translateY(-3px); }
 
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 .lucide { stroke-width: 1.75; }
+
+/* ------------------------------------------------------------ festa (comemoração em tela cheia) */
+.festa { --gato-acento: #b8f34a; }
+.festa-fundo { animation: festa-fundo .35s ease-out both; }
+@keyframes festa-fundo { from { opacity: 0; } to { opacity: .95; } }
+.festa-raios { translate: -50% -50%; opacity: .9;
+  background: repeating-conic-gradient(from 0deg, rgb(184 243 74 / .16) 0deg 7deg, transparent 7deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 38%); mask-image: radial-gradient(circle, #000 0, transparent 38%);
+  animation: festa-raios-entra .8s cubic-bezier(.2,.9,.3,1) both, festa-gira 14s linear infinite; }
+@keyframes festa-raios-entra { from { scale: .2; opacity: 0; } }
+@keyframes festa-gira { to { rotate: 360deg; } }
+.festa-bola { z-index: 2; animation: festa-bola .7s cubic-bezier(.3,1.6,.45,1) .05s both; }
+@keyframes festa-bola { from { transform: scale(0) rotate(-40deg); } }
+.festa-onda { animation: festa-onda 1.15s cubic-bezier(.1,.6,.3,1) both; }
+@keyframes festa-onda { from { transform: scale(.8); opacity: .95; } to { transform: scale(3.1); opacity: 0; } }
+.festa-check { stroke-dasharray: 1; animation: festa-check .45s cubic-bezier(.6,0,.3,1) .38s both; }
+@keyframes festa-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.festa-gato { z-index: 1; animation: festa-gato .75s cubic-bezier(.3,1.5,.45,1) .5s both, festa-danca 1.1s ease-in-out 1.3s infinite; transform-origin: 50% 100%; }
+@keyframes festa-gato { from { transform: translateY(95px) scale(.55); opacity: 0; } }
+@keyframes festa-danca { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+.festa-confete { left: 0; top: 0; opacity: 0; animation-name: festa-confete; animation-timing-function: cubic-bezier(.15,.65,.35,1); animation-fill-mode: both; }
+@keyframes festa-confete {
+  0% { transform: translate(0, 0) scale(.3); opacity: 1; }
+  30% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .35)) scale(1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.18), calc(var(--dy) + var(--queda))) rotate(var(--r)) scale(.9); opacity: 0; } }
+.festa-brilho { opacity: 0; animation: festa-brilho .9s ease-in-out 2 both; }
+@keyframes festa-brilho { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1.25) rotate(90deg); opacity: 1; } }
+.festa-titulo span { animation: festa-letra .6s cubic-bezier(.3,1.5,.45,1) both; }
+@keyframes festa-letra { from { transform: translateY(28px) rotate(6deg); opacity: 0; } }
+.festa-valor { animation: festa-valor .6s cubic-bezier(.3,1.6,.45,1) .45s both; }
+@keyframes festa-valor { from { transform: scale(.5); opacity: 0; } }
+.festa-risco { animation: festa-risco .5s cubic-bezier(.6,0,.2,1) 1.35s both; }
+@keyframes festa-risco { from { transform: scaleX(0); } }
+.festa-sub { animation: festa-letra .6s cubic-bezier(.3,1.3,.45,1) .75s both; }
+.festa-moeda { animation-name: festa-moeda; animation-timing-function: cubic-bezier(.4,0,.8,.6); animation-fill-mode: both; }
+@keyframes festa-moeda { 0% { transform: translateY(0) rotate(0) scaleX(1); opacity: 1; } 25% { transform: translateY(30vh) rotate(40deg) scaleX(-1); }
+  50% { transform: translateY(60vh) rotate(80deg) scaleX(1); } 75% { transform: translateY(90vh) rotate(120deg) scaleX(-1); }
+  100% { transform: translateY(125vh) rotate(160deg) scaleX(1); opacity: 1; } }
+.festa-sai { animation: festa-sai .42s cubic-bezier(.6,0,.4,1) both; }
+@keyframes festa-sai { to { opacity: 0; transform: scale(1.04); } }
+
+/* ------------------------------------------------------------ entrada depois do login */
+.entrada { --gato-corpo: #111113; --gato-linha: #f4f4f6; --gato-det: #f4f4f6; }
+.entrada-bola { animation: entrada-bola .75s cubic-bezier(.7,0,.2,1) both; }
+.entrada-bola2 { animation: entrada-bola .75s cubic-bezier(.7,0,.2,1) .2s both; }
+@keyframes entrada-bola { from { transform: scale(0); } to { transform: scale(34); } }
+.entrada-conteudo { animation: festa-fundo .01s linear .35s both; }
+.entrada-gato { animation: festa-gato .8s cubic-bezier(.3,1.5,.45,1) .4s both; }
+.entrada-letra { animation: entrada-letra .55s cubic-bezier(.3,1.6,.45,1) both; }
+@keyframes entrada-letra { from { transform: translateY(46px) rotate(10deg) scale(.7); opacity: 0; } }
+.entrada-sai { animation: entrada-sai .7s cubic-bezier(.75,0,.25,1) both; }
+@keyframes entrada-sai { to { transform: translateY(-104%); border-radius: 0 0 50% 50%; } }
+
+/* ------------------------------------------------------------ mais movimento */
+.barra-cresce { transform-box: fill-box; transform-origin: 50% 100%; animation: barra-cresce .8s cubic-bezier(.3,1.4,.45,1) both; }
+@keyframes barra-cresce { from { transform: scaleY(0); } }
+.dia-entra { animation: dia-entra .4s cubic-bezier(.3,1.5,.45,1) both; }
+@keyframes dia-entra { from { transform: scale(.4); opacity: 0; } }
+tbody tr { animation: sobe .45s cubic-bezier(.2,.9,.25,1.12) both; }
+tbody tr:nth-child(2) { animation-delay: .04s; } tbody tr:nth-child(3) { animation-delay: .08s; } tbody tr:nth-child(4) { animation-delay: .12s; }
+tbody tr:nth-child(5) { animation-delay: .16s; } tbody tr:nth-child(n+6) { animation-delay: .2s; }
+.barra-rota { transform-origin: 0 50%; animation: barra-rota .7s cubic-bezier(.6,0,.2,1) both; }
+@keyframes barra-rota { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.inclina { transition: transform .35s cubic-bezier(.2,.9,.3,1.2); transform-style: preserve-3d; will-change: transform; }
+/* troca de tema com círculo saindo do botão */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: tema-revela .65s cubic-bezier(.7,0,.25,1); }
+@keyframes tema-revela { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
