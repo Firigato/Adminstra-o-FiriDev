@@ -1,4 +1,5 @@
 // Quadro do dia: A fazer, Fazendo e Feito. Arraste os cartões entre as colunas
+import { ChevronLeft, ChevronRight, Check, Plus } from 'lucide-react'
 // (no celular, use as setas do cartão). O que ficou pendente de dias anteriores
 // aparece no quadro de hoje com a data de origem.
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
@@ -84,15 +85,15 @@ export function Tarefas() {
 
   return (
     <>
-      <Topo titulo="Tarefas" acoes={<Botao tom="principal" onClick={() => formTarefa({ dia }, recarregar)}>+ Tarefa</Botao>} />
+      <Topo titulo="Tarefas" acoes={<Botao tom="principal" onClick={() => formTarefa({ dia }, recarregar)}><Plus />Tarefa</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 text-tinta">
-          <BotaoIcone rotulo="Dia anterior" onClick={() => setDia(somaDia(dia, -1))}>‹</BotaoIcone>
+          <BotaoIcone rotulo="Dia anterior" onClick={() => setDia(somaDia(dia, -1))}><ChevronLeft className="size-[18px]" /></BotaoIcone>
           <div className="min-w-[190px] text-center leading-tight">
             <strong className="block">{rotuloDia(dia)}</strong>
             <small className="text-tinta/50">{nomeDia(dia)}</small>
           </div>
-          <BotaoIcone rotulo="Próximo dia" onClick={() => setDia(somaDia(dia, 1))}>›</BotaoIcone>
+          <BotaoIcone rotulo="Próximo dia" onClick={() => setDia(somaDia(dia, 1))}><ChevronRight className="size-[18px]" /></BotaoIcone>
         </div>
         {dia !== hoje() && <Botao size="sm" onClick={() => setDia(hoje())}>Voltar para hoje</Botao>}
         <span className="flex-1" />
@@ -172,7 +173,7 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
 
       {col.id !== 'feito' && (
         <form onSubmit={adicionar} className="flex items-center gap-2 rounded-2xl px-1.5 focus-within:bg-tinta/[.04]">
-          <span aria-hidden className="text-lg text-tinta/40">+</span>
+          <Plus aria-hidden className="size-4 text-tinta/40" />
           <input ref={entrada} value={novo} onChange={(e) => setNovo(e.target.value)} disabled={enviando}
             placeholder="Adicionar tarefa" aria-label={`Adicionar tarefa em ${col.nome}`}
             className="h-10 min-w-0 flex-1 bg-transparent text-[14px] text-tinta outline-none placeholder:text-tinta/40" />
@@ -195,7 +196,7 @@ function CartaoTarefa({ t, dia, abrir, alternar, voltar, avancar }: { t: Tarefa;
       <div className="flex items-start gap-2.5">
         <button type="button" onClick={alternar} aria-label={feito ? 'Marcar como não feita' : 'Marcar como feita'}
           className={`mt-0.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] text-[11px] transition ${feito ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-tinta/30 hover:border-emerald-500'}`}>
-          {feito && '✓'}
+          {feito && <Check className="size-3 !stroke-[3]" />}
         </button>
         <button type="button" onClick={abrir} className={`min-w-0 flex-1 cursor-pointer text-left text-[14px] leading-snug font-medium break-words ${feito ? 'text-tinta/45 line-through' : ''}`}>
           {t.titulo}
@@ -208,8 +209,8 @@ function CartaoTarefa({ t, dia, abrir, alternar, voltar, avancar }: { t: Tarefa;
         {t.dia < dia && <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-amber-700 dark:text-amber-300" title="Ficou pendente de outro dia">desde {dataBr(t.dia).slice(0, 5)}</span>}
         {t.clientes?.nome && <span className="max-w-[160px] truncate rounded-full bg-tinta/8 px-2 py-0.5 text-tinta/65">{t.clientes.nome}</span>}
         <span className="flex-1" />
-        {voltar && <button type="button" onClick={voltar} aria-label="Mover para a coluna anterior" className={seta}>‹</button>}
-        {avancar && <button type="button" onClick={avancar} aria-label="Mover para a próxima coluna" className={seta}>›</button>}
+        {voltar && <button type="button" onClick={voltar} aria-label="Mover para a coluna anterior" className={seta}><ChevronLeft className="size-4" /></button>}
+        {avancar && <button type="button" onClick={avancar} aria-label="Mover para a próxima coluna" className={seta}><ChevronRight className="size-4" /></button>}
         {t.responsavel && nomeSocio(t.responsavel) && (
           <span title={nomeSocio(t.responsavel)} className="grid size-6 place-items-center rounded-full bg-tinta text-[11px] font-bold text-contra">
             {nomeSocio(t.responsavel).slice(0, 1).toUpperCase()}

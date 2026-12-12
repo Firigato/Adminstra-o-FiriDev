@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { API } from '@/lib/api'
@@ -21,7 +22,7 @@ export function Cobrancas() {
 
   return (
     <>
-      <Topo titulo="Cobranças" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}>+ Cobrança avulsa</Botao>} />
+      <Topo titulo="Cobranças" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança avulsa</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="-m-1.5 max-w-[calc(100%+12px)] p-1.5 max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><GlassTabs aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} highlightClassName="bg-tinta/90" className="[&_[aria-checked=true]]:text-contra" /></div>
         <span className="flex-1" />
@@ -40,7 +41,7 @@ export function Cobrancas() {
             </Grade>
             <Cartao>
               {lista.length ? <TabelaCobrancas lista={lista} comCliente depois={d.recarregar} />
-                : <Vazio>{filtro === 'atrasado' ? 'Nenhuma cobrança atrasada. 🎉' : 'Nenhuma cobrança aqui.'}</Vazio>}
+                : <Vazio>{filtro === 'atrasado' ? 'Nenhuma cobrança atrasada.' : 'Nenhuma cobrança aqui.'}</Vazio>}
             </Cartao>
           </div>
         )

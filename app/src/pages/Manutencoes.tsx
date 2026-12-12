@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, fimMes, hoje, somaMes } from '@/lib/fmt'
@@ -18,7 +19,7 @@ export function Manutencoes() {
 
   return (
     <>
-      <Topo titulo="Manutenções" acoes={<Botao tom="principal" onClick={() => formManutencao({}, cliente || undefined, d.recarregar)}>+ Manutenção</Botao>} />
+      <Topo titulo="Manutenções" acoes={<Botao tom="principal" onClick={() => formManutencao({}, cliente || undefined, d.recarregar)}><Plus />Manutenção</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <select aria-label="Filtrar por cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} className={`${classeCampo} !w-auto min-w-[220px] !rounded-full max-sm:flex-1`}>
           <option value="">Todos os clientes</option>

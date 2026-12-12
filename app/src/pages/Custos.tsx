@@ -1,3 +1,4 @@
+import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, fimMes, hoje, maiuscula, MESES, opcoes, ROTULOS, somaMes } from '@/lib/fmt'
@@ -79,7 +80,7 @@ export function Custos() {
 
   return (
     <>
-      <Topo titulo="Custos e lucro" acoes={<><Botao onClick={() => formFixo()}>+ Custo fixo</Botao><Botao tom="principal" onClick={() => formCusto()}>+ Custo</Botao></>} />
+      <Topo titulo="Custos e lucro" acoes={<><Botao onClick={() => formFixo()}><Plus />Custo fixo</Botao><Botao tom="principal" onClick={() => formCusto()}><Plus />Custo</Botao></>} />
       <div className="mb-4 flex justify-end"><NavMes ym={ym} mudar={(n) => setYm(somaMes(ym, n))} /></div>
       {d.carregando && !d.data ? <Carregando /> : d.error || !d.data ? <Cartao><Falha erro={d.error!} tentar={r} /></Cartao> : (() => {
         const { mes, ano: meses, custos, fixos, porCli, socios } = d.data
@@ -96,7 +97,7 @@ export function Custos() {
             <Grade cols="2">
               <Cartao titulo="Custos do mês">
                 {custos.length ? <div className="grid gap-2.5">{custos.map((c) => (
-                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formCusto(c)}>Editar</Botao></>}>
+                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formCusto(c)}><Pencil />Editar</Botao></>}>
                     <div className="font-semibold">{c.descricao}</div>
                     <div className="text-[13px] text-tinta/45">{data(c.data)} · {ROTULOS.categoria_custo[c.categoria] || c.categoria}{c.clientes?.nome ? ` · ${c.clientes.nome}` : ''}{c.custo_recorrente_id ? ' · fixo' : ''}</div>
                   </Item>
@@ -104,7 +105,7 @@ export function Custos() {
               </Cartao>
               <Cartao titulo="Custos fixos">
                 {fixos.length ? <div className="grid gap-2.5">{fixos.map((c) => (
-                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formFixo(c)}>Editar</Botao></>}>
+                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formFixo(c)}><Pencil />Editar</Botao></>}>
                     <div className="flex flex-wrap items-center gap-2 font-semibold">{c.descricao} {!c.ativo && <Selo v="encerrado" mapa={{ encerrado: 'Parado' }} />}</div>
                     <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[c.intervalo_meses]}, dia {c.dia_vencimento}{c.clientes?.nome ? ` · ${c.clientes.nome}` : ''}</div>
                   </Item>

@@ -28,3 +28,4 @@ select option { background: var(--fundo); color: var(--tinta); }
 
 @keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.lucide { stroke-width: 1.75; }

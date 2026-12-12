@@ -1,3 +1,4 @@
+import { Search, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { API } from '@/lib/api'
@@ -17,10 +18,10 @@ export function Acessos() {
 
   return (
     <>
-      <Topo titulo="Acessos" acoes={<Botao tom="principal" onClick={() => formAcesso({}, undefined, d.recarregar)}>+ Novo acesso</Botao>} />
+      <Topo titulo="Acessos" acoes={<Botao tom="principal" onClick={() => formAcesso({}, undefined, d.recarregar)}><Plus />Novo acesso</Botao>} />
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <GlassInput aria-label="Buscar acesso" placeholder="Buscar acesso, usuário ou link" value={busca} onValueChange={(v: string) => setBusca(v)}
-          start={<span className="text-tinta/45">⌕</span>} clearLabel="Limpar busca" className="w-full sm:w-80" />
+          start={<Search className="size-4 text-tinta/45" />} clearLabel="Limpar busca" className="w-full sm:w-80" />
         <select aria-label="Filtrar por cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} className={`${classeCampo} !w-auto min-w-[220px] !rounded-full max-sm:flex-1`}>
           <option value="">Todos os clientes</option>
           {((clientes.data as any[]) || []).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}

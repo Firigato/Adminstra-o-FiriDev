@@ -1,3 +1,4 @@
+import { ArrowUpRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
@@ -17,7 +18,7 @@ export function Dashboard() {
     return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data }, error }
   }, [])
 
-  const topo = <Topo titulo="Dashboard" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}>+ Cobrança</Botao>} />
+  const topo = <Topo titulo="Dashboard" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao>} />
   if (d.carregando && !d.data) return <>{topo}<Carregando /></>
   if (d.error || !d.data) return <>{topo}<Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao></>
   const { r, hist, doMes, atrasadas } = d.data
@@ -35,7 +36,7 @@ export function Dashboard() {
           <Kpi alerta={r.atrasado_qtd > 0} rotulo="Atrasado" valor={brl(r.atrasado_total)} extra={`${r.atrasado_qtd} cobrança(s)`} />
         </Grade>
         <Grade cols="dash">
-          <Cartao titulo="Receita x custos" acao={<BotaoIcone rotulo="Ver custos e lucro" href="#/custos">↗</BotaoIcone>}>
+          <Cartao titulo="Receita x custos" acao={<BotaoIcone rotulo="Ver custos e lucro" href="#/custos"><ArrowUpRight className="size-[18px]" /></BotaoIcone>}>
             <GraficoBarras meses={hist} />
           </Cartao>
           <Cartao><Calendario ym={ym} cobrancas={doMes.filter((k: any) => k.vencimento.startsWith(ym))} /></Cartao>

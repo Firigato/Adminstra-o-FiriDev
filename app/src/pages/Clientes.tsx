@@ -1,3 +1,4 @@
+import { Search, MessageCircle, Pencil, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -37,15 +38,15 @@ export function Clientes() {
 
   return (
     <>
-      <Topo titulo="Clientes" acoes={<Botao tom="principal" onClick={() => formCliente()}>+ Novo cliente</Botao>} />
+      <Topo titulo="Clientes" acoes={<Botao tom="principal" onClick={() => formCliente()}><Plus />Novo cliente</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <GlassInput aria-label="Buscar cliente" placeholder="Buscar nome, e-mail ou WhatsApp" value={busca} onValueChange={(v: string) => setBusca(v)}
-          start={<span className="text-tinta/45">⌕</span>} clearLabel="Limpar busca" className="w-full sm:w-80" />
+          start={<Search className="size-4 text-tinta/45" />} clearLabel="Limpar busca" className="w-full sm:w-80" />
         <GlassTabs aria-label="Status" value={status} onValueChange={setStatus} options={FILTROS} highlightClassName="bg-tinta/90" className="[&_[aria-checked=true]]:text-contra" />
       </div>
       <Cartao>
         {d.carregando && !d.data ? <Carregando /> : d.error ? <Falha erro={d.error} tentar={d.recarregar} />
-          : !(d.data as any[]).length ? <Vazio acao={<Botao tom="principal" onClick={() => formCliente()}>+ Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
+          : !(d.data as any[]).length ? <Vazio acao={<Botao tom="principal" onClick={() => formCliente()}><Plus />Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
           : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-tinta">
@@ -123,8 +124,8 @@ export function FichaCliente({ id }: { id: string }) {
   return (
     <>
       <Topo titulo={c.nome} voltar={{ href: '#/clientes', texto: 'Clientes' }} acoes={<>
-        {c.whatsapp && <BotaoLink tom="verde" href={zap(c.whatsapp)} externo>WhatsApp</BotaoLink>}
-        <Botao onClick={() => formCliente(c, r)}>Editar</Botao>
+        {c.whatsapp && <BotaoLink tom="verde" href={zap(c.whatsapp)} externo><MessageCircle />WhatsApp</BotaoLink>}
+        <Botao onClick={() => formCliente(c, r)}><Pencil />Editar</Botao>
         <Botao onClick={async () => {
           if (!await confirmar('Apagar cliente', `Apagar ${c.nome}? Os sites, mensalidades, cobranças e acessos dele também serão apagados. Para só parar de cobrar, mude o status para Encerrado.`, 'Apagar tudo')) return
           const { error } = await API.apagarCliente(c.id)
@@ -145,20 +146,20 @@ export function FichaCliente({ id }: { id: string }) {
           </dl>
         </Cartao>
         <Grade cols="2">
-          <Cartao titulo="Sites" acao={<Botao size="sm" onClick={() => formProjeto()}>+ Site</Botao>}>
+          <Cartao titulo="Sites" acao={<Botao size="sm" onClick={() => formProjeto()}><Plus />Site</Botao>}>
             {!(c.projetos || []).length ? <Vazio>Nenhum site cadastrado.</Vazio> : <div className="grid gap-2.5">{c.projetos.map((p: any) => (
-              <Item key={p.id} acao={<Botao size="sm" onClick={() => formProjeto(p)}>Editar</Botao>}>
+              <Item key={p.id} acao={<Botao size="sm" onClick={() => formProjeto(p)}><Pencil />Editar</Botao>}>
                 <div className="flex flex-wrap items-center gap-2 font-semibold">{p.nome} <Selo v={p.status} mapa={ROTULOS.status} /></div>
                 {linkSeguro(p.url) && <a href={linkSeguro(p.url)} target="_blank" rel="noopener" className="text-[13px] text-tinta/55 hover:text-tinta">{p.url}</a>}
                 <div className="text-[13px] text-tinta/45">{[p.hospedagem && `Hospedagem: ${p.hospedagem}`, p.banco_dados && `Banco: ${p.banco_dados}`, p.dominio_vencimento && `Domínio vence ${data(p.dominio_vencimento)}`].filter(Boolean).join(' · ')}</div>
               </Item>
             ))}</div>}
           </Cartao>
-          <Cartao titulo="Mensalidades" acao={<Botao size="sm" onClick={() => formAssinatura()}>+ Mensalidade</Botao>}>
+          <Cartao titulo="Mensalidades" acao={<Botao size="sm" onClick={() => formAssinatura()}><Plus />Mensalidade</Botao>}>
             {!(c.assinaturas || []).length ? <Vazio>Nenhuma mensalidade.</Vazio> : <div className="grid gap-2.5">{c.assinaturas.map((a: any) => {
               const p = (c.projetos || []).find((x: any) => x.id === a.projeto_id)
               return (
-                <Item key={a.id} acao={<Botao size="sm" onClick={() => formAssinatura(a)}>Editar</Botao>}>
+                <Item key={a.id} acao={<Botao size="sm" onClick={() => formAssinatura(a)}><Pencil />Editar</Botao>}>
                   <div className="flex flex-wrap items-center gap-2 font-semibold">{a.descricao} · {brl(a.valor)} {!a.ativa && <Selo v="encerrado" mapa={{ encerrado: 'Parada' }} />}</div>
                   <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[a.intervalo_meses]}, vence dia {a.dia_vencimento}{p ? ` · ${p.nome}` : ''}{a.fim ? ` · até ${data(a.fim)}` : ''}</div>
                 </Item>
@@ -166,13 +167,13 @@ export function FichaCliente({ id }: { id: string }) {
             })}</div>}
           </Cartao>
         </Grade>
-        <Cartao titulo="Cobranças" acao={<Botao size="sm" onClick={() => formCobranca(c.id, r)}>+ Cobrança avulsa</Botao>}>
+        <Cartao titulo="Cobranças" acao={<Botao size="sm" onClick={() => formCobranca(c.id, r)}><Plus />Cobrança avulsa</Botao>}>
           {cobs.error ? <Falha erro={cobs.error} /> : <TabelaCobrancas lista={cobrancas.slice().reverse()} comCliente={false} depois={r} />}
         </Cartao>
-        <Cartao titulo="Acessos" acao={<Botao size="sm" onClick={() => formAcesso({}, c.id, r)}>+ Acesso</Botao>}>
+        <Cartao titulo="Acessos" acao={<Botao size="sm" onClick={() => formAcesso({}, c.id, r)}><Plus />Acesso</Botao>}>
           {acs.error ? <Falha erro={acs.error} /> : <GradeAcessos lista={acs.data} comCliente={false} depois={r} />}
         </Cartao>
-        <Cartao titulo="Manutenções" acao={<Botao size="sm" onClick={() => formManutencao({}, c.id, r)}>+ Manutenção</Botao>}>
+        <Cartao titulo="Manutenções" acao={<Botao size="sm" onClick={() => formManutencao({}, c.id, r)}><Plus />Manutenção</Botao>}>
           {mans.error ? <Falha erro={mans.error} /> : <TabelaManutencoes lista={mans.data} comCliente={false} depois={r} />}
         </Cartao>
       </div>

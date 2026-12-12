@@ -1,3 +1,4 @@
+import { LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -15,13 +16,13 @@ import { Tarefas } from '@/pages/Tarefas'
 export type Socio = { user_id: string; nome: string }
 
 const ROTAS = [
-  { value: 'dashboard', label: 'Dashboard', ic: '▦' },
-  { value: 'tarefas', label: 'Tarefas', ic: '☑' },
-  { value: 'clientes', label: 'Clientes', ic: '☺' },
-  { value: 'cobrancas', label: 'Cobranças', ic: '$' },
-  { value: 'acessos', label: 'Acessos', ic: '⚿' },
-  { value: 'manutencoes', label: 'Manutenções', ic: '⚒' },
-  { value: 'custos', label: 'Custos e lucro', ic: '↘' },
+  { value: 'dashboard', label: 'Dashboard', ic: LayoutDashboard },
+  { value: 'tarefas', label: 'Tarefas', ic: SquareCheckBig },
+  { value: 'clientes', label: 'Clientes', ic: Users },
+  { value: 'cobrancas', label: 'Cobranças', ic: CircleDollarSign },
+  { value: 'acessos', label: 'Acessos', ic: KeyRound },
+  { value: 'manutencoes', label: 'Manutenções', ic: Wrench },
+  { value: 'custos', label: 'Custos e lucro', ic: ChartPie },
 ] as const
 type Rota = (typeof ROTAS)[number]['value']
 
@@ -120,7 +121,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
         onValueChange={ir}
         highlightClassName="bg-tinta/90"
         className="w-full !bg-transparent [&_[role=radio]]:justify-start [&_[role=radio]]:text-[15px] [&_[role=radio][aria-checked=true]]:text-contra"
-        options={ROTAS.map((r) => ({ value: r.value, label: r.label, icon: <span className="w-4 text-center opacity-80">{r.ic}</span> }))}
+        options={ROTAS.map((r) => ({ value: r.value, label: r.label, icon: <r.ic className="size-[18px] opacity-80" /> }))}
       />
       <div className="mt-auto grid gap-3">
         <div className="flex items-center gap-2.5 font-semibold">
@@ -128,7 +129,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
           {socio.nome}
         </div>
         <div className="flex gap-2">
-          <Botao onClick={sair} className="flex-1 justify-center">Sair</Botao>
+          <Botao onClick={sair} className="flex-1 justify-center"><LogOut />Sair</Botao>
           <BotaoTema />
         </div>
       </div>
@@ -146,7 +147,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
       )}
       <div className="min-w-0 px-3.5 pt-4 pb-14 sm:px-7 sm:pt-7">
         <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
-          className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta">☰</button><BotaoTema /></div>
+          className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button><BotaoTema /></div>
         <div className="animate-[aparece_.35s_ease_both]" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>
     </div>

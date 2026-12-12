@@ -1,4 +1,5 @@
 // Partes usadas em mais de uma tela: campos dos formulários, tabela de cobranças, acessos, manutenções.
+import { MessageCircle, Pencil, EyeOff, Eye, Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, hoje, linkSeguro, opcoes, ROTULOS, zap } from '@/lib/fmt'
@@ -192,8 +193,8 @@ function AcoesCobranca({ k, depois }: { k: any; depois: () => void }) {
     const msg = `Olá, ${k.cliente_nome || ''}! Passando para lembrar da ${k.descricao} no valor de ${brl(k.valor)}, com vencimento em ${data(k.vencimento)}. Qualquer dúvida, estou à disposição. FiriDev`
     return (
       <div className="flex flex-wrap justify-end gap-1.5 max-md:justify-start">
-        <Botao tom="verde" size="sm" onClick={() => formPagamento(k, depois)}>Marcar pago</Botao>
-        {k.cliente_whatsapp && <BotaoLink size="sm" href={zap(k.cliente_whatsapp, msg)} externo>Cobrar</BotaoLink>}
+        <Botao tom="verde" size="sm" onClick={() => formPagamento(k, depois)}><Check />Marcar pago</Botao>
+        {k.cliente_whatsapp && <BotaoLink size="sm" href={zap(k.cliente_whatsapp, msg)} externo><MessageCircle />Cobrar</BotaoLink>}
         <Botao size="sm" onClick={async () => {
           if (!await confirmar('Cancelar cobrança', `Cancelar "${k.descricao}" de ${brl(k.valor)}? Dá para reabrir depois.`, 'Cancelar cobrança')) return
           const { error } = await API.cancelarCobranca(k.id)
@@ -271,18 +272,18 @@ function CartaoAcesso({ a, comCliente, depois }: { a: any; comCliente: boolean; 
           <div className="font-semibold">{a.titulo}</div>
           {dono && <div className="text-[13px] text-tinta/45">{dono}</div>}
         </div>
-        <MiniBotao rotulo={`Editar ${a.titulo}`} onClick={() => formAcesso(a, undefined, depois)}>✎</MiniBotao>
+        <MiniBotao rotulo={`Editar ${a.titulo}`} onClick={() => formAcesso(a, undefined, depois)}><Pencil className="size-3.5" /></MiniBotao>
       </div>
       {url && <a href={url} target="_blank" rel="noopener" className="truncate text-[13px] text-tinta/55 hover:text-tinta">{a.url}</a>}
-      {a.usuario && <CampoCopia texto={a.usuario} acoes={<MiniBotao rotulo="Copiar usuário" onClick={() => copiar(a.usuario)}>⧉</MiniBotao>}>{a.usuario}</CampoCopia>}
+      {a.usuario && <CampoCopia texto={a.usuario} acoes={<MiniBotao rotulo="Copiar usuário" onClick={() => copiar(a.usuario)}><Copy className="size-3.5" /></MiniBotao>}>{a.usuario}</CampoCopia>}
       {a.tem_senha ? (
         <CampoCopia acoes={<>
           <MiniBotao rotulo={senha ? 'Esconder senha' : 'Mostrar senha'} onClick={async () => {
             if (senha) return setSenha(null)
             const s = await buscar(); if (s == null) return
             setSenha(s); setTimeout(() => setSenha(null), 30000)
-          }}>{senha ? '◡' : '👁'}</MiniBotao>
-          <MiniBotao rotulo="Copiar senha" onClick={async () => { const s = senha ?? await buscar(); if (s != null) copiar(s) }}>⧉</MiniBotao>
+          }}>{senha ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}</MiniBotao>
+          <MiniBotao rotulo="Copiar senha" onClick={async () => { const s = senha ?? await buscar(); if (s != null) copiar(s) }}><Copy className="size-3.5" /></MiniBotao>
         </>}>{senha ?? '••••••••'}</CampoCopia>
       ) : <div className="text-[13px] text-tinta/40">Sem senha salva</div>}
       {a.observacoes && <div className="text-[13px] text-tinta/50">{a.observacoes}</div>}
@@ -314,7 +315,7 @@ export function TabelaManutencoes({ lista, comCliente, depois }: { lista: any[];
             <td className={`${TD} text-right`}>{m.horas ? `${Number(m.horas).toLocaleString('pt-BR')}h` : ''}</td>
             <td className={`${TD} text-right whitespace-nowrap`}>{Number(m.valor) ? brl(m.valor) : <span className="text-tinta/35">—</span>}
               {m.cobrancas?.status && <div className="mt-1"><Selo v={m.cobrancas.status} /></div>}</td>
-            <td className={`${TD} text-right`}><Botao size="sm" onClick={() => formManutencao(m, undefined, depois)}>Editar</Botao></td>
+            <td className={`${TD} text-right`}><Botao size="sm" onClick={() => formManutencao(m, undefined, depois)}><Pencil />Editar</Botao></td>
           </tr>
         ))}</tbody>
       </table>
