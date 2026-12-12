@@ -21,6 +21,7 @@ export const API: any = (() => {
     if (/documento_valido/.test(msg)) return 'CPF precisa ter 11 dígitos e CNPJ 14.';
     if (/uf_check/.test(msg)) return 'UF precisa ter 2 letras (ex.: SP).';
     if (/pagamento_coerente/.test(msg)) return 'Para marcar como pago, informe a data e o valor.';
+    if (/public\.ideias|relation .*ideias/.test(msg)) return 'Falta criar as tabelas da lousa de ideias no Supabase (migração 20261212000006_ideias.sql).';
     if (/public\.tarefas|relation .*tarefas/.test(msg)) return 'Falta criar a tabela de tarefas no Supabase (migração 20261211000005_tarefas.sql).';
     if (code === '23514') return 'Algum campo está com valor inválido.';
     if (code === '23503') return 'Esse registro está ligado a outro e não pode ser salvo assim.';
@@ -188,6 +189,20 @@ export const API: any = (() => {
       },
       apagarManutencao(id) { return wrap(sb.from('manutencoes').delete().eq('id', id)); },
 
+      // ---- ideias (lousa) ----
+      async listarIdeias() {
+        const [i, l] = await Promise.all([wrap(sb.from('ideias').select('*').order('created_at')), wrap(sb.from('ideias_ligacoes').select('*'))]);
+        return i.error || l.error ? { data: null, error: i.error || l.error } : { data: { ideias: i.data, ligacoes: l.data }, error: null };
+      },
+      salvarIdeia(i) {
+        const { id, created_at, updated_at, criado_por, ...dados } = i;
+        return wrap(id ? sb.from('ideias').update(dados).eq('id', id).select().single()
+                       : sb.from('ideias').insert(dados).select().single());
+      },
+      apagarIdeia(id) { return wrap(sb.from('ideias').delete().eq('id', id)); },
+      ligarIdeias(de, para) { return wrap(sb.from('ideias_ligacoes').insert({ de, para }).select().single()); },
+      desligarIdeias(id) { return wrap(sb.from('ideias_ligacoes').delete().eq('id', id)); },
+
       // ---- tarefas (quadro do dia) ----
       listarTarefas(dia) {
         let q = sb.from('tarefas').select('*, clientes(nome)').order('ordem');
@@ -276,6 +291,14 @@ export const API: any = (() => {
       { id: 'g0', descricao: `Netlify Pro ${mes.slice(5)}/${mes.slice(0, 4)}`, categoria: 'hospedagem', valor: 100, data: dia(3), custo_recorrente_id: 'r1' },
       { id: 'g1', descricao: 'Domínio paobom.com.br', categoria: 'dominio', valor: 40, data: dia(2), cliente_id: 'c1' }
     ];
+    db.ideias = [
+      { id: 'i0', titulo: 'Plano FiriDev 2027', texto: '', cor: 'branco', tipo: 'titulo', feito: false, x: 40, y: 20, largura: 420 },
+      { id: 'i1', titulo: 'Pacote "site + manutenção"', texto: 'Vender site já com 12 meses de manutenção.\nLigado com [[Meta R$ 10 mil]].', cor: 'amarelo', tipo: 'nota', feito: false, x: 60, y: 140, largura: 250 },
+      { id: 'i2', titulo: 'Meta R$ 10 mil', texto: 'Fechar 8 sites até março.\n- 3 lojas\n- 5 landing pages', cor: 'lima', tipo: 'nota', feito: false, x: 420, y: 170, largura: 240 },
+      { id: 'i3', titulo: 'Postar portfólio no Instagram', texto: '', cor: 'rosa', tipo: 'tarefa', feito: false, x: 120, y: 400, largura: 240 },
+      { id: 'i4', titulo: 'Template de cardápio', texto: 'Base pra padarias e restaurantes.', cor: 'azul', tipo: 'nota', feito: false, x: 470, y: 430, largura: 230 },
+    ];
+    db.ligacoes = [{ id: 'l1', de: 'i1', para: 'i2' }, { id: 'l2', de: 'i4', para: 'i2' }];
     db.tarefas = [
       { id: 't1', titulo: 'Responder orçamento da Oficina do Zé', dia: new Date(Date.now() - 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), status: 'a_fazer', prioridade: 'alta', ordem: 1, cliente_id: 'c3', responsavel: 'demo-fabio' },
       { id: 't2', titulo: 'Trocar fotos do cardápio', descricao: 'Fotos novas no WhatsApp', dia: hoje(), status: 'a_fazer', prioridade: 'normal', ordem: 2, cliente_id: 'c1', responsavel: 'demo-enzo' },
@@ -324,6 +347,22 @@ export const API: any = (() => {
       logout() { logado = false; return ok(null); },
       quemSouEu() { return ok(logado ? eu : null); },
       listarSocios() { return ok([eu, { user_id: 'demo-enzo', nome: 'Enzo' }]); },
+
+      // ---- ideias ----
+      listarIdeias() { return ok({ ideias: db.ideias, ligacoes: db.ligacoes }); },
+      salvarIdeia(i) {
+        const atual = i.id && db.ideias.find((x) => x.id === i.id);
+        if (atual) { Object.assign(atual, i); return ok(atual); }
+        const nova = { id: uid(), titulo: '', texto: '', cor: 'amarelo', tipo: 'nota', feito: false, x: 0, y: 0, largura: 240, created_at: new Date().toISOString(), ...i };
+        db.ideias.push(nova); return ok(nova);
+      },
+      apagarIdeia(id) { db.ideias = db.ideias.filter((x) => x.id !== id); db.ligacoes = db.ligacoes.filter((l) => l.de !== id && l.para !== id); return ok(null); },
+      ligarIdeias(de, para) {
+        if (de === para) return erro('Não dá pra ligar uma nota nela mesma.');
+        if (db.ligacoes.some((l) => l.de === de && l.para === para)) return erro('Essas notas já estão ligadas.');
+        const l = { id: uid(), de, para }; db.ligacoes.push(l); return ok(l);
+      },
+      desligarIdeias(id) { db.ligacoes = db.ligacoes.filter((l) => l.id !== id); return ok(null); },
 
       // ---- tarefas ----
       listarTarefas(d) {

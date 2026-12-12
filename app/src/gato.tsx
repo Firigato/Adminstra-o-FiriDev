@@ -1,6 +1,6 @@
 // Mascote da FiriDev: o gatinho de contorno com óculos escuros e boquinha "w".
-// Humores: olhando (segue o mouse, reflexo nos óculos), digitando, tampando (patinhas
-// nos óculos), espiando (óculos descem e os olhos aparecem), feliz, triste, dormindo.
+// Humores: olhando (segue o mouse, sorrisinho de vilão), digitando, tampando (patinhas
+// nos óculos), espiando (óculos descem e os olhos aparecem), feliz (risada de vilão), triste, dormindo.
 // Itens: moeda, chave, ferramenta, notebook, coracao, estrela, foguete.
 // Tudo em SVG + CSS (só transform/opacity), leve e sem biblioteca.
 import { useEffect, useId, useRef } from 'react'
@@ -47,9 +47,13 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
 
   const vb = soCabeca ? '28 14 144 122' : item && item !== 'notebook' ? '0 0 236 222' : '20 0 160 226'
   const [, , w, h] = vb.split(' ').map(Number)
-  const boca = humor === 'feliz' ? 'M88 132 Q100 150 112 132 Z'
-    : humor === 'triste' ? 'M89 141 Q100 131 111 141'
-      : 'M86 130 q0 9 7 9 q6 0 7 -6 q1 6 7 6 q7 0 7 -9'
+  // sobrancelhas: o "olhar de vilão" fica acima dos óculos (esquerda baixa, direita arqueada)
+  const sobr = humor === 'triste' ? ['M64 93 Q75 86 86 88', 'M136 93 Q125 86 114 88']
+    : humor === 'feliz' ? ['M62 86 L87 96', 'M113 96 L138 86']
+      : humor === 'espiando' ? ['M64 84 Q75 79 86 83', 'M114 83 Q125 79 136 84']
+        : ['M64 89 L86 96', 'M114 94 Q126 83 138 86']
+  // boca: sorrisinho de canto (vilão) por padrão; risada cheia de dentes quando feliz
+  const sorriso = 'M85 134 Q99 143 113 131.5 L118 127.5'
 
   const svg = (
     <svg ref={ref} viewBox={vb} width={tamanho} height={(tamanho * h) / w}
@@ -68,22 +72,42 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
           {/* olhos (atrás dos óculos; aparecem quando os óculos sobem ou descem) */}
           <g className="gato-olhos" fill="none" stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round">
             {humor === 'dormindo' ? <><path d="M72 104 q8 6 16 0" /><path d="M112 104 q8 6 16 0" /></>
-              : humor === 'feliz' ? <><path d="M72 106 q8 -9 16 0" /><path d="M112 106 q8 -9 16 0" /></>
-                : <g className="gato-pupilas"><path d="M80 101 v5" strokeWidth="7" /><path d="M120 101 v5" strokeWidth="7" /></g>}
+              : <g className="gato-pupilas"><path d="M80 101 v5" strokeWidth="7" /><path d="M120 101 v5" strokeWidth="7" /></g>}
           </g>
           {/* óculos escuros com reflexo */}
           <g className="gato-oculos">
             <path d={LENTES} fill="var(--gato-det)" />
             <g clipPath={`url(#${id}l)`}>
-              <g className="gato-reflexo" fill="var(--gato-corpo)">
+              <g fill="var(--gato-corpo)">
                 <path d="M60 122 L76 96 H85 L69 122 Z" /><path d="M76 122 L92 96 H96 L80 122 Z" />
                 <path d="M112 122 L128 96 H137 L121 122 Z" /><path d="M128 122 L144 96 H148 L132 122 Z" />
               </g>
+              {/* brilho passando (não apaga as listras) */}
+              <path className="gato-reflexo" d="M30 124 L44 94 H52 L38 124 Z" fill="var(--gato-acento)" opacity=".8" />
             </g>
           </g>
           {oculosCaem && <ellipse className="gato-boca-o" cx="100" cy="136" rx="6" ry="7.5" fill="none" stroke="var(--gato-det)" strokeWidth="5" />}
-          <path className="gato-boca" d={boca} fill={humor === 'feliz' ? 'var(--gato-det)' : 'none'} stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          {humor === 'feliz' && <g fill="var(--gato-acento)" opacity=".85"><circle cx="58" cy="132" r="5" /><circle cx="142" cy="132" r="5" /></g>}
+          {humor !== 'dormindo' && (
+            <g className="gato-sobr" fill="none" stroke="var(--gato-det)" strokeWidth="5.5" strokeLinecap="round">
+              <path className="gato-sobr-e" d={sobr[0]} /><path className="gato-sobr-d" d={sobr[1]} />
+            </g>
+          )}
+          {humor === 'feliz' ? (
+            <g className="gato-boca">
+              {/* risada de vilão: meia-lua de dentes com caninos */}
+              <path d="M80 125 Q101 133 122 121 Q112 147 96 144 Q84 141 80 125 Z" fill="var(--gato-det)" stroke="var(--gato-det)" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M90 129.5 V141 M100 130.5 V144 M110 128.5 V141" stroke="var(--gato-corpo)" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M80 125 Q101 133 122 121" fill="none" stroke="var(--gato-corpo)" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+          ) : humor === 'triste' ? (
+            <path className="gato-boca" d="M89 141 Q100 131 111 141" fill="none" stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round" />
+          ) : (
+            <g className="gato-boca" strokeLinecap="round" strokeLinejoin="round">
+              <path d={sorriso} fill="none" stroke="var(--gato-det)" strokeWidth="5" />
+              {/* caninozinho */}
+              <path d="M95 137.8 L98 144 L101 138.4 Z" fill="var(--gato-det)" stroke="var(--gato-det)" strokeWidth="1.5" />
+            </g>
+          )}
         </g>
 
         {/* impacto quando os óculos encaixam */}

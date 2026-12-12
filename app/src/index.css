@@ -39,12 +39,12 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato .gato-contorno { stroke-dasharray: 1; animation: gato-desenha 1.1s cubic-bezier(.6,0,.2,1) both; }
 @keyframes gato-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* reflexo passando nos óculos */
-.gato .gato-reflexo { animation: gato-reflexo 4.8s cubic-bezier(.5,0,.3,1) infinite; }
-@keyframes gato-reflexo { 0%, 22%, 100% { transform: translateX(0); } 10% { transform: translateX(70px); } 10.01% { transform: translateX(-70px); } }
-/* de vez em quando espia por cima dos óculos */
+.gato .gato-reflexo { animation: gato-reflexo 5.2s cubic-bezier(.5,0,.3,1) 1.2s infinite; }
+@keyframes gato-reflexo { 0% { transform: translateX(0); } 16% { transform: translateX(150px); } 16.01%, 100% { transform: translateX(0); } }
+/* óculos mudam de lugar com mola; de vez em quando ergue a sobrancelha de vilão */
 .gato .gato-oculos { transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
-.gato-olhando .gato-oculos { animation: gato-espia-cima 9s ease-in-out 2s infinite; }
-@keyframes gato-espia-cima { 0%, 84%, 96%, 100% { transform: translateY(0); } 87%, 93% { transform: translateY(-13px) rotate(-3deg); } }
+.gato-olhando .gato-sobr-d { animation: sobr-ergue 7s ease-in-out 2.5s infinite; }
+@keyframes sobr-ergue { 0%, 84%, 98%, 100% { transform: translateY(0) rotate(0); } 88%, 94% { transform: translateY(-4px) rotate(-7deg); } }
 .gato .gato-pupilas { transform: translate(calc(var(--ox, 0px) * .8), calc(var(--oy, 0px) * .8)); }
 /* patinhas */
 .gato .gato-pata { transform: translateY(124px); transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
@@ -52,19 +52,17 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-tampando .gato-pata-d { transform: translate(-4px, -22px) rotate(8deg); transition-delay: .06s; }
 .gato-tampando .gato-oculos, .gato-tampando .gato-cabeca { animation: none; }
 /* espiando: óculos descem e ele olha a senha */
-.gato-espiando .gato-oculos { transform: translateY(17px) rotate(-5deg); animation: none; }
+.gato-espiando .gato-oculos { transform: translateY(10px) rotate(-4deg); animation: none; }
 .gato-espiando .gato-pupilas { transform: translate(-2.5px, 3px); }
-.gato-espiando .gato-pata-e { transform: translate(4px, -22px) rotate(-8deg); }
-.gato-espiando .gato-pata-d { transform: translate(-2px, 4px) rotate(16deg); }
 /* digitando: balança no ritmo */
 .gato-digitando { animation: gato-bate .36s ease-in-out infinite alternate; }
 @keyframes gato-bate { to { translate: 0 -3px; } }
 .gato-digitando .gato-boca { animation: gato-fala .36s ease-in-out infinite alternate; }
 @keyframes gato-fala { to { transform: scaleY(.75); } }
-/* feliz: óculos na testa, pulinhos e brilhos */
-.gato-feliz .gato-oculos { transform: translateY(-31px) rotate(-4deg); }
-.gato-feliz { animation: gato-pulo .62s cubic-bezier(.3,1.6,.5,1) 3; }
-@keyframes gato-pulo { 0%, 100% { translate: 0 0; } 40% { translate: 0 -16px; } }
+/* feliz: risada de vilão (sacode rapidinho) e brilhos */
+.gato-feliz { animation: gato-ri .16s ease-in-out 10 alternate; }
+@keyframes gato-ri { from { translate: 0 0; } to { translate: 0 -3px; } }
+.gato .gato-sobr path { transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
 .gato-brilhos path { animation: gato-brilha 1.2s ease-in-out infinite; }
 .gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
 @keyframes gato-brilha { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
@@ -154,6 +152,39 @@ select option { background: var(--fundo); color: var(--tinta); }
 .venda-botao { background: #b8f34a; color: #111113; transition: transform .3s cubic-bezier(.3,1.6,.5,1), box-shadow .3s; box-shadow: 0 10px 26px -12px rgba(143,214,31,.9); }
 .venda-botao:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 32px -12px rgba(143,214,31,.95); }
 .venda-botao:active { transform: scale(.97); }
+
+/* ------------------------------------------------------------ ideias (lousa) */
+.ideias-lousa { background-image: radial-gradient(circle, rgb(var(--tinta-rgb) / .16) 1.2px, transparent 1.6px); }
+.ideias-mundo { will-change: transform; }
+.ideias-voando .ideias-mundo { transition: transform .5s cubic-bezier(.3,.9,.25,1); }
+.ideias-voando { transition: background-size .5s cubic-bezier(.3,.9,.25,1), background-position .5s cubic-bezier(.3,.9,.25,1); }
+.ideias-lista { transition: transform .45s cubic-bezier(.3,1.2,.4,1), opacity .3s; }
+.ideias-painel { animation: sobe .4s cubic-bezier(.2,.9,.25,1.12) both; }
+.ideias-ferramentas { animation: ideias-ferr .6s cubic-bezier(.3,1.5,.45,1) .2s both; }
+@keyframes ideias-ferr { from { opacity: 0; translate: -30px 0; } }
+.ideias-barra { animation: ideias-barra .3s cubic-bezier(.3,1.5,.45,1) both; }
+@keyframes ideias-barra { from { opacity: 0; } }
+.ideias-aviso { animation: sobe .35s cubic-bezier(.2,.9,.25,1.12) both; }
+.ideias-vazio { animation: sobe .6s cubic-bezier(.2,.9,.25,1.12) .2s both; }
+.ideia { transition: box-shadow .25s, scale .25s cubic-bezier(.3,1.5,.45,1), rotate .25s; will-change: transform; }
+.ideia-entra { animation: ideia-entra .55s cubic-bezier(.3,1.5,.45,1) backwards; }
+@keyframes ideia-entra { from { opacity: 0; scale: .7; } }
+.ideia-nova { animation: ideia-nova .6s cubic-bezier(.3,1.8,.45,1) backwards; }
+@keyframes ideia-nova { 0% { opacity: 0; scale: .3; rotate: -8deg; } 70% { rotate: 2deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+.ideia-sel { z-index: 10; box-shadow: 0 0 0 3px #b8f34a, 0 18px 40px -16px rgba(0,0,0,.45); }
+.ideia-titulo.ideia-sel { border-radius: 12px; }
+.ideia-arrastando { z-index: 25; scale: 1.04; rotate: 1.6deg; box-shadow: 0 0 0 3px #b8f34a, 0 30px 50px -18px rgba(0,0,0,.5); cursor: grabbing; }
+.ideia-origem { box-shadow: 0 0 0 3px #8fd61f; animation: ideia-pulsa 1s ease-in-out infinite; }
+@keyframes ideia-pulsa { 50% { box-shadow: 0 0 0 7px rgba(143,214,31,.35); } }
+.ideia-alvo:hover { box-shadow: 0 0 0 3px #8fd61f, 0 18px 40px -16px rgba(0,0,0,.4); scale: 1.03; }
+.ideia:hover .ideia-redim { opacity: .55; }
+.ideia-redim { background: linear-gradient(135deg, transparent 45%, rgb(var(--tinta-rgb) / .5) 45% 55%, transparent 55% 70%, rgb(var(--tinta-rgb) / .5) 70% 80%, transparent 80%); transition: opacity .2s; }
+.ideia-feito { animation: venda-check .4s cubic-bezier(.3,1.8,.5,1); }
+.ideia-seta-linha { stroke-dasharray: 1; animation: ideia-seta .6s cubic-bezier(.6,0,.3,1) both; }
+@keyframes ideia-seta { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ideia-seta-ponta { animation: ideias-barra .3s ease .45s backwards; }
+.ideia-seta-viva { animation: ideia-formiga .6s linear infinite; }
+@keyframes ideia-formiga { to { stroke-dashoffset: -15; } }
 
 /* ------------------------------------------------------------ porquinho da meta */
 :root { --porco-pele: #ffffff; }

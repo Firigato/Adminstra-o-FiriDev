@@ -1,4 +1,4 @@
-import { BadgeDollarSign, Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
+import { BadgeDollarSign, Lightbulb, Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -13,6 +13,7 @@ import { Manutencoes } from '@/pages/Manutencoes'
 import { Custos } from '@/pages/Custos'
 import { Tarefas } from '@/pages/Tarefas'
 import { Venda } from '@/pages/Venda'
+import { Ideias } from '@/pages/Ideias'
 import { Gato, type Humor } from '@/gato'
 import { BoasVindas, FestaHost } from '@/festa'
 
@@ -26,6 +27,7 @@ const ROTAS = [
   { value: 'acessos', label: 'Acessos', ic: KeyRound },
   { value: 'manutencoes', label: 'Manutenções', ic: Wrench },
   { value: 'custos', label: 'Custos e lucro', ic: ChartPie },
+  { value: 'ideias', label: 'Ideias', ic: Lightbulb },
 ] as const
 type Rota = (typeof ROTAS)[number]['value'] | 'venda'
 
@@ -134,6 +136,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
     manutencoes: <Manutencoes />,
     custos: <Custos />,
     venda: <Venda />,
+    ideias: <Ideias />,
   }[rota.nome]
 
   const lateral = (

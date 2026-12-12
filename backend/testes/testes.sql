@@ -171,3 +171,30 @@ do $$ begin
   perform 1 from public.tarefas; raise exception 'X';
 exception when insufficient_privilege then raise notice 'ok: visitante não lê tarefas'; end $$;
 reset role;
+
+-- ideias (lousa): sócio cria, move e liga notas; visitante e não-sócio não
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000f';
+do $$ declare a uuid; b uuid; begin
+  insert into public.ideias(titulo, texto, x, y) values ('App de agendamento', 'Ideia pro Léo', 10, 20) returning id into a;
+  insert into public.ideias(titulo, cor) values ('Landing nova', 'lima') returning id into b;
+  perform pg_temp.ok((select criado_por = auth.uid() and cor = 'amarelo' from public.ideias where id = a), 'ideia nasce amarela com autor');
+  update public.ideias set x = 300, y = 400 where id = a;
+  perform pg_temp.ok((select x = 300 from public.ideias where id = a), 'ideia move');
+  insert into public.ideias_ligacoes(de, para) values (a, b);
+  begin insert into public.ideias_ligacoes(de, para) values (a, a); raise exception 'X';
+  exception when check_violation then null; end;
+  delete from public.ideias where id = b;
+  perform pg_temp.ok((select count(*) from public.ideias_ligacoes where de = a) = 0, 'apagar ideia leva as ligações');
+  perform pg_temp.ok(exists(select 1 from public.auditoria where tabela = 'ideias'), 'ideia auditada');
+end $$;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000aa';
+do $$ begin
+  perform pg_temp.ok((select count(*) from public.ideias) = 0, 'não-sócio não vê ideias');
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  perform 1 from public.ideias; raise exception 'X';
+exception when insufficient_privilege then raise notice 'ok: visitante não lê ideias'; end $$;
+reset role;
