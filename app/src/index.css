@@ -68,6 +68,31 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-brilhos path { animation: gato-brilha 1.2s ease-in-out infinite; }
 .gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
 @keyframes gato-brilha { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+/* óculos caindo do céu (ações com dinheiro): olha pra cima, óculos giram, encaixam com impacto */
+.gato.gato-cai { transform-origin: 50% 100%; animation: gato-encaixa .5s cubic-bezier(.3,1.6,.5,1) calc(var(--cai, .3s) + .6s) both; }
+@keyframes gato-encaixa { 0% { scale: 1 1; } 25% { scale: 1.06 .9; } 60% { scale: .97 1.04; } 100% { scale: 1 1; } }
+.gato.gato-cai .gato-oculos { transform-box: fill-box; transform-origin: 50% 50%; transition: none;
+  animation: oculos-cai 1.15s var(--cai, .3s) both; }
+@keyframes oculos-cai {
+  0% { transform: translateY(-360px) rotate(-320deg) scale(1.15); opacity: 0; animation-timing-function: cubic-bezier(.45,0,.85,.45); }
+  6% { opacity: 1; }
+  52% { transform: translateY(0) rotate(0) scale(1); animation-timing-function: cubic-bezier(.2,.8,.4,1); }
+  64% { transform: translateY(-12px) rotate(5deg) scale(1); }
+  78% { transform: translateY(0) rotate(-2deg); }
+  90% { transform: translateY(-2px) rotate(0); }
+  100% { transform: translateY(0) rotate(0); opacity: 1; } }
+.gato.gato-cai .gato-pupilas { animation: pupila-cima 1.15s var(--cai, .3s) both; }
+@keyframes pupila-cima { 0%, 40% { transform: translate(0, -5px); } 50%, 100% { transform: translate(0, 0); } }
+.gato-cai .gato-boca-o { animation: some-no-encaixe 1.15s var(--cai, .3s) both; }
+.gato-cai .gato-boca { animation: aparece-no-encaixe 1.15s var(--cai, .3s) both; }
+@keyframes some-no-encaixe { 0%, 51% { opacity: 1; } 53%, 100% { opacity: 0; } }
+@keyframes aparece-no-encaixe { 0%, 51% { opacity: 0; } 53%, 100% { opacity: 1; } }
+.gato-impacto path { transform-box: view-box; transform-origin: 100px 100px; opacity: 0;
+  animation: gato-impacto .55s cubic-bezier(.2,.8,.3,1) calc(var(--cai, .3s) + .6s) both; }
+@keyframes gato-impacto { 0% { opacity: 0; scale: .55; } 25% { opacity: 1; } 100% { opacity: 0; scale: 1.35; } }
+.gato-estrelinha { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0;
+  animation: gato-estrelinha .9s ease-in-out calc(var(--cai, .3s) + .7s) both; }
+@keyframes gato-estrelinha { 0% { opacity: 0; scale: 0; rotate: 0deg; } 40% { opacity: 1; scale: 1.5; rotate: 90deg; } 100% { opacity: 0; scale: 0; rotate: 180deg; } }
 /* triste */
 .gato-triste .gato-oculos { transform: translateY(7px) rotate(7deg); }
 .gato-triste { animation: gato-nao .55s ease-in-out 1; }
@@ -106,6 +131,39 @@ select option { background: var(--fundo); color: var(--tinta); }
 .levanta:hover { transform: translateY(-3px); }
 
 .lucide { stroke-width: 1.75; }
+
+/* ------------------------------------------------------------ porquinho da meta */
+:root { --porco-pele: #ffffff; }
+.dark { --porco-pele: #1c1c1f; }
+.porco-nivel { transform: translateY(var(--y0)); animation: porco-enche 1.5s cubic-bezier(.3,.9,.3,1) var(--enche, 0s) both; }
+@keyframes porco-enche { from { transform: translateY(var(--y0)); } to { transform: translateY(var(--y1)); } }
+.porco-onda { animation: porco-onda 1.6s linear infinite; }
+@keyframes porco-onda { to { transform: translateX(-60px); } }
+.porco-bolha { animation: porco-bolha 2.2s ease-in infinite; }
+@keyframes porco-bolha { 0% { transform: translateY(40px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-10px); opacity: 0; } }
+.porco-moeda { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: porco-moeda .62s cubic-bezier(.5,0,.9,.6) both; }
+@keyframes porco-moeda {
+  0% { transform: translateY(-300px) rotate(-30deg) scaleX(1); opacity: 0; }
+  10% { opacity: 1; }
+  40% { transform: translateY(-160px) rotate(10deg) scaleX(-1); }
+  70% { transform: translateY(-40px) rotate(0) scaleX(1); }
+  88% { transform: translateY(4px) scaleX(.35); opacity: 1; }
+  100% { transform: translateY(14px) scaleX(.2); opacity: 0; } }
+.porco-corpo { transform-box: view-box; transform-origin: 128px 192px; }
+.porco-engole .porco-corpo { animation: porco-pula .17s ease-out var(--engole, 0s) var(--n, 1) both; }
+@keyframes porco-pula { 0%, 100% { scale: 1 1; } 45% { scale: 1.045 .94; } }
+.porco-olho { transform-box: fill-box; transform-origin: 50% 50%; animation: porco-pisca 4s ease-in-out infinite; }
+@keyframes porco-pisca { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .15; } }
+.porco-cheio { animation: porco-brilha .8s ease-out calc(var(--enche, 0s) + 1.3s) both; }
+@keyframes porco-brilha { from { filter: drop-shadow(0 0 0 rgba(184,243,74,0)); } to { filter: drop-shadow(0 0 22px rgba(184,243,74,.8)); } }
+.meta-carimbo { animation: meta-carimbo .55s cubic-bezier(.3,1.7,.45,1) both; }
+@keyframes meta-carimbo { from { opacity: 0; transform: scale(2.6) rotate(-24deg); } to { opacity: 1; transform: scale(1) rotate(-7deg); } }
+/* barra de progresso da meta */
+.meta-barra { transform-origin: left; transform: scaleX(var(--p0)); animation: meta-barra 1.5s cubic-bezier(.3,.9,.3,1) var(--enche, 0s) both; }
+@keyframes meta-barra { from { transform: scaleX(var(--p0)); } to { transform: scaleX(var(--p1)); } }
+.meta-pop { animation: festa-letra .6s cubic-bezier(.3,1.5,.45,1) both; }
+.meta-mais { animation: meta-mais 1.4s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes meta-mais { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 25% { opacity: 1; transform: translateY(-6px) scale(1.1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1); } }
 
 /* ------------------------------------------------------------ festa (comemoração em tela cheia) */
 .festa { --gato-acento: #b8f34a; }
@@ -147,6 +205,8 @@ select option { background: var(--fundo); color: var(--tinta); }
   100% { transform: translateY(125vh) rotate(160deg) scaleX(1); opacity: 1; } }
 .festa-sai { animation: festa-sai .42s cubic-bezier(.6,0,.4,1) both; }
 @keyframes festa-sai { to { opacity: 0; transform: scale(1.04); } }
+
+.festa-raios-ouro { background: repeating-conic-gradient(from 0deg, rgb(255 209 102 / .3) 0deg 7deg, transparent 7deg 22deg); }
 
 /* ------------------------------------------------------------ entrada depois do login */
 .entrada { --gato-corpo: #111113; --gato-linha: #f4f4f6; --gato-det: #f4f4f6; }

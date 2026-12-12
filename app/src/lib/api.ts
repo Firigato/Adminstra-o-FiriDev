@@ -131,6 +131,11 @@ export const API: any = (() => {
       marcarPago(id, { pago_em, forma, valor_pago } = {}) {
         return wrap(sb.rpc('marcar_pago', limpa({ p_cobranca_id: id, p_pago_em: pago_em, p_forma: forma, p_valor_pago: valor_pago })));
       },
+      // soma de tudo que já entrou (meta do porquinho)
+      async totalRecebido() {
+        const r = await wrap(sb.from('cobrancas').select('valor_pago').eq('status', 'pago'));
+        return r.error ? r : { data: (r.data || []).reduce((t, k) => t + Number(k.valor_pago || 0), 0), error: null };
+      },
       reabrirCobranca(id) { return wrap(sb.rpc('reabrir_cobranca', { p_cobranca_id: id })); },
       cancelarCobranca(id) { return wrap(sb.rpc('cancelar_cobranca', { p_cobranca_id: id })); },
       apagarCobranca(id) { return wrap(sb.from('cobrancas').delete().eq('id', id)); },
@@ -388,6 +393,7 @@ export const API: any = (() => {
         Object.assign(k, { status: 'pago', pago_em: pago_em || hoje(), valor_pago: Number(valor_pago) || k.valor, forma_pagamento: forma || k.forma_pagamento });
         return ok({ ok: true, message: 'Pagamento registrado.' });
       },
+      totalRecebido() { return ok(db.cobrancas.filter((k) => k.status === 'pago').reduce((t, k) => t + Number(k.valor_pago || 0), 0)); },
       reabrirCobranca(id) {
         const k = db.cobrancas.find((x) => x.id === id);
         Object.assign(k, { status: 'pendente', pago_em: null, valor_pago: null });

@@ -3,6 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { API } from '@/lib/api'
 import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
 import { Gato } from '@/gato'
+import { Porquinho } from '@/porquinho'
+import { META } from '@/lib/meta'
+import type { CSSProperties } from 'react'
 import { Vidro, Botao, BotaoIcone, Carregando, Cartao, Falha, Grade, Kpi, Selo, Topo, useDados, Variacao, Vazio } from '@/ui'
 import { carregarSocios, formCobranca, nomesSocios, TabelaCobrancas } from './comum'
 
@@ -11,19 +14,19 @@ type Mes = { mes: string; receita: number; custos: number; lucro: number; lucro_
 export function Dashboard() {
   const ym = hoje().slice(0, 7)
   const d = useDados(async () => {
-    const [res, hist, doMes, atrasadas, , eu, tarefas] = await Promise.all([
+    const [res, hist, doMes, atrasadas, , eu, tarefas, total] = await Promise.all([
       API.painelResumo(), API.resumoMensal(`${somaMes(ym, -5)}-01`, fimMes(ym)),
       API.listarCobrancas({ de: `${ym}-01`, ate: fimMes(somaMes(ym, 1)) }), API.listarCobrancas({ situacao: 'atrasado' }), carregarSocios(),
-      API.quemSouEu(), API.listarTarefas(hoje()),
+      API.quemSouEu(), API.listarTarefas(hoje()), API.totalRecebido(),
     ])
     const error = res.error || hist.error || doMes.error || atrasadas.error
-    return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data, nome: eu.data?.nome || '', tarefas: (tarefas.data || []) as any[] }, error }
+    return { data: error ? null : { r: res.data, hist: hist.data, doMes: doMes.data, atrasadas: atrasadas.data, nome: eu.data?.nome || '', tarefas: (tarefas.data || []) as any[], total: total.error ? null : Number(total.data) }, error }
   }, [])
 
   const topo = <Topo titulo="Dashboard" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao>} />
   if (d.carregando && !d.data) return <>{topo}<Carregando /></>
   if (d.error || !d.data) return <>{topo}<Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao></>
-  const { r, hist, doMes, atrasadas, nome, tarefas } = d.data
+  const { r, hist, doMes, atrasadas, nome, tarefas, total } = d.data
   const proximos = [...atrasadas, ...doMes.filter((k: any) => k.situacao === 'pendente')].slice(0, 8)
   const nomes = nomesSocios().join(' e ') || 'cada sócio'
 
@@ -37,6 +40,7 @@ export function Dashboard() {
           <Kpi rotulo="Recebido no mês" valor={brl(r.receita)} extra={<Variacao atual={r.receita} anterior={r.receita_mes_anterior} />} />
           <Kpi alerta={r.atrasado_qtd > 0} rotulo="Atrasado" valor={brl(r.atrasado_total)} extra={`${r.atrasado_qtd} cobrança(s)`} />
         </Grade>
+        {total != null && <CartaoMeta total={total} />}
         <Grade cols="dash">
           <Cartao titulo="Receita x custos" acao={<BotaoIcone rotulo="Ver custos e lucro" href="#/custos"><ArrowUpRight className="size-[18px]" /></BotaoIcone>}>
             <GraficoBarras meses={hist} />
@@ -180,6 +184,29 @@ function Saudacao({ nome, tarefas, atrasadas, acao }: { nome: string; tarefas: a
         <div className="mt-2 flex flex-wrap gap-2">{acao}</div>
       </div>
       <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 220 : 170} className="-mb-[26px] shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
+    </Vidro>
+  )
+}
+
+// Porquinho da meta: soma de tudo que já entrou x meta (lib/meta.ts)
+function CartaoMeta({ total }: { total: number }) {
+  const p = Math.min(1, total / META.valor), falta = Math.max(0, META.valor - total)
+  return (
+    <Vidro className="flex flex-col items-center gap-5 overflow-hidden rounded-[28px] p-5 sm:flex-row sm:p-6">
+      <Porquinho de={0} ate={p} tamanho={170} cheio={total >= META.valor} className="shrink-0" />
+      <div className="grid w-full min-w-0 gap-2">
+        <span className="text-[13px] font-semibold text-tinta/55">Meta FiriDev · tudo que já entrou</span>
+        <strong className="text-[30px] leading-none font-black tracking-[-0.05em] tabular-nums sm:text-[38px]">
+          {brl(total)} <span className="text-[17px] font-bold tracking-[-0.02em] text-tinta/40">de {brl(META.valor)}</span>
+        </strong>
+        <div className="mt-1 h-3 overflow-hidden rounded-full bg-tinta/10">
+          <span className="meta-barra block h-full w-full rounded-full bg-[#b8f34a]" style={{ '--p0': 0, '--p1': p, '--enche': '.25s' } as CSSProperties} />
+        </div>
+        <p className="text-[14px] font-semibold">
+          {falta > 0 ? <>Faltam <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brl(falta)}</span> pra encher o porquinho ({Math.floor(p * 100)}%).</>
+            : <>Porquinho cheio! Meta batida.</>}
+        </p>
+      </div>
     </Vidro>
   )
 }

@@ -24,7 +24,7 @@ function formCliente(c: any = {}, depois?: () => void) {
       const { data: salvo, error } = await API.salvarCliente({ ...d, id: c.id })
       if (error) return error.message
       if (c.id) { avisar('Cliente salvo.'); depois?.() }
-      else { location.hash = `#/clientes/${salvo.id}`; celebrar({ titulo: 'Cliente novo na área!', sub: `${salvo.nome || d.nome} agora faz parte da FiriDev.`, item: 'estrela' }) }
+      else { location.hash = `#/clientes/${salvo.id}`; celebrar({ titulo: 'Cliente novo na área!', sub: `${salvo.nome || d.nome} agora faz parte da FiriDev.`, item: 'estrela', dinheiro: true }) }
     },
   })
 }

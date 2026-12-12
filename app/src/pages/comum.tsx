@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, hoje, linkSeguro, opcoes, ROTULOS, zap } from '@/lib/fmt'
 import { celebrar } from '@/festa'
+import { META } from '@/lib/meta'
 import { abrirJanela, avisar, Botao, BotaoLink, Campos, confirmar, lerForm, Selo, TD, TH, TR, Vazio, type Campo } from '@/ui'
 
 // ---------------------------------------------------------------- sócios (cache)
@@ -113,7 +114,7 @@ export function formCobranca(clienteFixo: string | undefined, depois: () => void
         const { error } = await API.salvarCobranca({ ...d, cliente_id: clienteFixo || d.cliente_id })
         if (error) return error.message
         depois()
-        celebrar({ titulo: 'Cobrança criada!', valor: Number(d.valor) || 0, sub: d.descricao ? `${d.descricao} · vence ${data(d.vencimento)}` : undefined, item: 'foguete' })
+        celebrar({ titulo: 'Cobrança criada!', valor: Number(d.valor) || 0, sub: d.descricao ? `${d.descricao} · vence ${data(d.vencimento)}` : undefined, item: 'foguete', dinheiro: true })
       },
     })
   }
@@ -145,7 +146,7 @@ export function formManutencao(m: any, clienteFixo: string | undefined, depois: 
         if (error) return error.message
         depois()
         if (m.id) avisar('Manutenção salva.')
-        else celebrar({ titulo: d.cobrar ? 'Manutenção e cobrança feitas!' : 'Manutenção registrada!', valor: Number(d.valor) || undefined, sub: d.titulo, item: 'ferramenta' })
+        else celebrar({ titulo: d.cobrar ? 'Manutenção e cobrança feitas!' : 'Manutenção registrada!', valor: Number(d.valor) || undefined, sub: d.titulo, item: 'ferramenta', dinheiro: !!d.cobrar })
       },
     })
   })
@@ -192,7 +193,11 @@ function formPagamento(k: any, depois: () => void) {
       const { error } = await API.marcarPago(k.id, pg)
       if (error) return error.message
       depois()
-      celebrar({ titulo: 'Pagamento recebido!', valor: Number(pg.valor_pago) || Number(k.valor), sub: [k.cliente_nome, k.descricao].filter(Boolean).join(' · '), item: 'moeda', moedas: true })
+      const valor = Number(pg.valor_pago) || Number(k.valor)
+      // porquinho da meta: soma de tudo que já entrou, antes e depois deste pagamento
+      const tot = await API.totalRecebido()
+      const meta = tot.error ? undefined : { antes: Math.max(0, Number(tot.data) - valor), depois: Number(tot.data), alvo: META.valor }
+      celebrar({ titulo: 'Pagamento recebido!', valor, sub: [k.cliente_nome, k.descricao].filter(Boolean).join(' · '), item: 'moeda', moedas: true, dinheiro: true, meta })
     },
   })
 }

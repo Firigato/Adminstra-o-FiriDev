@@ -12,8 +12,10 @@ export type Item = 'moeda' | 'chave' | 'ferramenta' | 'notebook' | 'coracao' | '
 const CORPO = 'M40 214 V104 C40 74 46 48 61 30 C64 26 69 26 71 30 L87 54 Q100 49 113 54 L129 30 C131 26 136 26 139 30 C154 48 160 74 160 104 V214'
 const LENTES = 'M48 100 H152 L149 106 Q146 119 133 119 H117 Q108 119 104 110 H96 Q92 119 83 119 H67 Q54 119 51 106 Z'
 
-export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item, className = '', rotulo }: {
+export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item, className = '', rotulo, oculosCaem = false }: {
   humor?: Humor; tamanho?: number; soCabeca?: boolean; item?: Item; className?: string; rotulo?: string
+  /** óculos caem do céu e encaixam nos olhos (ações com dinheiro). Atraso via CSS --cai. */
+  oculosCaem?: boolean
 }) {
   const ref = useRef<SVGSVGElement>(null)
   const id = useId().replace(/:/g, '')
@@ -52,7 +54,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
   return (
     <svg ref={ref} viewBox={vb} width={tamanho} height={(tamanho * h) / w}
       role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true}
-      className={`gato gato-${humor} ${className}`} style={{ overflow: 'visible' }}>
+      className={`gato gato-${humor} ${oculosCaem ? 'gato-cai' : ''} ${className}`} style={{ overflow: 'visible' }}>
       <defs>
         <clipPath id={`${id}c`}><path d={`${CORPO} Z`} /></clipPath>
         <clipPath id={`${id}l`}><path d={LENTES} /></clipPath>
@@ -79,9 +81,16 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
               </g>
             </g>
           </g>
+          {oculosCaem && <ellipse className="gato-boca-o" cx="100" cy="136" rx="6" ry="7.5" fill="none" stroke="var(--gato-det)" strokeWidth="5" />}
           <path className="gato-boca" d={boca} fill={humor === 'feliz' ? 'var(--gato-det)' : 'none'} stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           {humor === 'feliz' && <g fill="var(--gato-acento)" opacity=".85"><circle cx="58" cy="132" r="5" /><circle cx="142" cy="132" r="5" /></g>}
         </g>
+
+        {/* impacto quando os óculos encaixam */}
+        {oculosCaem && <g className="gato-impacto" fill="none" stroke="var(--gato-acento)" strokeWidth="6" strokeLinecap="round">
+          <path d="M34 96 H18" /><path d="M38 78 L26 66" /><path d="M166 96 H182" /><path d="M162 78 L174 66" /><path d="M100 62 V46" />
+        </g>}
+        {oculosCaem && <path className="gato-estrelinha" d="M140 96 l3.5 -9 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 z" fill="var(--gato-acento)" />}
 
         {/* patinhas que sobem pra tampar os óculos */}
         <g clipPath={`url(#${id}c)`}>
