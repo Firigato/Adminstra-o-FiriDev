@@ -141,7 +141,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
 
   const lateral = (
     <Vidro className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
-      <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><Gato soCabeca tamanho={40} className="levanta -mt-1" />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
+      <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><img src="/logo-firidev.png" alt="Logo FiriDev" width={44} height={44} className="levanta -mt-1 size-11 shrink-0" />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
       <a href="#/venda" className={`venda-botao -mt-2 flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold ${rota.nome === 'venda' ? 'ring-4 ring-[#b8f34a]/35' : ''}`}>
         <BadgeDollarSign className="size-5" />Nova venda
       </a>
