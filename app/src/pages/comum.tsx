@@ -212,13 +212,24 @@ function AcoesCobranca({ k, depois }: { k: any; depois: () => void }) {
           if (!await confirmar('Cancelar cobrança', `Cancelar "${k.descricao}" de ${brl(k.valor)}? Dá para reabrir depois.`, 'Cancelar cobrança')) return
           const { error } = await API.cancelarCobranca(k.id)
           if (error) return avisar(error.message, 'erro')
-          avisar('Cobrança cancelada.'); depois()
+          avisar('Cobrança cancelada.')
+          if (k.assinatura_id && await confirmar('Parar a mensalidade também?', 'Essa cobrança é de uma mensalidade. Se ela não vale mais, pare a mensalidade, senão ela continua contando no valor mensal e gera cobrança nova todo mês.', 'Parar mensalidade')) {
+            const p = await API.pararAssinatura(k.assinatura_id)
+            if (p.error) avisar(p.error.message, 'erro'); else avisar('Mensalidade parada.')
+          }
+          depois()
         }}>Cancelar</Botao>
       </div>
     )
   }
   return (
-    <div className="flex justify-end max-md:justify-start">
+    <div className="flex flex-wrap justify-end gap-1.5 max-md:justify-start">
+      {k.situacao === 'cancelado' && <Botao size="sm" onClick={async () => {
+        if (!await confirmar('Apagar cobrança', `Apagar "${k.descricao}" de vez? Não dá para desfazer.`, 'Apagar')) return
+        const { error } = await API.apagarCobranca(k.id)
+        if (error) return avisar(error.message, 'erro')
+        avisar('Cobrança apagada.'); depois()
+      }}>Apagar</Botao>}
       <Botao size="sm" onClick={async () => {
         if (k.situacao === 'pago' && !await confirmar('Desfazer pagamento', `Voltar "${k.descricao}" para não pago?`, 'Desfazer', false)) return
         const { error } = await API.reabrirCobranca(k.id)

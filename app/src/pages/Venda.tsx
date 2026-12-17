@@ -1,7 +1,7 @@
 // Nova venda: escolhe (ou cadastra) o cliente, o tipo da venda (única, recorrente mensal ou
 // vitalícia), o site e o valor. Ao deslizar para confirmar, cria o site, a cobrança ou a
 // mensalidade e, se o dinheiro já entrou, registra o pagamento (óculos do gato + porquinho).
-import { Check, CalendarDays, Globe, Infinity as Infinito, Repeat, Search, Sparkles, UserPlus, Users, Wallet, Zap } from 'lucide-react'
+import { Check, CalendarDays, Plus, Trash2, Globe, Infinity as Infinito, Repeat, Search, Sparkles, UserPlus, Users, Wallet, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
 import { API } from '@/lib/api'
@@ -59,7 +59,9 @@ export function Venda() {
   const [prazo, setPrazo] = useState(12)
   const [site, setSite] = useState({ nome: '', tipo: 'site', dominio: '' })
   const [valor, setValor] = useState('')
-  const [parcelas, setParcelas] = useState(1)
+  const [parcelas, setParcelas] = useState(1) // 0 = personalizado
+  const [livres, setLivres] = useState<{ data: string; valor: string; pago: boolean }[]>([])
+  const [inicioMensal, setInicioMensal] = useState('') // vazio = na data da venda
   const [mensal, setMensal] = useState('')
   const [data, setData] = useState(hoje())
   const [dia, setDia] = useState(Number(hoje().slice(8)))
@@ -72,7 +74,17 @@ export function Venda() {
     API.listarClientes({}).then((r: any) => { setClientes(r.data || []); if (!r.data?.length) setModo('novo') })
     API.totalRecebido().then((r: any) => !r.error && setTotal(Number(r.data)))
   }, [])
-  useEffect(() => { setDia(Math.min(28, Number(data.slice(8)) || 1)) }, [data])
+  const inicioM = inicioMensal || data
+  useEffect(() => { setDia(Math.min(28, Number(inicioM.slice(8)) || 1)) }, [inicioM])
+  function escolherParcelas(p: number) {
+    if (p === 0 && parcelas !== 0) { // personalizado começa com o que estava na tela
+      const v = num(valor), n = Math.max(1, parcelas)
+      setLivres(v > 0 ? dividir(v, n).map((x, i) => ({ data: mesDepois(data, i), valor: String(x).replace('.', ','), pago: recebeu && i === 0 }))
+        : [{ data, valor: '', pago: recebeu }, { data: mesDepois(data, 1), valor: '', pago: false }])
+    }
+    setParcelas(p)
+  }
+  const mudarLivre = (i: number, m: Partial<{ data: string; valor: string; pago: boolean }>) => setLivres((l) => l.map((x, j) => (j === i ? { ...x, ...m } : x)))
 
   const lista = useMemo(() => {
     const t = busca.trim().toLowerCase()
@@ -81,12 +93,17 @@ export function Venda() {
   const cliente = clientes?.find((c) => c.id === clienteId)
   const nomeCliente = modo === 'novo' ? novo.nome.trim() : cliente?.nome || ''
 
-  const vSite = num(valor), vMes = num(mensal)
-  const partes = vSite > 0 ? dividir(vSite, parcelas) : []
-  const parcelado = parcelas > 1 && vSite > 0
-  const vEntrada = partes[0] || 0 // o que entra do site na data da venda (à vista = tudo)
-  const entraAgora = !recebeu ? 0 : tipo === 'unica' ? vEntrada : vEntrada + vMes
-  const textoParcelas = parcelado ? (partes[0] === partes[parcelas - 1] ? `${parcelas}x de ${brl(partes[0])}` : `${parcelas}x (1ª de ${brl(partes[0])}, demais de ${brl(partes[parcelas - 1])})`) : ''
+  const livre = parcelas === 0
+  const vSite = livre ? Math.round(livres.reduce((t, x) => t + num(x.valor), 0) * 100) / 100 : num(valor), vMes = num(mensal)
+  const partes = !livre && vSite > 0 ? dividir(vSite, parcelas) : []
+  // todos os pagamentos do site: automáticos (uma por mês) ou com datas e valores livres
+  const pagamentos = livre ? livres.map((x) => ({ data: x.data, valor: num(x.valor), pago: x.pago }))
+    : partes.map((v, i) => ({ data: mesDepois(data, i), valor: v, pago: recebeu && i === 0 }))
+  const parcelado = pagamentos.length > 1
+  const pagaMensal = recebeu && tipo === 'recorrente' && inicioM <= data
+  const entraAgora = pagamentos.filter((x) => x.pago).reduce((t, x) => t + x.valor, 0) + (pagaMensal ? vMes : 0)
+  const textoParcelas = livre ? `${pagamentos.length} pagamento${pagamentos.length > 1 ? 's' : ''} com datas e valores livres`
+    : parcelado ? (partes[0] === partes[parcelas - 1] ? `${parcelas}x de ${brl(partes[0])}` : `${parcelas}x (1ª de ${brl(partes[0])}, demais de ${brl(partes[parcelas - 1])})`) : ''
   const contrato = tipo === 'unica' ? vSite : plano === 'mensal' ? vSite + vMes * prazo : null
   const destaque = tipo === 'unica' ? vSite : vMes
 
@@ -96,6 +113,8 @@ export function Venda() {
     if (modo === 'novo' && novo.documento && ![11, 14].includes(novo.documento.replace(/\D/g, '').length)) return 'CPF precisa de 11 números e CNPJ de 14.'
     if (modo === 'novo' && novo.uf && !/^[a-zA-Z]{2}$/.test(novo.uf.trim())) return 'UF com 2 letras (ex.: SP).'
     if (!site.nome.trim()) return 'Dê um nome pro site.'
+    if (livre && !livres.length) return 'Adicione pelo menos um pagamento.'
+    if (livre && livres.some((x) => !x.data || num(x.valor) <= 0)) return 'Cada pagamento precisa de data e valor.'
     if (tipo === 'unica' && vSite <= 0) return 'Coloque o valor do site.'
     if (tipo === 'recorrente' && vMes <= 0) return 'Coloque o valor da mensalidade.'
     if (vSite < 0 || vMes < 0) return 'Valor não pode ser negativo.'
@@ -124,30 +143,32 @@ export function Venda() {
     if (pr.error) falhou(pr.error.message + salvos, 'Site')
     const pid = pr.data.id
     let recebido = 0
-    const pagar = async (id: string, v: number) => {
-      const r = await API.marcarPago(id, { pago_em: data, forma, valor_pago: v })
+    const pagar = async (id: string, v: number, quando = data) => {
+      const r = await API.marcarPago(id, { pago_em: quando, forma, valor_pago: v })
       if (r.error) avisar(`Venda salva, mas o pagamento não foi registrado: ${r.error.message}`, 'erro')
       else recebido += v
     }
     // 3. dinheiro
-    // à vista = 1 cobrança; parcelado = 1 cobrança por mês, a 1ª na data da venda
+    // uma cobrança por pagamento (à vista = 1); as marcadas como pagas já entram pagas
     const base = tipo === 'unica' ? `Site ${site.nome.trim()}` : `Criação do site ${site.nome.trim()}`
-    for (let i = 0; i < partes.length; i++) {
+    const ordem = pagamentos.slice().sort((x, y) => x.data.localeCompare(y.data))
+    for (let i = 0; i < ordem.length; i++) {
+      const x = ordem[i]
       const k = await API.salvarCobranca({
-        cliente_id: cid, projeto_id: pid, valor: partes[i], vencimento: mesDepois(data, i), forma_pagamento: forma,
-        descricao: parcelado ? `${base} (parcela ${i + 1}/${parcelas})` : base,
+        cliente_id: cid, projeto_id: pid, valor: x.valor, vencimento: x.data, forma_pagamento: forma,
+        descricao: parcelado ? `${base} (parcela ${i + 1}/${ordem.length})` : base,
       })
       if (k.error) falhou(k.error.message + ` (o site${i ? ` e ${i} parcela${i > 1 ? 's' : ''}` : ''} já foi salvo, confira na ficha do cliente)`, parcelado ? `Parcela ${i + 1}` : 'Cobrança')
-      if (recebeu && i === 0) await pagar(k.data.id, partes[i])
+      if (x.pago) await pagar(k.data.id, x.valor, x.data)
     }
     if (tipo === 'recorrente') {
       const a = await API.salvarAssinatura({
         cliente_id: cid, projeto_id: pid, descricao: `Mensalidade ${site.nome.trim()}`, valor: vMes, intervalo_meses: 1,
-        dia_vencimento: dia, inicio: data, fim: plano === 'mensal' ? somaMeses(data, prazo) : null, ativa: true,
+        dia_vencimento: dia, inicio: inicioM, fim: plano === 'mensal' ? somaMeses(inicioM, prazo) : null, ativa: true,
         observacoes: plano === 'vitalicia' ? 'Plano vitalício (sem data para acabar)' : `Contrato de ${prazo} meses`,
       })
       if (a.error) falhou(a.error.message + ' (o site já foi salvo, confira na ficha do cliente)', 'Mensalidade')
-      if (recebeu) {
+      if (pagaMensal) {
         const ks = await API.listarCobrancas({ cliente_id: cid })
         const primeira = (ks.data || []).filter((k: any) => k.assinatura_id === a.data.id && k.status === 'pendente')
           .sort((x: any, y: any) => x.vencimento.localeCompare(y.vencimento))[0]
@@ -162,7 +183,7 @@ export function Venda() {
       const t = await API.totalRecebido()
       if (!t.error) meta = { antes: Math.max(0, Number(t.data) - recebido), depois: Number(t.data), alvo: META.valor }
     }
-    const rotulo = (tipo === 'unica' ? 'venda única' : plano === 'mensal' ? `mensal por ${prazo} meses` : 'vitalícia') + (parcelado ? ` · site em ${parcelas}x` : '')
+    const rotulo = (tipo === 'unica' ? 'venda única' : plano === 'mensal' ? `mensal por ${prazo} meses` : 'vitalícia') + (parcelado ? ` · site em ${pagamentos.length}x` : '')
     setTimeout(() => { location.hash = `#/clientes/${cid}` }, 350)
     celebrar({
       titulo: 'Venda fechada!', valor: recebido > 0 ? recebido : destaque,
@@ -262,18 +283,48 @@ export function Venda() {
                 <span className="relative block"><Globe className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-tinta/35" />
                   <input value={site.dominio} onChange={(e) => setSite({ ...site, dominio: e.target.value })} className={`${classeCampo} pl-10`} placeholder="barbeariadoleo.com.br" /></span>
               </Rotulo>
-              <Dinheiro t={tipo === 'unica' ? 'Valor do site *' : 'Valor do site (criação)'} v={valor} mudar={setValor} dica={tipo === 'recorrente' ? 'Opcional. Cobrado uma vez, na data da venda.' : undefined} />
-              {vSite > 0 && (
+              {!livre && <Dinheiro t={tipo === 'unica' ? 'Valor do site *' : 'Valor do site (criação)'} v={valor} mudar={setValor} dica={tipo === 'recorrente' ? 'Opcional. Cobrado uma vez, na data da venda.' : undefined} />}
+              {(
+                
                 <div className="grid gap-1.5 sm:col-span-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-1 text-[13px] font-medium text-tinta/60">{tipo === 'unica' ? 'Pagamento do site' : 'Pagamento da criação'}</span>
-                    {PARCELAS.map((p) => <Chip key={p} ativo={parcelas === p} onClick={() => setParcelas(p)}>{p === 1 ? 'À vista' : `${p}x`}</Chip>)}
+                    {PARCELAS.map((p) => <Chip key={p} ativo={parcelas === p} onClick={() => escolherParcelas(p)}>{p === 1 ? 'À vista' : `${p}x`}</Chip>)}
+                    <Chip ativo={livre} onClick={() => escolherParcelas(0)}>Personalizado</Chip>
                   </div>
-                  {parcelado && <span className="text-[12px] text-tinta/45">{textoParcelas}, uma por mês: {partes.slice(0, 4).map((_, i) => dm(mesDepois(data, i))).join(', ')}{parcelas > 4 ? ` ... até ${dm(mesDepois(data, parcelas - 1))}` : ''}.</span>}
+                  {parcelado && !livre && <span className="text-[12px] text-tinta/45">{textoParcelas}, uma por mês: {partes.slice(0, 4).map((_, i) => dm(mesDepois(data, i))).join(', ')}{parcelas > 4 ? ` ... até ${dm(mesDepois(data, parcelas - 1))}` : ''}.</span>}
+                </div>
+              )}
+              {livre && (
+                <div className="venda-ficha grid gap-2 rounded-[18px] border border-dashed border-tinta/15 p-3 sm:col-span-2">
+                  <span className="text-[12px] text-tinta/50">Coloque cada pagamento combinado com o cliente: a data e quanto. Marque "Pago" no que já entrou.</span>
+                  {livres.map((x, i) => (
+                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-2">
+                      <input type="date" value={x.data} onChange={(e) => mudarLivre(i, { data: e.target.value })} className={classeCampo} aria-label={`Data do pagamento ${i + 1}`} />
+                      <span className="relative block">
+                        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] font-bold text-tinta/40">R$</span>
+                        <input value={x.valor} onChange={(e) => mudarLivre(i, { valor: e.target.value.replace(/[^\d.,]/g, '') })} inputMode="decimal" placeholder="0,00"
+                          className={`${classeCampo} pl-9 font-bold tabular-nums`} aria-label={`Valor do pagamento ${i + 1}`} />
+                      </span>
+                      <Chip ativo={x.pago} onClick={() => mudarLivre(i, { pago: !x.pago })}>{x.pago ? <span className="inline-flex items-center gap-1"><Check className="size-3.5" strokeWidth={3} />Pago</span> : 'Pago'}</Chip>
+                      <button type="button" aria-label={`Tirar pagamento ${i + 1}`} onClick={() => setLivres((l) => l.filter((_, j) => j !== i))}
+                        className="grid size-9 place-items-center rounded-full text-tinta/45 hover:bg-tinta/8 hover:text-red-600"><Trash2 className="size-4" /></button>
+                    </div>
+                  ))}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onClick={() => setLivres((l) => [...l, { data: l.length ? mesDepois(l[l.length - 1].data || data, 1) : data, valor: '', pago: false }])}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-tinta/12 px-3.5 py-1.5 text-[13px] font-semibold text-tinta/70 hover:border-tinta/30 hover:text-tinta"><Plus className="size-4" />Adicionar pagamento</button>
+                    <span className="text-[13px] font-semibold">Total do site: {brl(vSite)}</span>
+                  </div>
                 </div>
               )}
               {tipo === 'recorrente' && <Dinheiro t="Mensalidade *" v={mensal} mudar={setMensal} dica={plano === 'vitalicia' ? 'Todo mês, até vocês encerrarem.' : `Por ${prazo} meses.`} />}
               <Rotulo t="Data da venda *"><input type="date" value={data} onChange={(e) => setData(e.target.value)} className={classeCampo} /></Rotulo>
+              {tipo === 'recorrente' && (
+                <Rotulo t="1ª mensalidade em">
+                  <input type="date" value={inicioM} onChange={(e) => setInicioMensal(e.target.value === data ? '' : e.target.value)} className={classeCampo} />
+                </Rotulo>
+              )}
               {tipo === 'recorrente' && (
                 <Rotulo t="Dia de vencimento da mensalidade">
                   <select value={dia} onChange={(e) => setDia(Number(e.target.value))} className={classeCampo}>
@@ -291,10 +342,12 @@ export function Venda() {
               <span className="mr-1 text-[13px] font-medium text-tinta/60">Forma</span>
               {FORMAS.map(([v, r]) => <Chip key={v} ativo={forma === v} onClick={() => setForma(v)}>{r}</Chip>)}
             </div>
-            {recebeu && (tipo === 'recorrente' || parcelado) && <p className="mt-3 text-[13px] text-tinta/55">
-              Fica registrado como pago {[parcelado ? 'a 1ª parcela do site' : vSite > 0 && tipo === 'recorrente' ? 'o valor do site' : '', tipo === 'recorrente' ? 'a 1ª mensalidade' : ''].filter(Boolean).join(' e ')}.
+            {livre && <p className="mt-3 text-[13px] text-tinta/55">Os pagamentos do site seguem o que você marcou como "Pago" no passo 3.{tipo === 'recorrente' ? ' Este botão vale só para a 1ª mensalidade.' : ''}</p>}
+            {recebeu && !livre && (tipo === 'recorrente' || parcelado) && <p className="mt-3 text-[13px] text-tinta/55">
+              Fica registrado como pago {[parcelado ? 'a 1ª parcela do site' : vSite > 0 && tipo === 'recorrente' ? 'o valor do site' : '', pagaMensal ? 'a 1ª mensalidade' : ''].filter(Boolean).join(' e ')}.
               {parcelado && ' As outras parcelas ficam pendentes em Cobranças, cada uma no seu mês.'}
             </p>}
+            {recebeu && tipo === 'recorrente' && !pagaMensal && <p className="mt-2 text-[13px] text-tinta/55">A 1ª mensalidade é só em {dm(inicioM)}, então ela fica pendente até lá.</p>}
           </Etapa>
         </div>
 
@@ -322,8 +375,8 @@ export function Venda() {
               {parcelado && <Linha r="Parcelamento" v={textoParcelas} />}
               <Linha r="Total do contrato" v={contrato == null ? `${brl(vMes)} todo mês` : brl(contrato)} />
               <Linha r="Data da venda" v={data ? data.split('-').reverse().join('/') : '-'} />
-              {tipo === 'recorrente' && <Linha r="Vencimento" v={`Todo dia ${dia}`} />}
-              <Linha r="Entra agora" v={recebeu ? `${brl(entraAgora)} · ${ROTULOS.forma[forma]}` : 'Nada ainda'} forte />
+              {tipo === 'recorrente' && <Linha r="Vencimento" v={`Todo dia ${dia}${inicioM !== data ? `, a partir de ${dm(inicioM)}` : ''}`} />}
+              <Linha r="Entra agora" v={entraAgora > 0 ? `${brl(entraAgora)} · ${ROTULOS.forma[forma]}` : 'Nada ainda'} forte />
             </div>
             {total != null && (
               <div className="flex items-center gap-3 rounded-[18px] bg-tinta/[.04] p-3">

@@ -139,6 +139,21 @@ export const API: any = (() => {
       },
       reabrirCobranca(id) { return wrap(sb.rpc('reabrir_cobranca', { p_cobranca_id: id })); },
       cancelarCobranca(id) { return wrap(sb.rpc('cancelar_cobranca', { p_cobranca_id: id })); },
+      // para a mensalidade (as cobranças pendentes dela somem pelo gatilho do banco)
+      pararAssinatura(id, ativa = false) { return wrap(sb.from('assinaturas').update({ ativa }).eq('id', id).select().single()); },
+      async apagarAssinatura(id) {
+        const k = await wrap(sb.from('cobrancas').delete().eq('assinatura_id', id).neq('status', 'pago'));
+        if (k.error) return k;
+        return wrap(sb.from('assinaturas').delete().eq('id', id));
+      },
+      // apaga TODAS as cobranças e mensalidades do cliente (sites e acessos ficam)
+      async zerarFinanceiro(cliente_id) {
+        const a = await wrap(sb.from('assinaturas').update({ ativa: false }).eq('cliente_id', cliente_id));
+        if (a.error) return a;
+        const k = await wrap(sb.from('cobrancas').delete().eq('cliente_id', cliente_id));
+        if (k.error) return k;
+        return wrap(sb.from('assinaturas').delete().eq('cliente_id', cliente_id));
+      },
       apagarCobranca(id) { return wrap(sb.from('cobrancas').delete().eq('id', id)); },
 
       // ---- acessos ----
@@ -408,8 +423,8 @@ export const API: any = (() => {
       salvarAssinatura(a) {
         const nova = !a.id;
         const r = upsert('assinaturas', { ativa: true, descricao: 'Mensalidade', intervalo_meses: 1, inicio: hoje(), ...a, valor: Number(a.valor), dia_vencimento: Number(a.dia_vencimento) });
-        if (nova && r.ativa) {
-          const venc = dia(Math.min(r.dia_vencimento, 28));
+        const venc = dia(Math.min(r.dia_vencimento, 28));
+        if (nova && r.ativa && venc >= r.inicio) {
           db.cobrancas.push({ id: uid(), cliente_id: r.cliente_id, projeto_id: r.projeto_id, assinatura_id: r.id, tipo: 'recorrente',
                               descricao: `${r.descricao} ${mes.slice(5)}/${mes.slice(0, 4)}`, valor: r.valor, vencimento: venc, status: 'pendente' });
         }
@@ -444,6 +459,19 @@ export const API: any = (() => {
         return ok({ ok: true, message: 'Cobrança cancelada.' });
       },
       apagarCobranca(id) { db.cobrancas = db.cobrancas.filter((k) => k.id !== id); return ok(null); },
+      pararAssinatura(id, ativa = false) {
+        const a = db.assinaturas.find((x) => x.id === id); if (!a) return erro('Mensalidade não encontrada.');
+        a.ativa = ativa; if (!ativa) db.cobrancas = db.cobrancas.filter((k) => !(k.assinatura_id === id && k.status === 'pendente'));
+        return ok(a);
+      },
+      apagarAssinatura(id) {
+        db.cobrancas = db.cobrancas.filter((k) => !(k.assinatura_id === id && k.status !== 'pago'));
+        db.assinaturas = db.assinaturas.filter((a) => a.id !== id); return ok(null);
+      },
+      zerarFinanceiro(cliente_id) {
+        db.cobrancas = db.cobrancas.filter((k) => k.cliente_id !== cliente_id);
+        db.assinaturas = db.assinaturas.filter((a) => a.cliente_id !== cliente_id); return ok(null);
+      },
       listarAcessos({ cliente_id, busca } = {}) {
         let l = db.acessos.map((a) => ({ ...a, clientes: a.cliente_id ? { nome: cliente(a.cliente_id)?.nome } : null,
                                          projetos: a.projeto_id ? { nome: projeto(a.projeto_id)?.nome } : null }));

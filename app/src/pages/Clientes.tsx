@@ -160,7 +160,21 @@ export function FichaCliente({ id }: { id: string }) {
             {!(c.assinaturas || []).length ? <Vazio gato={false}>Nenhuma mensalidade.</Vazio> : <div className="grid gap-2.5">{c.assinaturas.map((a: any) => {
               const p = (c.projetos || []).find((x: any) => x.id === a.projeto_id)
               return (
-                <Item key={a.id} acao={<Botao size="sm" onClick={() => formAssinatura(a)}><Pencil />Editar</Botao>}>
+                <Item key={a.id} acao={<div className="flex flex-wrap gap-1.5">
+                  <Botao size="sm" onClick={() => formAssinatura(a)}><Pencil />Editar</Botao>
+                  <Botao size="sm" onClick={async () => {
+                    if (a.ativa && !await confirmar('Parar mensalidade', `Parar "${a.descricao}" de ${brl(a.valor)}? Ela para de contar e as cobranças pendentes dela somem. As pagas ficam.`, 'Parar')) return
+                    const { error } = await API.pararAssinatura(a.id, !a.ativa)
+                    if (error) return avisar(error.message, 'erro')
+                    avisar(a.ativa ? 'Mensalidade parada.' : 'Mensalidade retomada.'); r()
+                  }}>{a.ativa ? 'Parar' : 'Retomar'}</Botao>
+                  <Botao size="sm" onClick={async () => {
+                    if (!await confirmar('Apagar mensalidade', `Apagar "${a.descricao}"? As cobranças não pagas dela também somem. Não dá para desfazer.`, 'Apagar')) return
+                    const { error } = await API.apagarAssinatura(a.id)
+                    if (error) return avisar(error.message, 'erro')
+                    avisar('Mensalidade apagada.'); r()
+                  }}>Apagar</Botao>
+                </div>}>
                   <div className="flex flex-wrap items-center gap-2 font-semibold">{a.descricao} · {brl(a.valor)} {!a.ativa && <Selo v="encerrado" mapa={{ encerrado: 'Parada' }} />}</div>
                   <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[a.intervalo_meses]}, vence dia {a.dia_vencimento}{p ? ` · ${p.nome}` : ''}{a.fim ? ` · até ${data(a.fim)}` : ''}</div>
                 </Item>
@@ -168,7 +182,15 @@ export function FichaCliente({ id }: { id: string }) {
             })}</div>}
           </Cartao>
         </Grade>
-        <Cartao titulo="Cobranças" acao={<Botao size="sm" onClick={() => formCobranca(c.id, r)}><Plus />Cobrança avulsa</Botao>}>
+        <Cartao titulo="Cobranças" acao={<div className="flex flex-wrap gap-1.5">
+          {(cobrancas.length > 0 || (c.assinaturas || []).length > 0) && <Botao size="sm" onClick={async () => {
+            if (!await confirmar('Zerar valores do cliente', `Apagar TODAS as cobranças (inclusive as pagas) e mensalidades de ${c.nome}? Os sites, acessos e dados do cliente ficam. O que já foi pago sai do lucro e do porquinho. Não dá para desfazer.`, 'Zerar tudo')) return
+            const { error } = await API.zerarFinanceiro(c.id)
+            if (error) return avisar(error.message, 'erro')
+            avisar('Valores zerados. Agora é só registrar de novo.'); r()
+          }}>Zerar valores</Botao>}
+          <Botao size="sm" onClick={() => formCobranca(c.id, r)}><Plus />Cobrança avulsa</Botao>
+        </div>}>
           {cobs.error ? <Falha erro={cobs.error} /> : <TabelaCobrancas lista={cobrancas.slice().reverse()} comCliente={false} depois={r} />}
         </Cartao>
         <Cartao titulo="Acessos" acao={<Botao size="sm" onClick={() => formAcesso({}, c.id, r)}><Plus />Acesso</Botao>}>
