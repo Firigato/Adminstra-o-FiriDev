@@ -32,7 +32,10 @@ select option { background: var(--fundo); color: var(--tinta); }
 .dark { --gato-corpo: #0b0b0d; --gato-linha: #f4f4f6; }
 .gato * { transform-box: fill-box; transform-origin: center; }
 .gato .gato-tudo { transform-box: view-box; transform-origin: 100px 214px; transform: rotate(var(--hr, 0deg));
-  transition: transform .5s cubic-bezier(.2,.9,.3,1.2); animation: gato-respira 3.6s ease-in-out infinite; }
+  transition: transform .5s cubic-bezier(.2,.9,.3,1.2); }
+/* respiração no <svg> inteiro, numa camada da GPU: dentro do SVG o navegador redesenha o gato
+   a cada quadro e as bordas pulam de pixel em pixel (o gato "tremia"). */
+.gato { transform-origin: 50% 100%; will-change: scale; animation: gato-respira 3.6s ease-in-out infinite; }
 @keyframes gato-respira { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 .99; } }
 .gato .gato-cabeca { transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: transform .25s cubic-bezier(.2,.8,.3,1); }
 /* desenha o contorno ao aparecer */
@@ -101,7 +104,7 @@ select option { background: var(--fundo); color: var(--tinta); }
 @keyframes gato-nao { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 /* dormindo */
 .gato-dormindo .gato-oculos { transform: translateY(-30px) rotate(-8deg); }
-.gato-dormindo .gato-tudo { animation-duration: 5s; }
+.gato-dormindo { animation-duration: 5s; }
 .gato-zzz text { animation: gato-z 2.8s ease-in infinite; opacity: 0; }
 .gato-zzz text:nth-child(2) { animation-delay: .9s; } .gato-zzz text:nth-child(3) { animation-delay: 1.8s; }
 @keyframes gato-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -14px); } }
@@ -128,6 +131,8 @@ select option { background: var(--fundo); color: var(--tinta); }
 .cascata > :nth-child(2) { animation-delay: .05s; } .cascata > :nth-child(3) { animation-delay: .1s; }
 .cascata > :nth-child(4) { animation-delay: .15s; } .cascata > :nth-child(5) { animation-delay: .2s; }
 .cascata > :nth-child(n+6) { animation-delay: .25s; }
+/* o gato que entra na cascata (login) continua respirando depois de entrar */
+.cascata > .gato-olhando { animation: sobe .55s cubic-bezier(.2,.9,.25,1.12) both, gato-respira 3.6s ease-in-out .55s infinite; }
 @keyframes sobe { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 .levanta { transition: transform .3s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; }
 .levanta:hover { transform: translateY(-3px); }
