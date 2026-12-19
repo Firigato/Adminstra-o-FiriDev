@@ -105,7 +105,7 @@ export function FestaHost() {
   const titulo = festa.titulo
 
   return (
-    <div key={festa.n} role="status" aria-live="polite" onClick={() => setSaindo(true)}
+    <div key={festa.n} data-glass-skip="" role="status" aria-live="polite" onClick={() => setSaindo(true)}
       className={`festa fixed inset-0 z-[100] grid cursor-pointer place-items-center overflow-hidden ${saindo ? 'festa-sai' : ''}`}>
       <div className="festa-fundo absolute inset-0 bg-[var(--fundo)]" />
       {/* raios girando atrás */}
@@ -241,7 +241,7 @@ export function BoasVindas({ nome, fim }: { nome: string; fim: () => void }) {
   const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' })) % 24
   const oi = h < 5 ? 'Madrugando' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
   return (
-    <div aria-hidden className={`entrada fixed inset-0 z-[90] grid place-items-center overflow-hidden ${saindo ? 'entrada-sai' : ''}`} onClick={() => { setSaindo(true); setTimeout(fim, 500) }}>
+    <div aria-hidden data-glass-skip="" className={`entrada fixed inset-0 z-[90] grid place-items-center overflow-hidden ${saindo ? 'entrada-sai' : ''}`} onClick={() => { setSaindo(true); setTimeout(fim, 500) }}>
       <span className="entrada-bola absolute size-[120px] rounded-full bg-[#b8f34a]" />
       <span className="entrada-bola2 absolute size-[120px] rounded-full bg-[#111113]" />
       <div className="entrada-conteudo relative grid justify-items-center gap-3 text-center text-[#f4f4f6]">
