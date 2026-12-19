@@ -181,7 +181,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
         <div className="mb-3 flex items-center justify-between md:hidden"><button aria-label="Abrir menu" onClick={() => setMenu(true)}
           className="inline-grid size-10 place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta"><Menu className="size-5" /></button>
           <div className="flex items-center gap-2"><a href="#/venda" className="venda-botao flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-extrabold"><BadgeDollarSign className="size-[18px]" />Nova venda</a><BotaoTema /></div></div>
-        <span aria-hidden key={'b' + rota.nome + (rota.id || '')} className="barra-rota pointer-events-none fixed top-0 left-0 z-50 h-[3px] w-full bg-[#8fd61f] dark:bg-[#b8f34a]" />
+        <span aria-hidden data-glass-skip="" key={'b' + rota.nome + (rota.id || '')} className="barra-rota pointer-events-none fixed top-0 left-0 z-50 h-[3px] w-full bg-[#8fd61f] dark:bg-[#b8f34a]" />
         <div className="cascata" key={rota.nome + (rota.id || '')}>{tela}</div>
       </div>
     </div>
