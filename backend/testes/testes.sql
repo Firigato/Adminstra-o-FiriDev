@@ -198,3 +198,35 @@ do $$ begin
   perform 1 from public.ideias; raise exception 'X';
 exception when insufficient_privilege then raise notice 'ok: visitante não lê ideias'; end $$;
 reset role;
+
+-- agenda: sócio marca compromissos; regras de horário e repetição; visitante e não-sócio não
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000f';
+do $$ declare v uuid; r uuid; begin
+  insert into public.agenda(titulo, hora_inicio, hora_fim) values ('Reunião com a Padaria', '14:00', '15:00') returning id into v;
+  perform pg_temp.ok((select dia = public.hoje() and cor = 'grafite' and repetir = 'nao' and criado_por = auth.uid() from public.agenda where id = v), 'compromisso nasce hoje, com autor');
+  begin insert into public.agenda(titulo, hora_inicio, hora_fim) values ('Errado', '15:00', '14:00'); raise exception 'X';
+  exception when check_violation then raise notice 'ok: fim antes do início barrado'; end;
+  begin insert into public.agenda(titulo, dia, dia_fim) values ('Errado', '2026-12-10', '2026-12-09'); raise exception 'X';
+  exception when check_violation then raise notice 'ok: dia final antes do inicial barrado'; end;
+  begin insert into public.agenda(titulo, dia, dia_fim, hora_inicio) values ('Errado', '2026-12-10', '2026-12-11', '10:00'); raise exception 'X';
+  exception when check_violation then raise notice 'ok: horário com vários dias barrado'; end;
+  begin insert into public.agenda(titulo, repetir_ate) values ('Errado', '2030-01-01'); raise exception 'X';
+  exception when check_violation then raise notice 'ok: repetir_ate sem repetição barrado'; end;
+  insert into public.agenda(titulo, dia, hora_inicio, repetir, repetir_ate) values ('Daily', '2026-12-01', '09:00', 'semanal', '2027-03-01') returning id into r;
+  update public.agenda set excecoes = excecoes || date '2026-12-08' where id = r;
+  perform pg_temp.ok((select excecoes = '{2026-12-08}' from public.agenda where id = r), 'exceção de uma ocorrência');
+  insert into public.agenda(titulo, dia, dia_fim) values ('Viagem', '2026-12-26', '2026-12-28');
+  delete from public.agenda where id = v;
+  perform pg_temp.ok(exists(select 1 from public.auditoria where tabela = 'agenda' and acao = 'apagar'), 'agenda auditada');
+end $$;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000aa';
+do $$ begin
+  perform pg_temp.ok((select count(*) from public.agenda) = 0, 'não-sócio não vê a agenda');
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  perform 1 from public.agenda; raise exception 'X';
+exception when insufficient_privilege then raise notice 'ok: visitante não lê a agenda'; end $$;
+reset role;

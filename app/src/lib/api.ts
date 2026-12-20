@@ -21,6 +21,10 @@ export const API: any = (() => {
     if (/documento_valido/.test(msg)) return 'CPF precisa ter 11 dígitos e CNPJ 14.';
     if (/uf_check/.test(msg)) return 'UF precisa ter 2 letras (ex.: SP).';
     if (/pagamento_coerente/.test(msg)) return 'Para marcar como pago, informe a data e o valor.';
+    if (/agenda_horario/.test(msg)) return 'O horário de fim precisa ser depois do início (e compromisso com horário fica num dia só).';
+    if (/agenda_fim_depois/.test(msg)) return 'O último dia precisa ser igual ou depois do primeiro.';
+    if (/agenda_repeticao/.test(msg)) return 'A repetição precisa terminar depois do primeiro dia.';
+    if (/table 'public\.agenda'|relation "?(public\.)?agenda"? does not exist/.test(msg)) return 'Falta criar a tabela da agenda no Supabase (migração 20261220000007_agenda.sql).';
     if (/public\.ideias|relation .*ideias/.test(msg)) return 'Falta criar as tabelas da lousa de ideias no Supabase (migração 20261212000006_ideias.sql).';
     if (/public\.tarefas|relation .*tarefas/.test(msg)) return 'Falta criar a tabela de tarefas no Supabase (migração 20261211000005_tarefas.sql).';
     if (code === '23514') return 'Algum campo está com valor inválido.';
@@ -218,6 +222,22 @@ export const API: any = (() => {
       ligarIdeias(de, para) { return wrap(sb.from('ideias_ligacoes').insert({ de, para }).select().single()); },
       desligarIdeias(id) { return wrap(sb.from('ideias_ligacoes').delete().eq('id', id)); },
 
+      // ---- agenda (calendário) ----
+      // tudo que pode aparecer entre "de" e "ate": os normais que encostam no período e as repetições ainda vivas
+      listarEventos(de, ate) {
+        return wrap(sb.from('agenda').select('*, clientes(nome)').lte('dia', ate)
+          .or(`dia_fim.gte.${de},and(dia_fim.is.null,dia.gte.${de}),and(repetir.neq.nao,or(repetir_ate.is.null,repetir_ate.gte.${de}))`)
+          .order('dia'));
+      },
+      salvarEvento(e) {
+        const { id, clientes, cobranca, created_at, updated_at, criado_por, ...dados } = e;
+        const d = limpa(dados);
+        if (d.excecoes === null) d.excecoes = [];
+        return wrap(id ? sb.from('agenda').update(d).eq('id', id).select('*, clientes(nome)').single()
+                       : sb.from('agenda').insert(d).select('*, clientes(nome)').single());
+      },
+      apagarEvento(id) { return wrap(sb.from('agenda').delete().eq('id', id)); },
+
       // ---- tarefas (quadro do dia) ----
       listarTarefas(dia) {
         let q = sb.from('tarefas').select('*, clientes(nome)').order('ordem');
@@ -314,6 +334,21 @@ export const API: any = (() => {
       { id: 'i4', titulo: 'Template de cardápio', texto: 'Base pra padarias e restaurantes.', cor: 'azul', tipo: 'nota', feito: false, x: 470, y: 430, largura: 230 },
     ];
     db.ligacoes = [{ id: 'l1', de: 'i1', para: 'i2' }, { id: 'l2', de: 'i4', para: 'i2' }];
+    {
+      // agenda de exemplo em volta de hoje
+      const h = hoje(), mais = (n) => { const x = new Date(`${h}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+      const sem = new Date(`${h}T12:00:00Z`).getUTCDay();
+      const terca = mais(((2 - sem) + 7) % 7 || 7);
+      db.agenda = [
+        { id: 'g1', titulo: 'Reunião com a Padaria Pão Bom', descricao: 'Mostrar o banner de Natal e falar do cardápio novo.', local: 'https://meet.google.com/abc-defg-hij', dia: terca, hora_inicio: '14:00', hora_fim: '15:00', cor: 'lima', repetir: 'nao', excecoes: [], cliente_id: 'c1', responsavel: null },
+        { id: 'g2', titulo: 'Alinhamento da semana', dia: mais(-sem + 1 - 14), hora_inicio: '09:00', hora_fim: '09:30', cor: 'grafite', repetir: 'semanal', excecoes: [], responsavel: null },
+        { id: 'g3', titulo: 'Entrega do site Studio Bella', dia: mais(3), cor: 'roxo', repetir: 'nao', excecoes: [], cliente_id: 'c2', responsavel: 'demo-enzo' },
+        { id: 'g4', titulo: 'Férias de fim de ano', dia: mais(8), dia_fim: mais(11), cor: 'laranja', repetir: 'nao', excecoes: [] },
+        { id: 'g5', titulo: 'Ligar pro Zé (orçamento)', dia: h, hora_inicio: '10:30', hora_fim: '11:00', cor: 'azul', repetir: 'nao', excecoes: [], cliente_id: 'c3', responsavel: 'demo-fabio' },
+        { id: 'g6', titulo: 'Gravar vídeo do portfólio', dia: h, hora_inicio: '10:00', hora_fim: '12:00', cor: 'rosa', repetir: 'nao', excecoes: [], responsavel: 'demo-enzo' },
+        { id: 'g7', titulo: 'Fechar o mês (custos e lucro)', dia: `${h.slice(0, 8)}28`, hora_inicio: '18:00', hora_fim: '19:00', cor: 'grafite', repetir: 'mensal', excecoes: [], responsavel: null },
+      ];
+    }
     db.tarefas = [
       { id: 't1', titulo: 'Responder orçamento da Oficina do Zé', dia: new Date(Date.now() - 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), status: 'a_fazer', prioridade: 'alta', ordem: 1, cliente_id: 'c3', responsavel: 'demo-fabio' },
       { id: 't2', titulo: 'Trocar fotos do cardápio', descricao: 'Fotos novas no WhatsApp', dia: hoje(), status: 'a_fazer', prioridade: 'normal', ordem: 2, cliente_id: 'c1', responsavel: 'demo-enzo' },
@@ -378,6 +413,21 @@ export const API: any = (() => {
         const l = { id: uid(), de, para }; db.ligacoes.push(l); return ok(l);
       },
       desligarIdeias(id) { db.ligacoes = db.ligacoes.filter((l) => l.id !== id); return ok(null); },
+
+      // ---- agenda ----
+      listarEventos(de, ate) {
+        const l = db.agenda.filter((e) => e.dia <= ate && ((e.dia_fim || e.dia) >= de || (e.repetir !== 'nao' && (!e.repetir_ate || e.repetir_ate >= de))))
+          .map((e) => ({ ...e, clientes: e.cliente_id ? { nome: cliente(e.cliente_id)?.nome } : null }));
+        return ok(l);
+      },
+      salvarEvento(e) {
+        const { clientes, cobranca, ...d } = e;
+        if (d.hora_inicio && d.hora_fim && d.hora_fim <= d.hora_inicio) return erro('O horário de fim precisa ser depois do início (e compromisso com horário fica num dia só).');
+        if (d.dia_fim && d.dia_fim < d.dia) return erro('O último dia precisa ser igual ou depois do primeiro.');
+        const r = upsert('agenda', d.id ? d : { cor: 'grafite', repetir: 'nao', ...d, excecoes: d.excecoes || [] });
+        return ok({ ...r, clientes: r.cliente_id ? { nome: cliente(r.cliente_id)?.nome } : null });
+      },
+      apagarEvento(id) { db.agenda = db.agenda.filter((e) => e.id !== id); return ok(null); },
 
       // ---- tarefas ----
       listarTarefas(d) {
