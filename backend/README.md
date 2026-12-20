@@ -13,8 +13,10 @@ manutenções, custos e calcula o lucro do mês já dividido por 2.
 | `supabase/migrations/..._financeiro.sql` | Geração automática de mensalidades e custos, pagamento, manutenção, relatórios de lucro |
 | `supabase/migrations/..._cron.sql` | Roda a geração todo dia às 06:00 (Brasília) |
 | `supabase/migrations/..._tarefas.sql` | Quadro de tarefas do dia (A fazer, Fazendo, Feito) |
+| `supabase/migrations/..._ideias.sql` | Lousa de ideias (notas e ligações) |
+| `supabase/migrations/..._agenda.sql` | Agenda (calendário): compromissos com horário ou dia inteiro, repetição e exceções |
 | `CONTRATO.md` | Como o front chama cada coisa, com código pronto |
-| `testes/` | 42 testes em Postgres local |
+| `testes/` | Testes em Postgres local |
 
 ### Tabelas
 
@@ -27,6 +29,8 @@ manutenções, custos e calcula o lucro do mês já dividido por 2.
 - **acessos** + **acessos_segredos**: logins de hospedagem, domínio, Supabase, Git etc. A senha fica cifrada em outra tabela que ninguém lê direto.
 - **manutencoes**: histórico por site (data, o que foi feito, quem fez, horas, valor).
 - **custos_recorrentes** + **custos**: custos fixos lançados sozinhos todo mês e custos avulsos.
+- **agenda**: compromissos dos sócios (dia, hora de início/fim ou dia inteiro com `dia_fim`, cor, cliente, quem vai).
+  `repetir` = nao/diario/semanal/mensal/anual até `repetir_ate`; `excecoes` guarda os dias apagados ou editados à parte.
 - **auditoria**: quem criou, mudou, apagou ou revelou senha, e quando. Ninguém apaga.
 
 ### Regras de negócio

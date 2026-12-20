@@ -113,6 +113,24 @@ sb.rpc('lucro_por_cliente', { p_de: '2026-12-01', p_ate: '2026-12-31' });
 // [{ cliente_id, cliente_nome, receita, custos, lucro }]
 ```
 
+## Agenda (calendário)
+
+```js
+// tudo que pode aparecer entre "de" e "ate" (os normais que encostam no período + repetições vivas);
+// o front expande as repetições (app/src/lib/agenda.ts → expandir)
+sb.from('agenda').select('*, clientes(nome)').lte('dia', ate)
+  .or(`dia_fim.gte.${de},and(dia_fim.is.null,dia.gte.${de}),and(repetir.neq.nao,or(repetir_ate.is.null,repetir_ate.gte.${de}))`);
+
+sb.from('agenda').insert({ titulo: 'Reunião', dia: '2026-12-22', hora_inicio: '14:00', hora_fim: '15:00', cor: 'lima' });
+sb.from('agenda').insert({ titulo: 'Férias', dia: '2026-12-28', dia_fim: '2026-12-31' });          // dia inteiro, vários dias
+sb.from('agenda').insert({ titulo: 'Alinhamento', dia: '2026-12-21', hora_inicio: '09:00', repetir: 'semanal' });
+sb.from('agenda').update({ excecoes: [...ev.excecoes, '2026-12-28'] }).eq('id', ev.id);  // apaga só um dia da série
+```
+
+Regras: sem `hora_inicio` = dia inteiro; com horário, `hora_fim > hora_inicio` e um dia só;
+`dia_fim >= dia`; `repetir_ate` só com repetição. `cor`: grafite, lima, azul, roxo, rosa, laranja.
+`responsavel` nulo = os dois sócios.
+
 ## Histórico (auditoria)
 
 ```js

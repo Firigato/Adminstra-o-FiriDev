@@ -296,3 +296,9 @@ tbody tr:nth-child(5) { animation-delay: .16s; } tbody tr:nth-child(n+6) { anima
 @keyframes tema-revela { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ------------------------------------------------------------ agenda */
+.dia-mes { animation: aparece .35s ease-out both; }
+.evento-hora, .faixa { animation: sobe .35s cubic-bezier(.2,.9,.25,1.12) both; }
+.horas-coluna { background-image: repeating-linear-gradient(to bottom, transparent 0 47px, rgb(var(--tinta-rgb) / .07) 47px 48px); }
+@media (prefers-reduced-motion: reduce) { .dia-mes, .evento-hora, .faixa { animation: none; } }
