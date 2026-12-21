@@ -84,8 +84,7 @@ select option { background: var(--fundo); color: var(--tinta); }
 /* ------------------------------------------------------------ gatinho (a cabeça da logo) */
 /* o gato é sempre preto, como a logo: corpo preto, traço e olhos brancos (nos dois temas).
    --gato-linha continua sendo a cor de tinta dos itens e do porquinho. */
-:root { --gato-corpo: #0b0b0d; --gato-traco: #f4f4f6; --gato-linha: #121214; --gato-det: #f4f4f6; --gato-acento: #b8f34a; --gato-z: rgb(var(--tinta-rgb) / .35);
-  --gato-oculos: #0b0b0d; --gato-oculos-brilho: #f4f4f6; }
+:root { --gato-corpo: #0b0b0d; --gato-traco: #f4f4f6; --gato-linha: #121214; --gato-det: #f4f4f6; --gato-acento: #b8f34a; --gato-z: rgb(var(--tinta-rgb) / .35); }
 .dark { --gato-linha: #f4f4f6; }
 .gato * { transform-box: fill-box; transform-origin: center; }
 .gato .gato-tudo { transform-box: view-box; transform-origin: 100px 220px; transform: rotate(var(--hr, 0deg));
@@ -110,10 +109,10 @@ select option { background: var(--fundo); color: var(--tinta); }
 
 /* humores mexem nas orelhas e nos bigodes (metades giram pelo topo / pelo queixo) */
 .gato .gato-orelha, .gato .gato-bigode { transition: rotate .45s cubic-bezier(.3,1.5,.5,1), translate .45s cubic-bezier(.3,1.5,.5,1); }
-.gato-tampando .gato-orelha-e, .gato-triste .gato-orelha-e { rotate: -7deg; translate: 0 4px; }
-.gato-tampando .gato-orelha-d, .gato-triste .gato-orelha-d { rotate: 7deg; translate: 0 4px; }
-.gato-tampando .gato-bigode-e, .gato-triste .gato-bigode-e { rotate: -4deg; }
-.gato-tampando .gato-bigode-d, .gato-triste .gato-bigode-d { rotate: 4deg; }
+.gato-triste .gato-orelha-e { rotate: -7deg; translate: 0 4px; }
+.gato-triste .gato-orelha-d { rotate: 7deg; translate: 0 4px; }
+.gato-triste .gato-bigode-e { rotate: -4deg; }
+.gato-triste .gato-bigode-d { rotate: 4deg; }
 .gato-feliz .gato-orelha-e { rotate: 4deg; }
 .gato-espiando .gato-orelha-e { rotate: -4deg; } .gato-espiando .gato-orelha-d { rotate: 4deg; }
 .gato-feliz .gato-orelha-d { rotate: -4deg; }
@@ -143,7 +142,6 @@ select option { background: var(--fundo); color: var(--tinta); }
 @keyframes olho-vilao-e { 0%, 100% { scale: 1 1; } 18%, 80% { scale: 1.04 .45; } }
 @keyframes olho-vilao-d { 0%, 100% { scale: 1 1; } 18%, 80% { scale: 1 .8; } }
 .gato-digitando .gato-olho { scale: 1 .62; translate: 0 3px; }
-.gato-tampando .gato-olho { scale: 1 .06; }
 .gato-espiando .gato-olho { scale: 1 .06; }
 .gato-espiando .gato-olhos { transform: none; }
 /* patinhas: escondidas embaixo; sobem e cobrem os olhos quando a senha aparece */
@@ -166,30 +164,6 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
 @keyframes gato-brilha { 0%, 100% { scale: .5; opacity: .2; } 15% { scale: 1.15; opacity: 1; } 30% { scale: 1; opacity: 1; } 60% { opacity: 0; } }
 
-/* óculos que caem do céu (ações com dinheiro). O gato olha pra cima esperando. */
-.gato-cai-caixa { transform-origin: 50% 100%; will-change: transform; animation: gato-encaixa .5s cubic-bezier(.3,1.6,.5,1) calc(var(--cai, .3s) + .6s) both; }
-@keyframes gato-encaixa { 0% { transform: scale(1, 1); } 25% { transform: scale(1.06, .9); } 60% { transform: scale(.97, 1.04); } 100% { transform: scale(1, 1); } }
-.oculos-voando { will-change: transform, opacity; transform-origin: 50% 50%; animation: oculos-cai 1.15s var(--cai, .3s) both; }
-@keyframes oculos-cai {
-  0% { transform: translateY(-360px) rotate(-320deg) scale(1.15); opacity: 0; animation-timing-function: cubic-bezier(.45,0,.85,.45); }
-  6% { opacity: 1; }
-  52% { transform: translateY(0) rotate(0) scale(1); animation-timing-function: cubic-bezier(.2,.8,.4,1); }
-  64% { transform: translateY(-12px) rotate(5deg) scale(1); }
-  78% { transform: translateY(0) rotate(-2deg) scale(1); }
-  90% { transform: translateY(-2px) rotate(0) scale(1); }
-  99.9% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
-  100% { transform: translateY(0) rotate(0) scale(1); opacity: 0; } }
-/* os óculos do desenho só aparecem quando os voando pousam de vez */
-.gato.gato-cai .gato-gorro { animation: oculos-troca 1.15s var(--cai, .3s) both; }
-@keyframes oculos-troca { 0%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
-.gato.gato-cai .gato-olhos { animation: olhos-pra-cima 1.15s var(--cai, .3s) both; }
-@keyframes olhos-pra-cima { 0%, 44% { transform: translate(0, -5px) scale(1.06); } 54%, 100% { transform: translate(0, 0); } }
-.gato-impacto path { transform-box: view-box; transform-origin: 100px 156px; opacity: 0;
-  animation: gato-impacto .55s cubic-bezier(.2,.8,.3,1) calc(var(--cai, .3s) + .6s) both; }
-@keyframes gato-impacto { 0% { opacity: 0; scale: .55; } 25% { opacity: 1; } 100% { opacity: 0; scale: 1.35; } }
-.gato-estrelinha { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0;
-  animation: gato-estrelinha .9s ease-in-out calc(var(--cai, .3s) + .7s) both; }
-@keyframes gato-estrelinha { 0% { opacity: 0; scale: 0; rotate: 0deg; } 40% { opacity: 1; scale: 1.5; rotate: 90deg; } 100% { opacity: 0; scale: 0; rotate: 180deg; } }
 /* triste */
 .gato-triste { animation: gato-nao .55s ease-in-out 1; }
 @keyframes gato-nao { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
@@ -363,7 +337,7 @@ select option { background: var(--fundo); color: var(--tinta); }
 .festa-raios-ouro { background: repeating-conic-gradient(from 0deg, rgb(255 209 102 / .3) 0deg 7deg, transparent 7deg 22deg); }
 
 /* ------------------------------------------------------------ entrada depois do login */
-.entrada { --gato-corpo: #111113; --gato-linha: #f4f4f6; --gato-det: #f4f4f6; --gato-oculos: #111113; }
+.entrada { --gato-corpo: #111113; --gato-linha: #f4f4f6; --gato-det: #f4f4f6; }
 .entrada-bola { animation: entrada-bola .75s cubic-bezier(.7,0,.2,1) both; }
 .entrada-bola2 { animation: entrada-bola .75s cubic-bezier(.7,0,.2,1) .2s both; }
 @keyframes entrada-bola { from { transform: scale(0); } to { transform: scale(34); } }

@@ -108,7 +108,7 @@ export function formCobranca(clienteFixo: string | undefined, depois: () => void
         const { error } = await API.salvarCobranca({ ...d, cliente_id: clienteFixo || d.cliente_id })
         if (error) return error.message
         depois()
-        celebrar({ titulo: 'Cobrança criada!', valor: Number(d.valor) || 0, sub: d.descricao ? `${d.descricao} · vence ${data(d.vencimento)}` : undefined, item: 'foguete', dinheiro: true })
+        celebrar({ titulo: 'Cobrança criada!', valor: Number(d.valor) || 0, sub: d.descricao ? `${d.descricao} · vence ${data(d.vencimento)}` : undefined, item: 'foguete' })
       },
     })
   }
@@ -205,7 +205,7 @@ function formPagamento(k: any, depois: () => void) {
       // porquinho da meta: soma de tudo que já entrou, antes e depois deste pagamento
       const tot = await API.totalRecebido()
       const meta = tot.error ? undefined : { antes: Math.max(0, Number(tot.data) - valor), depois: Number(tot.data), alvo: META.valor }
-      celebrar({ titulo: 'Pagamento recebido!', valor, sub: [k.cliente_nome, k.descricao].filter(Boolean).join(' · '), item: 'moeda', moedas: true, dinheiro: true, meta })
+      celebrar({ titulo: 'Pagamento recebido!', valor, sub: [k.cliente_nome, k.descricao].filter(Boolean).join(' · '), item: 'moeda', moedas: true, meta })
     },
   })
 }

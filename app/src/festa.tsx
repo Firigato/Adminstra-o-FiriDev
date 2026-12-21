@@ -7,8 +7,6 @@ import { type Meta } from '@/lib/meta'
 
 export type Festa = {
   titulo: string; valor?: number; sub?: string; item?: Item; moedas?: boolean
-  /** ação com dinheiro: os óculos do gato caem do céu */
-  dinheiro?: boolean
   /** dinheiro que entrou: o porquinho da meta enche */
   meta?: Meta
 }
@@ -83,7 +81,7 @@ export function FestaHost() {
       clearTimeout(timer.current)
       setSaindo(false); setFesta({ ...f, n: Date.now() })
       try { navigator.vibrate?.(f.meta ? [18, 40, 28, 300, 14, 30, 14, 30, 14] : [18, 40, 28]) } catch { /* sem vibração */ }
-      timer.current = window.setTimeout(() => setSaindo(true), f.meta ? 6400 : f.dinheiro ? 4300 : 3200)
+      timer.current = window.setTimeout(() => setSaindo(true), f.meta ? 6400 : 3200)
     }
     return () => { mostrar = () => {} }
   }, [])
@@ -131,9 +129,9 @@ export function FestaHost() {
                 <path className="festa-check" d="M15 31 L26 42 L46 19" pathLength={1} />
               </svg>
             </span>
-            {/* gatinho surgindo de trás da bola; nas ações com dinheiro os óculos caem do céu */}
-            <span className="festa-gato absolute -top-[86px]" style={{ '--cai': '1.15s' } as CSSProperties}>
-              <Gato humor="olhando" oculosCaem={festa.dinheiro} item={festa.item} tamanho={festa.item ? 150 : 110} />
+            {/* gatinho surgindo de trás da bola */}
+            <span className="festa-gato absolute -top-[86px]">
+              <Gato humor="olhando" item={festa.item} tamanho={festa.item ? 150 : 110} />
             </span>
             <Explosao s={s} />
             <Brilhos s={s} />
@@ -165,10 +163,10 @@ function CenaPorquinho({ festa, meta, s, bateu }: { festa: Festa; meta: Meta; s:
       {[0, 1, 2].map((i) => <span key={i} className="festa-onda absolute top-[95px] left-[calc(50%-26px)] size-[150px] rounded-full border-[3px] border-neon" style={{ animationDelay: `${0.12 + i * 0.16}s` }} />)}
       {/* chão */}
       <span className="festa-sub absolute inset-x-2 bottom-[5px] h-[3px] rounded-full bg-tinta/15" style={{ animationDelay: '.1s' }} />
-      {/* gato saindo do chão ao lado do porquinho, esperando os óculos */}
+      {/* gato saindo do chão ao lado do porquinho */}
       <span className="absolute bottom-[6px] left-[calc(50%-170px)] block" style={{ clipPath: 'inset(-600px -200px 0 -200px)' }}>
-        <span className="festa-gato block" style={{ '--cai': '.95s' } as CSSProperties}>
-          <Gato humor="olhando" oculosCaem tamanho={104} className="-mb-[22px] block" />
+        <span className="festa-gato block">
+          <Gato humor="olhando" tamanho={104} className="-mb-[10px] block" />
         </span>
       </span>
       <span className="festa-bola absolute -bottom-[8px] left-[calc(50%-52px)] z-[1] block">

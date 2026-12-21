@@ -71,7 +71,6 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
   const [erro, setErro] = useState(erroInicial)
   const [enviando, setEnviando] = useState(false)
   const [verSenha, setVerSenha] = useState(false)
-  const [foco, setFoco] = useState<'' | 'email' | 'senha'>('')
   const [reacao, setReacao] = useState<Humor | null>(null)
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -87,8 +86,8 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
     setReacao('feliz')
     setTimeout(() => entrar(r.data), 520)
   }
-  // senha à mostra: o gato cobre os olhos com as patinhas (mesmo com o foco no botão do olhinho)
-  const humor: Humor = reacao || (verSenha ? 'espiando' : foco === 'senha' ? 'tampando' : foco === 'email' ? 'digitando' : 'olhando')
+  // olhos sempre abertos; só com a senha à mostra o gato cobre os olhos com as patinhas
+  const humor: Humor = reacao || (verSenha ? 'espiando' : 'olhando')
   return (
     <main className="relative grid min-h-dvh items-center justify-items-center gap-x-10 gap-y-6 overflow-hidden px-5 py-10 text-[#f4f4f6] lg:grid-cols-[1.25fr_1fr] lg:px-[6vw]">
       {/* cena do login: sempre escura, nos dois temas */}
@@ -101,11 +100,9 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
         </svg>
       </div>
       <div className="cascata relative grid w-full max-w-[400px] grid-cols-[minmax(0,1fr)] justify-items-center">
-        <Gato humor={humor} tamanho={160} className="relative z-0 -mb-[12px]" rotulo="Gatinho da FiriDev" />
+        <Gato atento humor={humor} tamanho={160} className="relative z-0 -mb-[12px]" rotulo="Gatinho da FiriDev" />
         <Vidro className="relative z-10 w-full rounded-[24px] p-7 text-tinta sm:p-8">
-          <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4"
-            onFocus={(e) => { const n = (e.target as unknown as HTMLInputElement).name; setFoco(n === 'senha' ? 'senha' : n === 'email' ? 'email' : '') }}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFoco('') }}>
+          <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4">
             <h1 className="titulo mb-1 text-[28px] leading-tight">Login<span className="text-neon-tx">_</span></h1>
             <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-[13px] text-tinta/65">E-mail
               <Entrada name="email" type="email" autoComplete="username" required />

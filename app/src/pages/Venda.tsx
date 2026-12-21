@@ -1,6 +1,6 @@
 // Nova venda: escolhe (ou cadastra) o cliente, o tipo da venda (única, recorrente mensal ou
 // vitalícia), o site e o valor. Ao deslizar para confirmar, cria o site, a cobrança ou a
-// mensalidade e, se o dinheiro já entrou, registra o pagamento (óculos do gato + porquinho).
+// mensalidade e, se o dinheiro já entrou, registra o pagamento (festa + porquinho).
 import { Check, CalendarDays, Plus, Trash2, Globe, Infinity as Infinito, Repeat, Search, Sparkles, UserPlus, Users, Wallet, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
@@ -177,7 +177,7 @@ export function Venda() {
       }
     }
 
-    // 4. festa: óculos caindo e, se entrou dinheiro, porquinho enchendo
+    // 4. festa e, se entrou dinheiro, porquinho enchendo
     let meta
     if (recebido > 0) {
       const t = await API.totalRecebido()
@@ -187,7 +187,7 @@ export function Venda() {
     setTimeout(() => { location.hash = `#/clientes/${cid}` }, 350)
     celebrar({
       titulo: 'Venda fechada!', valor: recebido > 0 ? recebido : destaque,
-      sub: `${nomeCliente} · ${site.nome.trim()} · ${rotulo}`, item: 'foguete', dinheiro: true, moedas: recebido > 0, meta,
+      sub: `${nomeCliente} · ${site.nome.trim()} · ${rotulo}`, item: 'foguete', moedas: recebido > 0, meta,
     })
   }
 
