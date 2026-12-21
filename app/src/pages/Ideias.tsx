@@ -273,7 +273,7 @@ export function Ideias() {
       </>} />
       <div className="relative flex h-[calc(100dvh-190px)] min-h-[440px] gap-3 sm:h-[calc(100dvh-170px)]">
         {/* lista de notas (o lado Obsidian) */}
-        <aside data-ui className={`ideias-lista z-20 flex w-[270px] shrink-0 flex-col gap-3 rounded-[26px] border border-black/[.05] bg-white p-3.5 shadow-[0_16px_36px_rgba(0,0,0,.08)] dark:border-white/15 dark:bg-[#232325]
+        <aside data-ui className={`ideias-lista z-20 flex w-[270px] shrink-0 flex-col gap-3 rounded-[26px] border border-black/[.05] bg-white p-3.5 shadow-[0_16px_36px_rgba(0,0,0,.08)] dark:border-white/15 dark:bg-[#111113]
           max-lg:absolute max-lg:top-0 max-lg:bottom-0 max-lg:left-0 ${lista ? 'ideias-lista-aberta' : 'max-lg:pointer-events-none max-lg:-translate-x-[110%] max-lg:opacity-0 lg:hidden'}`}>
           <div className="flex items-center justify-between px-1">
             <span className="flex items-center gap-2 text-[15px] font-extrabold tracking-[-0.02em]"><ListTree className="size-[18px]" />Notas <span className="rounded-full bg-tinta/8 px-2 text-[12px] font-bold text-tinta/60">{ideias.length}</span></span>

@@ -1,7 +1,7 @@
 // Mascote da FiriDev: a cabeça da logo (gato-raposa de traço afiado, olhos em losango).
 // Sempre preto, como a logo: cabeça preta sólida com traço branco, nos dois temas.
 // Humores: olhando (segue o mouse, pisca e desconfia), digitando, tampando (fecha os olhos e
-// abaixa as orelhas), espiando (um olho aberto), feliz (olhar de vilão satisfeito), triste, dormindo.
+// abaixa as orelhas), espiando (cobre os olhos com as patinhas), feliz (de óculos escuros, cabeça de lado e raios), triste, dormindo.
 // Itens: moeda, chave, ferramenta, notebook, coracao, estrela, foguete.
 // Tudo em SVG + CSS (só transform/opacity), leve e sem biblioteca.
 import { useEffect, useId, useRef } from 'react'
@@ -27,6 +27,11 @@ const OLHOS: Partial<Record<Humor, string>> = {
 // óculos escuros afiados (caem do céu nas ações com dinheiro)
 const LENTE_E = 'M28 139 L95 151 L90 167 Q87 176 77 176 L58 175 Q45 173 39 162 Z'
 const OCULOS = `${LENTE_E} ${espelha(LENTE_E)} M94 151 H106 V157 H94 Z`
+// patinha (esquerda; a direita é o espelho)
+const PATA = 'M34 240 L36 168 Q37 142 60 137 Q84 141 88 168 L90 240 Z'
+const DEDOS = 'M50 141 L52 152 M61 138 L61 150 M72 141 L70 152'
+// raio (faísca de energia) centrado em 0 0
+const RAIO = 'M3 -16 L-8 3 H-1 L-4 16 L9 -4 H2 L6 -16 Z'
 const LISTRAS = 'M44 178 L64 140 H72 L52 178 Z M60 178 L80 140 H84 L64 178 Z M120 178 L140 140 H148 L128 178 Z M136 178 L156 140 H160 L140 178 Z'
 
 export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item, className = '', rotulo, oculosCaem = false }: {
@@ -65,6 +70,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
   const olhoE = OLHOS[humor] ?? OLHO_E
   const olhoD = OLHOS[humor] ? espelha(OLHOS[humor]!) : OLHO_D
   // traço branco com uma borda preta por baixo: o gato fica preto sólido em qualquer fundo
+  const deOculos = oculosCaem || humor === 'feliz' || humor === 'dormindo'
   const cor = { fill: 'var(--gato-traco)', stroke: 'var(--gato-corpo)', strokeWidth: 9, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
 
   const svg = (
@@ -77,6 +83,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
         <clipPath id={`${id}d`}><rect x="99.4" y="-60" width="160.6" height="340" /></clipPath>
         <clipPath id={`${id}oe`}><path d={olhoE} /></clipPath>
         <clipPath id={`${id}od`}><path d={olhoD} /></clipPath>
+        <clipPath id={`${id}p`}><rect x="-60" y="-60" width="320" height="286" /></clipPath>
       </defs>
 
       {item && item !== 'notebook' && <ItemDesenho item={item} />}
@@ -117,8 +124,20 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
           ))}
         </g>
 
+        {/* patinhas que sobem e cobrem os olhos (quando a senha aparece) */}
+        <g clipPath={`url(#${id}p)`}>
+          {(['e', 'd'] as const).map((l) => (
+            <g key={l} className={`gato-pata gato-pata-${l}`}>
+              <g className="gato-pata-sobe">
+                <path d={l === 'e' ? PATA : espelha(PATA)} fill="var(--gato-corpo)" stroke="var(--gato-traco)" strokeWidth="5" strokeLinejoin="round" />
+                <path d={l === 'e' ? DEDOS : espelha(DEDOS)} stroke="var(--gato-traco)" strokeWidth="3.5" strokeLinecap="round" />
+              </g>
+            </g>
+          ))}
+        </g>
+
         {/* óculos escuros (no desenho; os que caem do céu ficam numa camada HTML) */}
-        {oculosCaem && (
+        {deOculos && (
           <g className="gato-oculos">
             <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-traco)" strokeWidth="4" strokeLinejoin="round" />
             <clipPath id={`${id}l`}><path d={OCULOS} /></clipPath>
@@ -133,15 +152,15 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
 
       {item === 'notebook' && <ItemDesenho item={item} />}
       {humor === 'dormindo' && (
-        <g className="gato-zzz" fill="var(--gato-z)" fontWeight="800" fontFamily="inherit">
+        <g className="gato-zzz" fill="var(--gato-acento)" stroke="var(--gato-linha)" strokeWidth="1.5" paintOrder="stroke" fontWeight="900" fontStyle="italic" fontFamily="inherit">
           <text x="168" y="44" fontSize="22">z</text><text x="182" y="24" fontSize="16">z</text><text x="194" y="8" fontSize="12">z</text>
         </g>
       )}
       {humor === 'feliz' && (
-        <g className="gato-brilhos" fill="var(--gato-acento)">
-          <path d="M44 100 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z" />
-          <path d="M196 8 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 z" />
-          <path d="M150 108 l2.5 -6 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 z" />
+        <g className="gato-brilhos" fill="var(--gato-acento)" stroke="var(--gato-linha)" strokeWidth="2.5" strokeLinejoin="round">
+          <path d={RAIO} transform="translate(22 92) rotate(-18) scale(1.3)" />
+          <path d={RAIO} transform="translate(196 50) rotate(16) scale(1.1)" />
+          <path d={RAIO} transform="translate(186 118) rotate(28) scale(.8)" />
         </g>
       )}
     </svg>
@@ -192,7 +211,7 @@ function ItemDesenho({ item }: { item: Item }) {
   const L = { fill: 'none', stroke: 'var(--gato-linha)', strokeWidth: 6, strokeLinecap: 'round' as const, strokeLinejoin: 'miter' as const }
   const A = 'var(--gato-acento)'
   return (
-    <g transform={item === 'notebook' ? undefined : 'translate(38 30)'}><g className={`gato-item gato-item-${item}`}>
+    <g transform={item === 'notebook' ? undefined : 'translate(36 4)'}><g className={`gato-item gato-item-${item}`}>
       {item === 'moeda' && <g>
         <path d="M196 120 L222 135 V165 L196 180 L170 165 V135 Z" {...L} fill={A} />
         <path d="M204 139 q-6 -5 -12 -2 q-7 4 0 9 l8 4 q7 5 0 9 q-6 3 -12 -2 M196 132 v36" {...L} strokeWidth={5} strokeLinecap="round" />
@@ -212,7 +231,7 @@ function ItemDesenho({ item }: { item: Item }) {
         <text x="100" y="224" textAnchor="middle" fontSize="20" fontWeight="800" fill={A} fontFamily="ui-monospace, Menlo, monospace" className="gato-logo">&lt;/&gt;</text>
       </g>}
       {item === 'coracao' && <path d="M196 182 L170 150 L178 128 L196 136 L214 128 L222 150 Z" {...L} fill={A} />}
-      {item === 'estrela' && <path d="M196 112 l9 19 l21 3 l-15 14 l4 21 l-19 -10 l-19 10 l4 -21 l-15 -14 l21 -3 z" {...L} fill={A} />}
+      {item === 'estrela' && <path d="M196 104 L205 139 L238 150 L205 161 L196 196 L187 161 L154 150 L187 139 Z" {...L} fill={A} />}
       {item === 'foguete' && <g>
         <path d="M196 92 L210 116 L210 164 H182 L182 116 Z" {...L} fill={A} />
         <path d="M182 146 L170 166 H182 M210 146 L222 166 H210" {...L} />
