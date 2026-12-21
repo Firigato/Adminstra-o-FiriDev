@@ -50,18 +50,78 @@ M['fone']=arco(0,0,36,36,180,360,9)+lin([(-42,-2),(-28,-2),(-28,28),(-42,28)],1)
 M['robo']=lin([(-30,-20),(30,-20),(30,24),(-30,24)],1)+lin([(0,-20),(0,-36)])+arco(0,-40,4,n=6)+lin([(-18,-8),(-8,2)])+lin([(-8,-8),(-18,2)])+lin([(8,-8),(18,2)])+lin([(18,-8),(8,2)])+lin([(-14,14),(-6,10),(2,15),(10,10),(16,14)])+lin([(-30,-4),(-38,-4),(-38,10),(-30,10)])+lin([(30,-4),(38,-4),(38,10),(30,10)])
 d=json.load(open('/tmp/figurinhas.json')); vb=d['vb']; T=1000
 P=[('terminal',120,110,-8),('raio',270,80,10),('novelo',390,140,0),('tag',560,90,6),('pata',700,150,18),('cadeado',850,90,-8),('brilho',935,190,0),
- ('inseto',80,300,-20),('coroa',215,235,-6),('caneca',900,330,6),('chip',470,265,12),('olhos',610,265,0),
+ ('inseto',80,300,-20),('coroa',215,235,-6),('dinheiro',890,345,0),('chip',470,265,12),('olhos',610,265,0),
  ('foguete',70,480,24),('peixe',900,480,-16),('moeda',760,300,0),
  ('controle',130,640,10),('raio',950,600,-10),('spray',330,600,-12),('wifi',560,850,8),
- ('disco',90,800,-10),('mouse',250,770,14),('grafico',420,740,-4),('cursor',700,890,0),('rabisco',310,930,-6),('brilho',130,935,20),('pata',470,950,-24),('coroa',870,935,10),('raio',575,945,-14),('fone',560,410,-10),('robo',700,480,8),('chaves',480,560,6),('brilho',620,560,0),('cadeado',780,800,10),('inseto',820,570,30),('tag',210,870,-6)]
+ ('disco',90,800,-10),('mouse',245,735,14),('grafico',420,740,-4),('cursor',700,890,0),('rabisco',310,930,-6),('brilho',130,935,20),('pata',470,950,-24),('skate',870,925,0),('brilhos',590,945,0),('fone',560,410,-10),('robo',700,480,8),('chaves',480,560,6),('brilho',620,560,0),('cadeado',780,800,10),('inseto',820,570,30),('alien',220,875,-8)]
 def svg(cor,op):
     o=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {T} {T}" width="{T}" height="{T}"><g fill="none" stroke="{cor}" stroke-opacity="{op}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'
-    for n,x,y,r in P: o+=f'<path transform="translate({x} {y}) rotate({r})" d="{M[n]}"/>'
+    for n,x,y,r in P:
+        if n in M: o+=f'<path transform="translate({x} {y}) rotate({r})" d="{M[n]}"/>'
     # Firigato e o gato Stonks (um grupo só, para a linha de trás não aparecer por dentro)
     b='#000' if cor=='#fff' else '#f6f6f7'
     o+=f'</g><g opacity="{op}" fill="{b}" stroke="{cor}" stroke-linecap="round" stroke-linejoin="round">'
     o+=f'<g transform="translate(560 640) rotate(-5) scale(.85)" stroke-width="2.3" fill-rule="evenodd"><g transform="translate({-vb[0]} {-vb[1]})"><path d="{d["halo"]}"/>'+''.join(f'<path d="{k}"/>' for k in d['letras'])+'</g></g>'
+    for n,x,y,r in P:
+        if n in N: o+=f'<g transform="translate({x} {y}) rotate({r}) scale(.72)" stroke-width="2.8">'+''.join(f'<path{"" if "f" in e else " fill=\"none\""} d="{c}"/>' for c,e in N[n])+'</g>'
     S=d['S']; o+='<g transform="translate(215 330) scale(.72)" stroke-width="2.8">'+f'<path d="{S["seta"]}"/><path d="{S["corpo"]}"/><path fill="none" d="{S["terno"]}"/><path stroke="none" d="{S["cabecaFundo"]}"/><path fill="none" d="{"".join(S[k] for k in ("cabeca","rostoE","rostoD","orelhas","olhos","focinho"))}"/></g></g></svg>'
     return o
+
+# ---- figurinhas Firigato (dinheiro, alien, brilhos, skate). Cada camada: (caminho, estilo)
+# estilo: 'f' = contorno com fundo, 't' = só traço, 'n' = traço neon, 'nf' = neon com fundo
+random.seed(21)
+def gira(p,g,dx=0,dy=0,s=1):
+    c,k=math.cos(math.radians(g)),math.sin(math.radians(g)); return [(dx+s*(x*c-y*k),dy+s*(x*k+y*c)) for x,y in p]
+def esp0(m): return m+[(-x,y) for x,y in reversed(m) if x]
+GATO=esp0([(0,-47),(-22,-43),(-62,-75),(-54,-11),(-61,-21),(-56,7),(-60,27),(-74,37),(-42,49),(-18,71),(0,76)])
+def estrela(x,y,a,b,k=.16):
+    p=[]
+    for i in range(4):
+        t=math.pi/2*i-math.pi/2; R=(b,a)[i%2==0]; p.append((x+R*math.cos(t),y+R*math.sin(t))); t+=math.pi/4; p.append((x+a*k*1.15*math.cos(t),y+a*k*1.15*math.sin(t)))
+    d=f"M{f(p[0][0])} {f(p[0][1])}"
+    for i in range(0,8,2): d+=f"Q{f(p[i+1][0])} {f(p[i+1][1])} {f(p[(i+2)%8][0]+J(.4))} {f(p[(i+2)%8][1]+J(.4))}"
+    return d+'Z'
+N={}
+N['alien']=[
+ (cur([(-45,-2),(-50,-34),(-30,-60),(0,-68),(30,-60),(50,-34),(45,-2)]),'f'),
+ (lin([(-46,-42),(-46,-84),(-18,-65)])+lin([(46,-42),(46,-84),(18,-65)]),'f'),
+ (lin([(-39,-55),(-39,-70),(-29,-63)],j=.3)+lin([(39,-55),(39,-70),(29,-63)],j=.3),'n'),
+ (cur([(0,66),(-15,58),(-36,30),(-45,0),(-40,-30),(-24,-50),(0,-57),(24,-50),(40,-30),(45,0),(36,30),(15,58)],1),'f'),
+ (cur([(-7,22),(-24,18),(-36,0),(-33,-10),(-17,-2)],1)+cur([(7,22),(24,18),(36,0),(33,-10),(17,-2)],1),'n'),
+ (cur([(-27,-1),(-24,6),(-20,9)])+cur([(18,4),(21,8),(24,8)])+lin([(-3,33),(-2,37)],j=.2)+lin([(3,33),(2,37)],j=.2)+cur([(-8,48),(2,49),(12,43)]),'t'),
+ (cur([(-46,-16),(-59,-12),(-61,6),(-56,22),(-44,22),(-41,3)],1)+cur([(46,-16),(59,-12),(61,6),(56,22),(44,22),(41,3)],1),'f')]
+V=lambda p:gira(p,-20,48,-66)
+N['dinheiro']=[
+ (lin([(-60,2),(12,-28),(60,-4),(60,24),(-12,56),(-60,30)],1),'f'),
+ (lin([(-60,2),(-12,28),(60,-4)])+lin([(-12,28),(-12,56)])+''.join(lin([(-60,2+h),(-12,28+h),(60,-4+h)],j=.9) for h in(7,14,21)),'t'),
+ (lin([(-46,1),(10,-22),(46,-4),(-11,21)],1),'t'),
+ (lin([(-41,-6),(7,18),(7,46),(20,41),(20,13),(-27,-12)],1)+lin([(7,18),(20,13)]),'nf'),
+ (lin([(17+.13*(x+y),-7-.065*x+.085*y) for x,y in GATO],1,.1),'t'),
+ (cur(V([(-30,-14),(-15,-19),(0,-14),(15,-9),(30,-14)]))+lin(V([(30,-14),(30,14)]),j=.2)+cur(V([(30,14),(15,19),(0,14),(-15,9),(-30,14)]))+lin(V([(-30,14),(-30,-14)]),j=.2),'t'),
+ (cur(V([(5,-6),(-1,-8),(-5,-4),(0,0),(5,4),(1,8),(-5,6)]),0,.2)+lin(V([(0,-12),(0,12)]),j=.2),'n'),
+ (cur(V([(-22,-8),(-22,-2)]),0,.2)+cur(V([(22,2),(22,8)]),0,.2)+lin([(6,-66),(-4,-74)])+lin([(-4,-54),(-18,-57)])+lin([(76,-34),(82,-24)]),'t')]
+N['brilhos']=[
+ (estrela(-14,-6,68,52),'f'),
+ (lin([(-34,-14),(-22,-9),(-17,1),(-29,-3)],1,.3)+lin([(6,-14),(-6,-9),(-11,1),(1,-3)],1,.3),'n'),
+ (estrela(42,44,27,20),'nf'),(estrela(46,-46,16,12),'f'),
+ (lin([(-54,44),(-54,56)],j=.2)+lin([(-60,50),(-48,50)],j=.2),'t')]
+G=-38; q=lambda p:gira(p,G)
+cap=lambda a,b_,n=7:[(a+b_*math.cos(math.radians(-90+180*i/(n-1))),b_*math.sin(math.radians(-90+180*i/(n-1)))) for i in range(n)]
+meio=lambda a,h:cap(a,h)+[(x,h) for x in(a*.75,a*.3,-a*.3,-a*.75)]
+deck=lambda a,h:meio(a,h)+[(-x,-y) for x,y in meio(a,h)]
+roda=lambda x,y:cur(q([(x-8,y-5),(x,y-6),(x+8,y-5),(x+9,y),(x+8,y+5),(x,y+6),(x-8,y+5),(x-9,y)]),1,.3)
+N['skate']=[
+ (''.join(roda(x,y) for x in(-40,40) for y in(-23,23)),'nf'),
+ (cur(q(deck(52,20)),1,.25),'f'),
+ (''.join(lin(q([(x,-13),(x,13)]),j=.3)+lin(q([(x+4,-13),(x+4,13)]),j=.3) for x in(-42,38))+''.join(arco(*q([(x,y)])[0],1.4,n=5) for x in(-52,-60,52,60) for y in(-6,6)),'t'),
+ (lin(gira(GATO,G+90,0,0,.2),1,.2),'f'),
+ (lin(gira([(-40,5),(-14,23),(-30,19)],G+90,0,0,.2),1,.1)+lin(gira([(40,5),(14,23),(30,19)],G+90,0,0,.2),1,.1),'n'),
+ (estrela(-44,-34,15,11)+lin([(46,36),(46,46)],j=.2)+lin([(41,41),(51,41)],j=.2)+lin([(-72,28),(-84,37)])+lin([(-64,45),(-80,58)])+lin([(-48,56),(-58,64)]),'t')]
+def caixa(n):
+    return {'alien':'-68 -92 136 164','dinheiro':'-68 -96 156 158','brilhos':'-74 -80 150 158','skate':'-90 -72 168 144'}[n]
+ts="// Figurinhas na vibe Firigato, desenho nosso. Arquivo gerado por arte-fonte/papel.py.\nexport const EXTRAS = {\n"
+for n,cs in N.items(): ts+=f"  {n}: {{ vb: '{caixa(n)}', camadas: [\n"+''.join(f"    ['{e}', '{d_}'],\n" for d_,e in cs)+"  ] },\n"
+open('./src/figurinhas-extras.ts','w').write(ts+"} as const\n")
+
 A='./src/arte/'
 open(A+'papel-escuro.svg','w').write(svg('#fff','.22')); open(A+'papel-claro.svg','w').write(svg('#111114','.13'))

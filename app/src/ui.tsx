@@ -1,4 +1,5 @@
 // Peças de interface do painel, em cima dos controles lisos (controles.tsx).
+import { Figurinha, type NomeFigurinha } from '@/figurinhas'
 import { TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
 import type React from 'react'
@@ -266,12 +267,15 @@ export function JanelaHost() {
 }
 
 // ---------------------------------------------------------------- topo da página
-export function Topo({ titulo, acoes, voltar }: { titulo: ReactNode; acoes?: ReactNode; voltar?: { href: string; texto: string } }) {
+export function Topo({ titulo, acoes, voltar, figura }: { titulo: ReactNode; figura?: NomeFigurinha; acoes?: ReactNode; voltar?: { href: string; texto: string } }) {
   return (
     <header className="solto mb-5 grid gap-2">
       {voltar && <a href={voltar.href} className="text-sm text-tinta/55 no-underline hover:text-tinta"><ArrowLeft className="inline size-4" /> {voltar.texto}</a>}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto titulo text-[26px] leading-tight text-tinta sm:text-[32px]">{titulo}</h1>
+        <div className="mr-auto flex items-center gap-3">
+          <h1 className="titulo text-[26px] leading-tight text-tinta sm:text-[32px]">{titulo}</h1>
+          {figura && <Figurinha nome={figura} className="-my-2 w-14 shrink-0 text-tinta sm:-my-3 sm:w-[72px]" />}
+        </div>
         {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
       </div>
     </header>

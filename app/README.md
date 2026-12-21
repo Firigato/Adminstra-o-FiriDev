@@ -11,7 +11,7 @@ só restam em uso os avisos (toaster) e o "deslize para confirmar" da Nova venda
 - `src/pages/`: Dashboard, Clientes (lista e ficha), Cobranças, Acessos, Manutenções, Custos e lucro.
 - `src/controles.tsx`: botões, abas, campos e janelas, em CSS puro (sem WebGL).
 - `src/ui.tsx`: cartões, confirmação, formulários e o que mais as telas compartilham.
-- `src/figurinhas.tsx`: figurinhas Firigato e gato Stonks.
+- `src/figurinhas.tsx`: letreiro Firigato, gato Stonks, dinheiro, alien, brilhos e skate.
 - `src/lib/oculto.ts`: botão do olho, que esconde os valores.
 - `arte-fonte/*.py`: scripts que geram as figurinhas, o papel de parede e a cena do login
   (rodar de dentro de `app/`; precisam de `shapely`).

@@ -18,7 +18,7 @@ export function Acessos() {
 
   return (
     <>
-      <Topo titulo="Acessos" acoes={<Botao tom="principal" onClick={() => formAcesso({}, undefined, d.recarregar)}><Plus />Novo acesso</Botao>} />
+      <Topo titulo="Acessos" figura="alien" acoes={<Botao tom="principal" onClick={() => formAcesso({}, undefined, d.recarregar)}><Plus />Novo acesso</Botao>} />
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Entrada aria-label="Buscar acesso" placeholder="Buscar acesso, usuário ou link" value={busca} onChange={(e) => setBusca(e.target.value)} limpar={() => setBusca('')}
           inicio={<Search className="size-4" />} className="w-full sm:w-80" />

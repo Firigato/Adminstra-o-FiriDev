@@ -1,4 +1,5 @@
 // Figurinhas: desenhos de linha fina, como feitos à mão. Se desenham uma vez ao aparecer e param.
+import { EXTRAS } from './figurinhas-extras'
 import { FIRIGATO_HALO, FIRIGATO_LETRAS, FIRIGATO_VB, STONKS } from './figurinhas-tracos'
 
 const LINHA = { stroke: 'currentColor', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
@@ -25,6 +26,21 @@ export function GatoStonks({ className = '', fundo = 'var(--fundo)' }: { classNa
       <path d={S.terno} {...traco(0.45)} />
       <path d={S.cabecaFundo} fill={fundo} stroke="none" />
       {[S.cabeca, S.rostoE, S.rostoD, S.orelhas, S.olhos, S.focinho].map((d, i) => <path key={i} d={d} {...traco(0.35 + i * 0.06)} />)}
+    </svg>
+  )
+}
+
+export type NomeFigurinha = keyof typeof EXTRAS
+
+/** Figurinhas na vibe Firigato: alien de fone, dinheiro, brilhos e skate. */
+export function Figurinha({ nome, className = '', fundo = 'var(--fundo)' }: { nome: NomeFigurinha; className?: string; fundo?: string }) {
+  const { vb, camadas } = EXTRAS[nome]
+  return (
+    <svg viewBox={vb} aria-hidden className={`block h-auto ${className}`} {...LINHA} strokeWidth={2.4}>
+      {camadas.map(([estilo, d], i) => {
+        const t = traco(0.1 + i * 0.1)
+        return <path key={i} d={d} {...t} fill={estilo.includes('f') ? fundo : 'none'} className={estilo.includes('n') ? 'risca text-neon-tx' : 'risca'} />
+      })}
     </svg>
   )
 }

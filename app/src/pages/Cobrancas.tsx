@@ -22,7 +22,7 @@ export function Cobrancas() {
 
   return (
     <>
-      <Topo titulo="Cobranças" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança avulsa</Botao>} />
+      <Topo titulo="Cobranças" figura="dinheiro" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança avulsa</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="-m-1.5 max-w-[calc(100%+12px)] p-1.5 max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><Abas aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} /></div>
         <span className="flex-1" />

@@ -267,7 +267,7 @@ export function Ideias() {
 
   return (
     <>
-      <Topo titulo="Ideias" acoes={<>
+      <Topo titulo="Ideias" figura="brilhos" acoes={<>
         <Botao onClick={() => setLista((v) => !v)}><PanelLeft />Notas</Botao>
         <Botao tom="principal" onClick={() => criar({})}><Plus />Nova nota</Botao>
       </>} />
