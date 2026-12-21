@@ -160,7 +160,7 @@ export const CORES: Record<Cor, { nome: string; forte: string; texto: string }> 
 }
 const COR_COBRANCA: Record<string, { nome: string; forte: string; texto: string }> = {
   atrasado: { nome: 'Atrasado', forte: '#ef4444', texto: '#ffffff' },
-  pago: { nome: 'Pago', forte: '#10b981', texto: '#ffffff' },
+  pago: { nome: 'Pago', forte: '#b8f34a', texto: '#16200a' },
   pendente: { nome: 'A vencer', forte: 'rgb(var(--tinta-rgb) / .55)', texto: 'rgb(var(--contra-rgb))' },
 }
 export const corDe = (e: Evento) => (e.cobranca ? COR_COBRANCA[e.cobranca.situacao] || COR_COBRANCA.pendente : CORES[e.cor] || CORES.grafite)

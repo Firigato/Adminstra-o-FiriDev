@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
+import { Abas } from '@/controles'
 import { API } from '@/lib/api'
 import { brl, fimMes, hoje, somaMes } from '@/lib/fmt'
 import { Botao, Carregando, Cartao, Falha, Grade, Kpi, NavMes, Topo, useDados, Vazio } from '@/ui'
@@ -24,9 +24,9 @@ export function Cobrancas() {
     <>
       <Topo titulo="Cobranças" acoes={<Botao tom="principal" onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança avulsa</Botao>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="-m-1.5 max-w-[calc(100%+12px)] p-1.5 max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><GlassTabs aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} highlightClassName="bg-tinta/90" className="[&_[aria-checked=true]]:text-contra" /></div>
+        <div className="-m-1.5 max-w-[calc(100%+12px)] p-1.5 max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><Abas aria-label="Situação" value={filtro} onValueChange={setFiltro} options={FILTROS} /></div>
         <span className="flex-1" />
-        {filtro === 'atrasado' ? <span className="text-[13px] text-tinta/50">Todas as atrasadas, de qualquer mês</span> : <NavMes ym={ym} mudar={(n) => setYm(somaMes(ym, n))} />}
+        {filtro === 'atrasado' ? <span className="solto text-[13px] text-tinta/55">Todas as atrasadas, de qualquer mês</span> : <NavMes ym={ym} mudar={(n) => setYm(somaMes(ym, n))} />}
       </div>
       {d.carregando && !d.data ? <Carregando /> : d.error || !d.data ? <Cartao><Falha erro={d.error!} tentar={d.recarregar} /></Cartao> : (() => {
         const { m, at } = d.data

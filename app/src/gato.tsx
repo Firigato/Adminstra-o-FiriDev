@@ -275,7 +275,7 @@ function ItemDesenho({ item }: { item: Item }) {
 }
 
 // Confete rápido (quando todas as tarefas são concluídas). Some sozinho.
-const CORES = ['#b8f34a', '#ff8fab', '#7cc8ff', '#ffd166', 'var(--tinta)']
+const CORES = ['#b8f34a', 'var(--tinta)', '#8a8a92']
 export function Confete({ disparo, quantos = 22 }: { disparo: number; quantos?: number }) {
   if (!disparo) return null
   return (

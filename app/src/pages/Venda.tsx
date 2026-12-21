@@ -209,22 +209,22 @@ export function Venda() {
             {modo === 'existente' ? (
               <div className="mt-4 grid gap-3">
                 <label className="relative block">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-tinta/35" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-tinta/55" />
                   <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, e-mail ou WhatsApp" className={`${classeCampo} pl-10`} aria-label="Buscar cliente" />
                 </label>
-                {clientes === null ? <p className="text-sm text-tinta/45">Carregando clientes...</p> : lista.length ? (
+                {clientes === null ? <p className="text-sm text-tinta/55">Carregando clientes...</p> : lista.length ? (
                   <div className="grid max-h-[248px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
                     {lista.map((c) => (
                       <button key={c.id} type="button" onClick={() => setClienteId(c.id)} aria-pressed={c.id === clienteId}
                         className={`venda-opcao flex items-center gap-3 rounded-[16px] border px-3 py-2.5 text-left ${c.id === clienteId ? 'venda-sel border-tinta bg-tinta text-contra' : 'border-tinta/10 bg-tinta/[.03] text-tinta hover:border-tinta/25'}`}>
-                        <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold ${c.id === clienteId ? 'bg-[#b8f34a] text-[#111113]' : 'bg-tinta/10'}`}>
+                        <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${c.id === clienteId ? 'bg-neon text-[#111113]' : 'bg-tinta/10'}`}>
                           {c.id === clienteId ? <Check className="venda-check size-[18px]" strokeWidth={3} /> : c.nome.slice(0, 1).toUpperCase()}
                         </span>
                         <span className="min-w-0"><b className="block truncate text-[14px]">{c.nome}</b><span className="block truncate text-[12px] opacity-55">{c.whatsapp ? `WhatsApp ${c.whatsapp}` : c.email || c.cidade || 'Sem contato salvo'}</span></span>
                       </button>
                     ))}
                   </div>
-                ) : <p className="text-sm text-tinta/50">Nenhum cliente com esse nome. <button type="button" className="font-semibold underline" onClick={() => { setModo('novo'); setNovo((n) => ({ ...n, nome: busca })) }}>Cadastrar "{busca}"</button></p>}
+                ) : <p className="text-sm text-tinta/55">Nenhum cliente com esse nome. <button type="button" className="font-semibold underline" onClick={() => { setModo('novo'); setNovo((n) => ({ ...n, nome: busca })) }}>Cadastrar "{busca}"</button></p>}
                 {cliente && (
                   <div key={cliente.id} className="venda-ficha grid gap-x-4 gap-y-1 rounded-[16px] border border-dashed border-tinta/15 p-3 text-[13px] sm:grid-cols-2">
                     <Info r="Documento" v={cliente.documento} /><Info r="WhatsApp" v={cliente.whatsapp} />
@@ -280,7 +280,7 @@ export function Venda() {
               <Rotulo t="Nome do site *" cheio><input value={site.nome} onChange={(e) => setSite({ ...site, nome: e.target.value })} className={classeCampo} placeholder="Ex.: Site da Barbearia do Léo" /></Rotulo>
               <div className="flex flex-wrap gap-2 sm:col-span-2">{TIPOS_SITE.map(([v, r]) => <Chip key={v} ativo={site.tipo === v} onClick={() => setSite({ ...site, tipo: v })}>{r}</Chip>)}</div>
               <Rotulo t="Domínio" cheio>
-                <span className="relative block"><Globe className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-tinta/35" />
+                <span className="relative block"><Globe className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-tinta/55" />
                   <input value={site.dominio} onChange={(e) => setSite({ ...site, dominio: e.target.value })} className={`${classeCampo} pl-10`} placeholder="barbeariadoleo.com.br" /></span>
               </Rotulo>
               {!livre && <Dinheiro t={tipo === 'unica' ? 'Valor do site *' : 'Valor do site (criação)'} v={valor} mudar={setValor} dica={tipo === 'recorrente' ? 'Opcional. Cobrado uma vez, na data da venda.' : undefined} />}
@@ -292,23 +292,23 @@ export function Venda() {
                     {PARCELAS.map((p) => <Chip key={p} ativo={parcelas === p} onClick={() => escolherParcelas(p)}>{p === 1 ? 'À vista' : `${p}x`}</Chip>)}
                     <Chip ativo={livre} onClick={() => escolherParcelas(0)}>Personalizado</Chip>
                   </div>
-                  {parcelado && !livre && <span className="text-[12px] text-tinta/45">{textoParcelas}, uma por mês: {partes.slice(0, 4).map((_, i) => dm(mesDepois(data, i))).join(', ')}{parcelas > 4 ? ` ... até ${dm(mesDepois(data, parcelas - 1))}` : ''}.</span>}
+                  {parcelado && !livre && <span className="text-[12px] text-tinta/55">{textoParcelas}, uma por mês: {partes.slice(0, 4).map((_, i) => dm(mesDepois(data, i))).join(', ')}{parcelas > 4 ? ` ... até ${dm(mesDepois(data, parcelas - 1))}` : ''}.</span>}
                 </div>
               )}
               {livre && (
-                <div className="venda-ficha grid gap-2 rounded-[18px] border border-dashed border-tinta/15 p-3 sm:col-span-2">
-                  <span className="text-[12px] text-tinta/50">Coloque cada pagamento combinado com o cliente: a data e quanto. Marque "Pago" no que já entrou.</span>
+                <div className="venda-ficha grid gap-2 rounded-[16px] border border-dashed border-tinta/15 p-3 sm:col-span-2">
+                  <span className="text-[12px] text-tinta/55">Coloque cada pagamento combinado com o cliente: a data e quanto. Marque "Pago" no que já entrou.</span>
                   {livres.map((x, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-2">
                       <input type="date" value={x.data} onChange={(e) => mudarLivre(i, { data: e.target.value })} className={classeCampo} aria-label={`Data do pagamento ${i + 1}`} />
                       <span className="relative block">
-                        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] font-bold text-tinta/40">R$</span>
+                        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] font-bold text-tinta/55">R$</span>
                         <input value={x.valor} onChange={(e) => mudarLivre(i, { valor: e.target.value.replace(/[^\d.,]/g, '') })} inputMode="decimal" placeholder="0,00"
                           className={`${classeCampo} pl-9 font-bold tabular-nums`} aria-label={`Valor do pagamento ${i + 1}`} />
                       </span>
                       <Chip ativo={x.pago} onClick={() => mudarLivre(i, { pago: !x.pago })}>{x.pago ? <span className="inline-flex items-center gap-1"><Check className="size-3.5" strokeWidth={3} />Pago</span> : 'Pago'}</Chip>
                       <button type="button" aria-label={`Tirar pagamento ${i + 1}`} onClick={() => setLivres((l) => l.filter((_, j) => j !== i))}
-                        className="grid size-9 place-items-center rounded-full text-tinta/45 hover:bg-tinta/8 hover:text-red-600"><Trash2 className="size-4" /></button>
+                        className="grid size-9 place-items-center rounded-full text-tinta/55 hover:bg-tinta/8 hover:text-alerta"><Trash2 className="size-4" /></button>
                     </div>
                   ))}
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -353,21 +353,21 @@ export function Venda() {
 
         {/* resumo */}
         <div className="lg:sticky lg:top-6">
-          <Vidro className="venda-resumo grid gap-4 overflow-hidden rounded-[28px] p-5">
+          <Vidro className="venda-resumo grid gap-4 overflow-hidden rounded-[20px] p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-[12px] font-semibold tracking-[.08em] text-tinta/45 uppercase">Resumo da venda</span>
+                <span className="text-[12px] font-mono text-tinta/55">Resumo da venda</span>
                 <p className="mt-1 truncate text-[17px] font-bold">{site.nome.trim() || 'Site sem nome'}</p>
                 <p className="truncate text-[13px] text-tinta/55">{nomeCliente || 'Escolha o cliente'}</p>
               </div>
               <Gato humor={passos.every((p) => p.ok) ? 'olhando' : 'digitando'} soCabeca tamanho={56} className="shrink-0" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b8f34a] px-2.5 py-1 text-[12px] font-bold text-[#111113]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-tinta/[.08] px-2.5 py-1 text-[12px] font-semibold [&_svg]:text-neon-tx">
                 {tipo === 'unica' ? <><Zap className="size-3.5" />Venda única</> : plano === 'mensal' ? <><CalendarDays className="size-3.5" />Mensal · {prazo} meses</> : <><Infinito className="size-3.5" />Vitalícia</>}
               </span>
-              <strong key={destaque} className="venda-valor mt-2 block text-[40px] leading-none font-black tracking-[-0.05em] tabular-nums">
-                {brl(destaque)}{tipo === 'recorrente' && <span className="text-[17px] font-bold tracking-[-0.02em] text-tinta/40"> /mês</span>}
+              <strong key={destaque} className="venda-valor mt-2 block text-[40px] leading-none titulo tabular-nums">
+                {brl(destaque)}{tipo === 'recorrente' && <span className="text-[17px] font-bold tracking-[-0.02em] text-tinta/55"> /mês</span>}
               </strong>
             </div>
             <div className="grid gap-1.5 border-t border-tinta/8 pt-3 text-[13px]">
@@ -379,7 +379,7 @@ export function Venda() {
               <Linha r="Entra agora" v={entraAgora > 0 ? `${brl(entraAgora)} · ${ROTULOS.forma[forma]}` : 'Nada ainda'} forte />
             </div>
             {total != null && (
-              <div className="flex items-center gap-3 rounded-[18px] bg-tinta/[.04] p-3">
+              <div className="flex items-center gap-3 rounded-[16px] bg-tinta/[.04] p-3">
                 <Porquinho key={Math.round(Math.min(1, (total + entraAgora) / META.valor) * 100)} de={Math.min(1, total / META.valor)} ate={Math.min(1, (total + entraAgora) / META.valor)} tamanho={78} />
                 <p className="text-[13px] leading-snug">
                   {entraAgora > 0 ? <>Com essa venda o porquinho vai pra <b>{Math.floor(((total + entraAgora) / META.valor) * 100)}%</b> da meta de {brl(META.valor)}.</>
@@ -388,10 +388,10 @@ export function Venda() {
               </div>
             )}
             <GlassSlideToConfirm key={tentativa} onConfirm={registrar} onConfirmError={() => setTimeout(() => setTentativa((t) => t + 1), 1400)}
-              pendingLabel="Registrando..." successLabel="Venda registrada!" errorLabel="Confere os campos" size="lg" fillClassName="bg-[#b8f34a] text-[#111113]" className="w-full">
+              pendingLabel="Registrando..." successLabel="Venda registrada!" errorLabel="Confere os campos" size="lg" fillClassName="bg-neon text-[#111113]" className="w-full">
               Deslize para registrar a venda
             </GlassSlideToConfirm>
-            <p className="-mt-2 flex items-center justify-center gap-1.5 text-[12px] text-tinta/40"><Sparkles className="size-3.5" />Também dá pra usar Enter ou as setas do teclado</p>
+            <p className="-mt-2 flex items-center justify-center gap-1.5 text-[12px] text-tinta/55"><Sparkles className="size-3.5" />Também dá pra usar Enter ou as setas do teclado</p>
           </Vidro>
         </div>
       </div>
@@ -402,12 +402,12 @@ export function Venda() {
 // ---------------------------------------------------------------- peças
 function Etapa({ n, ok, titulo, sub, children }: { n: number; ok: boolean; titulo: string; sub: string; children: ReactNode }) {
   return (
-    <Vidro className="rounded-[28px] p-5 sm:p-6">
+    <Vidro className="rounded-[20px] p-5 sm:p-6">
       <div className="mb-4 flex items-center gap-3">
-        <span className={`venda-num grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-black ${ok ? 'bg-[#b8f34a] text-[#111113]' : 'bg-tinta/8 text-tinta/60'}`}>
+        <span className={`venda-num grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-bold ${ok ? 'bg-neon text-[#111113]' : 'bg-tinta/8 text-tinta/60'}`}>
           {ok ? <Check key="ok" className="venda-check size-[18px]" strokeWidth={3} /> : n}
         </span>
-        <div><h2 className="text-[18px] leading-tight font-extrabold tracking-[-0.03em]">{titulo}</h2><p className="text-[13px] text-tinta/50">{sub}</p></div>
+        <div><h2 className="text-[18px] leading-tight titulo">{titulo}</h2><p className="text-[13px] text-tinta/55">{sub}</p></div>
       </div>
       {children}
     </Vidro>
@@ -434,9 +434,9 @@ function Opcao({ ativo, onClick, icone, titulo, texto, pequeno }: { ativo: boole
   return (
     <button type="button" onClick={onClick} aria-pressed={ativo}
       className={`venda-opcao relative flex items-start gap-3 rounded-[20px] border text-left ${pequeno ? 'p-3.5' : 'p-4'} ${ativo ? 'venda-sel border-tinta bg-tinta text-contra' : 'border-tinta/10 bg-tinta/[.03] text-tinta hover:border-tinta/25'}`}>
-      <span className={`grid shrink-0 place-items-center rounded-[14px] [&_svg]:size-5 ${pequeno ? 'size-10' : 'size-11'} ${ativo ? 'bg-[#b8f34a] text-[#111113]' : 'bg-tinta/8'}`}>{icone}</span>
+      <span className={`grid shrink-0 place-items-center rounded-[14px] [&_svg]:size-5 ${pequeno ? 'size-10' : 'size-11'} ${ativo ? 'bg-contra text-tinta' : 'bg-tinta/8'}`}>{icone}</span>
       <span className="min-w-0 pr-6"><b className="block text-[15px]">{titulo}</b><span className="block text-[13px] opacity-60">{texto}</span></span>
-      {ativo && <span className="venda-check absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-[#b8f34a] text-[#111113]"><Check className="size-3.5" strokeWidth={3.5} /></span>}
+      {ativo && <span className="venda-check absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-neon text-[#111113]"><Check className="size-3.5" strokeWidth={3.5} /></span>}
     </button>
   )
 }
@@ -458,16 +458,16 @@ function Dinheiro({ t, v, mudar, dica }: { t: string; v: string; mudar: (v: stri
   return (
     <label className="grid gap-1.5 text-[13px] font-medium text-tinta/65">{t}
       <span className="relative block">
-        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[15px] font-bold text-tinta/40">R$</span>
+        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[15px] font-bold text-tinta/55">R$</span>
         <input value={v} onChange={(e) => mudar(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" placeholder="0,00"
           className={`${classeCampo} pl-11 text-[18px] font-bold tabular-nums`} />
       </span>
-      {dica && <span className="text-[12px] font-normal text-tinta/45">{dica}</span>}
+      {dica && <span className="text-[12px] font-normal text-tinta/55">{dica}</span>}
     </label>
   )
 }
 
-const Info = ({ r, v }: { r: string; v?: string | null }) => <span className="truncate"><span className="text-tinta/45">{r}: </span>{v || '-'}</span>
+const Info = ({ r, v }: { r: string; v?: string | null }) => <span className="truncate"><span className="text-tinta/55">{r}: </span>{v || '-'}</span>
 const Linha = ({ r, v, forte }: { r: string; v: string; forte?: boolean }) => (
-  <div className="flex items-baseline justify-between gap-3"><span className="text-tinta/50">{r}</span><span className={`text-right ${forte ? 'font-bold' : 'font-medium'}`}>{v}</span></div>
+  <div className="flex items-baseline justify-between gap-3"><span className="text-tinta/55">{r}</span><span className={`text-right ${forte ? 'font-bold' : 'font-medium'}`}>{v}</span></div>
 )

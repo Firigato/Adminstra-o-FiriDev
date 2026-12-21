@@ -7,10 +7,10 @@ import {
   Trash2, UserRound, Users, Video, X, AlignLeft,
 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
+import { Abas } from '@/controles'
 import {
-  GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog'
+  Dialogo, DialogoFechar, DialogoConteudo, DialogoTexto, DialogoAcoes, DialogoTitulo,
+} from '@/controles'
 import { API } from '@/lib/api'
 import { brl, hoje, linkSeguro } from '@/lib/fmt'
 import {
@@ -145,10 +145,9 @@ export function Agenda() {
           <BotaoIcone rotulo="Anterior" onClick={() => andar(-1)}><ChevronLeft className="size-[18px]" /></BotaoIcone>
           <BotaoIcone rotulo="Próximo" onClick={() => andar(1)}><ChevronRight className="size-[18px]" /></BotaoIcone>
         </div>
-        <h2 key={vista + ref} className="mr-auto animate-[aparece_.3s_ease-out] text-[17px] font-bold tracking-tight sm:text-xl">{tituloPeriodo(vista, ref)}</h2>
+        <h2 key={vista + ref} className="solto mr-auto animate-[aparece_.3s_ease-out] text-[17px] font-bold tracking-tight sm:text-xl">{tituloPeriodo(vista, ref)}</h2>
         <div className="-m-1.5 max-w-[calc(100%+12px)] p-1.5 max-sm:w-full max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <GlassTabs aria-label="Visualização" value={vista} onValueChange={mudarVista} highlightClassName="bg-tinta/90"
-            className="[&_[aria-checked=true]]:text-contra max-sm:w-full" options={VISTAS.filter((v) => larga || v.value !== 'semana')} />
+          <Abas aria-label="Visualização" value={vista} onValueChange={mudarVista} className="max-sm:w-full" options={VISTAS.filter((v) => larga || v.value !== 'semana')} />
         </div>
       </div>
 
@@ -299,9 +298,9 @@ function VistaMes({ ref_, sel, ocs, larga, acoes, escolher: escolherDia, abrirDi
 
   return (
     <>
-      <Vidro className="overflow-hidden rounded-[28px] text-tinta">
+      <Vidro className="overflow-hidden rounded-[20px] text-tinta">
         <div className="grid grid-cols-7 border-b border-tinta/8">
-          {DIAS_CURTO.map((d, i) => <span key={d} className={`py-2.5 text-center text-[11px] font-semibold tracking-[.08em] uppercase ${i === diaSemana(hj) && mes === hj.slice(0, 7) ? 'text-tinta' : 'text-tinta/45'}`}>{d}</span>)}
+          {DIAS_CURTO.map((d, i) => <span key={d} className={`py-2.5 text-center text-[11px] font-mono ${i === diaSemana(hj) && mes === hj.slice(0, 7) ? 'text-tinta' : 'text-tinta/55'}`}>{d}</span>)}
         </div>
         {semanas.map((dias, w) => {
           const faixas = faixasDaSemana(ocs, dias)
@@ -333,7 +332,7 @@ function VistaMes({ ref_, sel, ocs, larga, acoes, escolher: escolherDia, abrirDi
                       <button type="button" onClick={(e) => { e.stopPropagation(); if (larga) abrirDia(d); else escolherDia(d) }}
                         aria-label={`Abrir ${diaLongo(d)}`}
                         className={`grid h-7 min-w-7 cursor-pointer place-items-center rounded-full px-1 text-[13px] font-semibold tabular-nums transition
-                          ${eHoje ? 'bg-tinta text-contra shadow-[0_6px_16px_-6px_rgb(var(--tinta-rgb)/.6)]' : fora ? 'text-tinta/30 hover:bg-tinta/8' : 'text-tinta/80 hover:bg-tinta/8'}
+                          ${eHoje ? 'bg-tinta text-contra' : fora ? 'text-tinta/30 hover:bg-tinta/8' : 'text-tinta/80 hover:bg-tinta/8'}
                           ${!larga && sel === d && !eHoje ? 'ring-2 ring-tinta/60' : ''}`}>
                         {d.endsWith('-01') && larga ? `${Number(d.slice(8))} ${MESES_CURTO[Number(d.slice(5, 7)) - 1]}` : Number(d.slice(8))}
                       </button>
@@ -369,7 +368,7 @@ function VistaMes({ ref_, sel, ocs, larga, acoes, escolher: escolherDia, abrirDi
       {!larga && (
         <Cartao className="mt-4" titulo={diaLongo(sel, false)} acao={<Botao size="sm" onClick={() => acoes.novo({ dia: sel })}><Plus />Marcar</Botao>}>
           {doDia.length ? <div className="grid gap-1.5">{doDia.map((o) => <LinhaLista key={o.chave} o={o} acoes={acoes} />)}</div>
-            : <p className="text-[14px] text-tinta/45">Nada marcado neste dia.</p>}
+            : <p className="text-[14px] text-tinta/55">Nada marcado neste dia.</p>}
         </Cartao>
       )}
     </>
@@ -444,20 +443,20 @@ function VistaHoras({ dias, ocs, acoes, abrirDia }: { dias: string[]; ocs: Ocorr
   }
 
   return (
-    <Vidro className="overflow-hidden rounded-[28px] text-tinta">
+    <Vidro className="overflow-hidden rounded-[20px] text-tinta">
       {/* cabeçalho dos dias */}
       <div className="grid border-b border-tinta/8" style={{ gridTemplateColumns: cols, paddingRight: barra }}>
         <span />
         {dias.map((d) => (
           <button key={d} type="button" onClick={() => abrirDia(d)} className="grid cursor-pointer justify-items-center gap-0.5 py-2.5 transition hover:bg-tinta/[.03]">
-            <span className={`text-[11px] font-semibold tracking-[.08em] uppercase ${d === hj ? 'text-tinta' : 'text-tinta/45'}`}>{DIAS_CURTO[diaSemana(d)]}</span>
-            <span className={`grid size-10 place-items-center rounded-full text-[20px] font-bold tabular-nums ${d === hj ? 'bg-tinta text-contra shadow-[0_6px_16px_-6px_rgb(var(--tinta-rgb)/.6)]' : ''}`}>{Number(d.slice(8))}</span>
+            <span className={`text-[11px] font-mono ${d === hj ? 'text-tinta' : 'text-tinta/55'}`}>{DIAS_CURTO[diaSemana(d)]}</span>
+            <span className={`grid size-10 place-items-center rounded-full text-[20px] font-bold tabular-nums ${d === hj ? 'bg-tinta text-contra' : ''}`}>{Number(d.slice(8))}</span>
           </button>
         ))}
       </div>
       {/* dia inteiro */}
       <div className="grid border-b border-tinta/8" style={{ gridTemplateColumns: cols, paddingRight: barra }}>
-        <span className="self-center pr-2 text-right text-[10px] leading-tight font-semibold text-tinta/40 uppercase">dia<br />todo</span>
+        <span className="self-center pr-2 text-right text-[10px] leading-tight font-semibold text-tinta/55">dia<br />todo</span>
         {dias.map((d) => {
           const l = doDia(d).filter((o) => diaInteiro(o.ev))
           return (
@@ -490,7 +489,7 @@ function VistaHoras({ dias, ocs, acoes, abrirDia }: { dias: string[]; ocs: Ocorr
         <div className="grid" style={{ gridTemplateColumns: cols, height: 24 * 60 * PX_MIN }}>
           <div className="relative">
             {Array.from({ length: 23 }, (_, h) => (
-              <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] text-tinta/45 tabular-nums" style={{ top: (h + 1) * 60 * PX_MIN }}>{String(h + 1).padStart(2, '0')}:00</span>
+              <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] text-tinta/55 tabular-nums" style={{ top: (h + 1) * 60 * PX_MIN }}>{String(h + 1).padStart(2, '0')}:00</span>
             ))}
           </div>
           {dias.map((d) => {
@@ -525,7 +524,7 @@ function VistaHoras({ dias, ocs, acoes, abrirDia }: { dias: string[]; ocs: Ocorr
                       }}>
                       <span className="truncate font-semibold">{o.ev.titulo}</span>
                       {alto >= 34 && <span className="truncate text-[11px] text-tinta/60 tabular-nums">{hora(o.ev.hora_inicio)}{o.ev.hora_fim ? ` – ${hora(o.ev.hora_fim)}` : ''}</span>}
-                      {alto >= 64 && o.ev.clientes?.nome && <span className="truncate text-[11px] text-tinta/50">{o.ev.clientes.nome}</span>}
+                      {alto >= 64 && o.ev.clientes?.nome && <span className="truncate text-[11px] text-tinta/55">{o.ev.clientes.nome}</span>}
                     </button>
                   )
                 })}
@@ -554,15 +553,15 @@ function VistaLista({ ocs, acoes, de }: { ocs: Ocorrencia[]; acoes: Acoes; de: s
   dias.sort()
   if (!dias.length) return <Cartao><Vazio gato="dormindo" acao={<Botao size="sm" onClick={() => acoes.novo({ dia: de })}><Plus />Marcar compromisso</Botao>}>Nada marcado nos próximos 60 dias.</Vazio></Cartao>
   return (
-    <Vidro className="grid rounded-[28px] p-2 text-tinta sm:p-3">
+    <Vidro className="grid rounded-[20px] p-2 text-tinta sm:p-3">
       {dias.map((d) => (
         <div key={d} className="grid grid-cols-[64px_minmax(0,1fr)] gap-2 border-b border-tinta/6 py-2.5 last:border-b-0 sm:grid-cols-[120px_minmax(0,1fr)]">
           <div className="flex items-start gap-2 px-2 pt-1">
             <span className={`grid size-9 shrink-0 place-items-center rounded-full text-[17px] font-bold tabular-nums ${d === hj ? 'bg-tinta text-contra' : ''}`}>{Number(d.slice(8))}</span>
-            <span className="pt-1 text-[11px] leading-tight font-semibold text-tinta/50 uppercase max-sm:hidden">{MESES_CURTO[Number(d.slice(5, 7)) - 1]} {d.slice(0, 4)}<br />{DIAS_CURTO[diaSemana(d)]}</span>
+            <span className="pt-1 text-[11px] leading-tight font-semibold text-tinta/55 max-sm:hidden">{MESES_CURTO[Number(d.slice(5, 7)) - 1]} {d.slice(0, 4)}<br />{DIAS_CURTO[diaSemana(d)]}</span>
           </div>
           <div className="grid gap-1">
-            <span className="px-2.5 text-[11px] font-semibold text-tinta/45 uppercase sm:hidden">{DIAS[diaSemana(d)]}, {MESES_CURTO[Number(d.slice(5, 7)) - 1]}</span>
+            <span className="px-2.5 text-[11px] font-semibold text-tinta/55 sm:hidden">{DIAS[diaSemana(d)]}, {MESES_CURTO[Number(d.slice(5, 7)) - 1]}</span>
             {ocs.filter((o) => (o.dia < de ? de : o.dia) === d).map((o) => <LinhaLista key={o.chave} o={o} acoes={acoes} />)}
           </div>
         </div>
@@ -581,9 +580,9 @@ function LinhaLista({ o, acoes }: { o: Ocorrencia; acoes: Acoes }) {
       <span className="w-[92px] shrink-0 text-[13px] text-tinta/55 tabular-nums">{quando}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">{o.ev.cobranca && <CircleDollarSign className="mr-1 inline size-3.5 -translate-y-px" />}{o.ev.titulo}</span>
-        {(o.ev.clientes?.nome || o.ev.local) && <span className="block truncate text-[12px] text-tinta/50">{[o.ev.clientes?.nome, o.ev.local && !/^https?:\/\//i.test(o.ev.local) ? o.ev.local : ''].filter(Boolean).join(' · ')}</span>}
+        {(o.ev.clientes?.nome || o.ev.local) && <span className="block truncate text-[12px] text-tinta/55">{[o.ev.clientes?.nome, o.ev.local && !/^https?:\/\//i.test(o.ev.local) ? o.ev.local : ''].filter(Boolean).join(' · ')}</span>}
       </span>
-      {o.ev.repetir !== 'nao' && <Repeat aria-label="Repete" className="size-3.5 shrink-0 text-tinta/40" />}
+      {o.ev.repetir !== 'nao' && <Repeat aria-label="Repete" className="size-3.5 shrink-0 text-tinta/55" />}
     </button>
   )
 }
@@ -619,7 +618,7 @@ function Lateral({ ref_, vista, irPara, versao, acoes, verCobrancas, setVerCobra
           </div>
         </div>
         <div className="grid grid-cols-7 text-center">
-          {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <span key={i} className="py-1 text-[11px] font-semibold text-tinta/40">{x}</span>)}
+          {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <span key={i} className="py-1 text-[11px] font-semibold text-tinta/55">{x}</span>)}
           {gradeMes(mes).map((d) => {
             const noPeriodo = (vista === 'semana' || vista === 'dia') && d >= de && d <= ate
             return (
@@ -644,7 +643,7 @@ function Lateral({ ref_, vista, irPara, versao, acoes, verCobrancas, setVerCobra
                   <i className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: cor.forte }} />
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-semibold">{o.ev.titulo}</span>
-                    <span className="block text-[12px] text-tinta/50">
+                    <span className="block text-[12px] text-tinta/55">
                       {o.dia === hj ? 'Hoje' : o.dia === somaDias(hj, 1) ? 'Amanhã' : `${DIAS_CURTO[diaSemana(o.dia)]}, ${diaMedio(o.dia)}`}
                       {diaInteiro(o.ev) ? '' : ` · ${hora(o.ev.hora_inicio)}`}
                     </span>
@@ -653,7 +652,7 @@ function Lateral({ ref_, vista, irPara, versao, acoes, verCobrancas, setVerCobra
               )
             })}
           </div>
-        ) : <p className="text-[13px] text-tinta/45">Nada nos próximos 30 dias.</p>}
+        ) : <p className="text-[13px] text-tinta/55">Nada nos próximos 30 dias.</p>}
       </Cartao>
 
       <Cartao className="!p-4">
@@ -661,7 +660,7 @@ function Lateral({ ref_, vista, irPara, versao, acoes, verCobrancas, setVerCobra
           <input type="checkbox" checked={verCobrancas} onChange={(e) => setVerCobrancas(e.target.checked)} className="size-[17px] accent-[var(--tinta)]" />
           Mostrar vencimentos de cobranças
         </label>
-        <p className="mt-3 text-[12px] leading-relaxed text-tinta/45">
+        <p className="mt-3 text-[12px] leading-relaxed text-tinta/55">
           Atalhos: <Tecla>T</Tecla> hoje, <Tecla>M</Tecla> mês, <Tecla>S</Tecla> semana, <Tecla>D</Tecla> dia, <Tecla>L</Tecla> lista, <Tecla>←</Tecla><Tecla>→</Tecla> andar, <Tecla>C</Tecla> novo compromisso.
         </p>
       </Cartao>
@@ -684,21 +683,21 @@ function DetalheHost({ acoes }: { acoes: Acoes }) {
   const ehLink = Boolean(ev?.local && /^https?:\/\//i.test(ev.local.trim()) && link)
   const reuniao = ehLink && /meet\.google|zoom\.us|teams\.(microsoft|live)|whereby|jitsi/i.test(link)
   return (
-    <GlassDialog open={Boolean(o)} onOpenChange={(v) => { if (!v) fechar() }}>
-      <GlassDialogContent className="!w-[min(32rem,calc(100%-1.5rem))] text-tinta">
+    <Dialogo open={Boolean(o)} onOpenChange={(v) => { if (!v) fechar() }}>
+      <DialogoConteudo className="w-[min(32rem,calc(100%-1.5rem))]">
         {x && ev && <>
           <div className="flex items-start gap-3">
             <i className="mt-2 size-3.5 shrink-0 rounded-[4px]" style={{ background: corDe(ev).forte }} />
             <div className="min-w-0 flex-1">
-              <GlassDialogTitle className="break-words">{ev.cobranca ? `Vencimento: ${ev.cobranca.cliente_nome}` : ev.titulo}</GlassDialogTitle>
-              <GlassDialogDescription className="!mt-1">{textoQuando(x)}</GlassDialogDescription>
+              <DialogoTitulo className="break-words">{ev.cobranca ? `Vencimento: ${ev.cobranca.cliente_nome}` : ev.titulo}</DialogoTitulo>
+              <DialogoTexto className="!mt-1">{textoQuando(x)}</DialogoTexto>
             </div>
-            <button type="button" aria-label="Fechar" onClick={fechar} className="-mt-1 -mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-tinta/50 hover:bg-tinta/8 hover:text-tinta"><X className="size-4" /></button>
+            <button type="button" aria-label="Fechar" onClick={fechar} className="-mt-1 -mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-tinta/55 hover:bg-tinta/8 hover:text-tinta"><X className="size-4" /></button>
           </div>
           <div className="grid gap-2.5 pl-[26px] text-[14px]">
             {ev.cobranca ? <>
               <Info icone={<CircleDollarSign />}><b>{brl(ev.cobranca.valor)}</b> · {ev.cobranca.descricao} · {corDe(ev).nome}</Info>
-              <a href="#/cobrancas" onClick={fechar} className="font-semibold underline decoration-[#8fd61f] decoration-2 underline-offset-4 dark:decoration-[#b8f34a]">Abrir em Cobranças</a>
+              <a href="#/cobrancas" onClick={fechar} className="font-semibold underline decoration-neon-tx decoration-2 underline-offset-4">Abrir em Cobranças</a>
             </> : <>
               {ev.repetir !== 'nao' && <Info icone={<Repeat />}>{textoRepeticao(ev)}</Info>}
               {ev.local && <Info icone={reuniao ? <Video /> : <MapPin />}>
@@ -711,18 +710,18 @@ function DetalheHost({ acoes }: { acoes: Acoes }) {
             </>}
           </div>
           {!ev.cobranca && (
-            <GlassDialogFooter>
-              <GlassDialogClose variant="destructive" onClick={async (e) => { e.preventDefault(); if (await acoes.apagar(x)) fechar() }}><Trash2 className="size-4" />Apagar</GlassDialogClose>
-              <GlassDialogClose variant="solid" className="!bg-tinta !text-contra" onClick={() => { fechar(); acoes.editar(x) }}><Pencil className="size-4" />Editar</GlassDialogClose>
-            </GlassDialogFooter>
+            <DialogoAcoes>
+              <DialogoFechar tom="perigo" onClick={async (e) => { e.preventDefault(); if (await acoes.apagar(x)) fechar() }}><Trash2 className="size-4" />Apagar</DialogoFechar>
+              <DialogoFechar tom="principal" onClick={() => { fechar(); acoes.editar(x) }}><Pencil className="size-4" />Editar</DialogoFechar>
+            </DialogoAcoes>
           )}
         </>}
-      </GlassDialogContent>
-    </GlassDialog>
+      </DialogoConteudo>
+    </Dialogo>
   )
 }
 const Info = ({ icone, children }: { icone: ReactNode; children: ReactNode }) => (
-  <div className="relative min-w-0 leading-snug"><span className="absolute top-0.5 -left-[26px] text-tinta/45 [&>svg]:size-4">{icone}</span>{children}</div>
+  <div className="relative min-w-0 leading-snug"><span className="absolute top-0.5 -left-[26px] text-tinta/55 [&>svg]:size-4">{icone}</span>{children}</div>
 )
 
 // ================================================================ escolha (só este / todos)
@@ -738,20 +737,20 @@ function EscolhaHost() {
   useEffect(() => { abrirEscolha = setP; return () => { abrirEscolha = () => {} } }, [])
   const responder = (v: string | null) => { p?.responder(v); setP(null) }
   return (
-    <GlassDialog alert open={Boolean(p)} onOpenChange={(o) => { if (!o) responder(null) }}>
-      <GlassDialogContent className="text-tinta">
+    <Dialogo alerta open={Boolean(p)} onOpenChange={(o) => { if (!o) responder(null) }}>
+      <DialogoConteudo className="w-[min(24rem,calc(100%-2rem))]">
         {q && <>
-          <GlassDialogTitle>{q.titulo}</GlassDialogTitle>
-          <GlassDialogDescription>{q.msg}</GlassDialogDescription>
-          <GlassDialogFooter>
-            <GlassDialogClose onClick={() => responder(null)}>Voltar</GlassDialogClose>
+          <DialogoTitulo>{q.titulo}</DialogoTitulo>
+          <DialogoTexto>{q.msg}</DialogoTexto>
+          <DialogoAcoes empilhar>
+            <DialogoFechar onClick={() => responder(null)}>Voltar</DialogoFechar>
             {q.opcoes.map((o) => (
-              <GlassDialogClose key={o.v} variant={o.perigo ? 'destructive' : o.principal ? 'solid' : 'quiet'} className={o.principal && !o.perigo ? '!bg-tinta !text-contra' : ''} onClick={() => responder(o.v)}>{o.rotulo}</GlassDialogClose>
+              <DialogoFechar key={o.v} tom={o.perigo ? 'perigo' : o.principal ? 'principal' : 'claro'} onClick={() => responder(o.v)}>{o.rotulo}</DialogoFechar>
             ))}
-          </GlassDialogFooter>
+          </DialogoAcoes>
         </>}
-      </GlassDialogContent>
-    </GlassDialog>
+      </DialogoConteudo>
+    </Dialogo>
   )
 }
 

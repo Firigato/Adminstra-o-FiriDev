@@ -16,7 +16,7 @@ export type Festa = {
 let mostrar: (f: Festa) => void = () => {}
 export const celebrar = (f: Festa) => mostrar(f)
 
-const CORES = ['#b8f34a', '#ff8fab', '#7cc8ff', '#ffd166', '#c9a7ff', '#ffffff', '#111113']
+const CORES = ['#b8f34a', '#ffffff', '#8a8a92', '#b8f34a', '#3a3a40', '#ffffff']
 const OURO = ['#ffd166', '#ffe08a', '#b8f34a', '#f4b63f', '#ffffff']
 const aleatorio = (i: number, s: number) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x) }
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -124,9 +124,9 @@ export function FestaHost() {
         {m ? <CenaPorquinho festa={festa} meta={m} s={s} bateu={bateu} /> : (
           <div className="relative grid size-[260px] place-items-center">
             {/* ondas */}
-            {[0, 1, 2].map((i) => <span key={i} className="festa-onda absolute size-[150px] rounded-full border-[3px] border-[#b8f34a]" style={{ animationDelay: `${0.12 + i * 0.16}s` }} />)}
+            {[0, 1, 2].map((i) => <span key={i} className="festa-onda absolute size-[150px] rounded-full border-[3px] border-neon" style={{ animationDelay: `${0.12 + i * 0.16}s` }} />)}
             {/* bola com o check desenhando */}
-            <span className="festa-bola absolute grid size-[150px] place-items-center rounded-full bg-[#b8f34a] shadow-[0_20px_60px_-10px_rgba(184,243,74,.65)]">
+            <span className="festa-bola absolute grid size-[150px] place-items-center rounded-full bg-neon shadow-[0_20px_60px_-10px_rgba(184,243,74,.65)]">
               <svg viewBox="0 0 60 60" className="size-[76px]" fill="none" stroke="#111113" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
                 <path className="festa-check" d="M15 31 L26 42 L46 19" pathLength={1} />
               </svg>
@@ -140,13 +140,13 @@ export function FestaHost() {
           </div>
         )}
 
-        <h2 className="festa-titulo text-[30px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[40px]">
+        <h2 className="festa-titulo text-[30px] leading-tight titulo sm:text-[40px]">
           {titulo.split(' ').map((p, i) => <span key={i} className="inline-block" style={{ animationDelay: `${0.42 + i * 0.07}s` }}>{p}&nbsp;</span>)}
         </h2>
         {festa.valor != null && <ValorContando valor={festa.valor} />}
         {festa.sub && <p className="festa-sub max-w-[420px] text-[15px] text-tinta/60">{festa.sub}</p>}
         {m && <PainelMeta meta={m} inicio={inicioEnche(festa.valor)} />}
-        <p className="festa-sub mt-3 text-xs text-tinta/35">toque para continuar</p>
+        <p className="festa-sub mt-3 text-xs text-tinta/55">toque para continuar</p>
       </div>
     </div>
   )
@@ -162,7 +162,7 @@ function CenaPorquinho({ festa, meta, s, bateu }: { festa: Festa; meta: Meta; s:
   const cheio = meta.depois >= meta.alvo
   return (
     <div className="relative h-[240px] w-[min(340px,86vw)]">
-      {[0, 1, 2].map((i) => <span key={i} className="festa-onda absolute top-[95px] left-[calc(50%-26px)] size-[150px] rounded-full border-[3px] border-[#b8f34a]" style={{ animationDelay: `${0.12 + i * 0.16}s` }} />)}
+      {[0, 1, 2].map((i) => <span key={i} className="festa-onda absolute top-[95px] left-[calc(50%-26px)] size-[150px] rounded-full border-[3px] border-neon" style={{ animationDelay: `${0.12 + i * 0.16}s` }} />)}
       {/* chão */}
       <span className="festa-sub absolute inset-x-2 bottom-[5px] h-[3px] rounded-full bg-tinta/15" style={{ animationDelay: '.1s' }} />
       {/* gato saindo do chão ao lado do porquinho, esperando os óculos */}
@@ -176,11 +176,11 @@ function CenaPorquinho({ festa, meta, s, bateu }: { festa: Festa; meta: Meta; s:
       </span>
       {/* +R$ saindo da fenda */}
       {festa.valor != null && (
-        <span className="meta-mais pointer-events-none absolute top-[66px] left-[calc(50%+18px)] z-[2] rounded-full bg-[#111113] px-3 py-1 text-[15px] font-extrabold whitespace-nowrap text-[#b8f34a] dark:bg-[#f4f4f6] dark:text-[#111113]"
+        <span className="meta-mais pointer-events-none absolute top-[66px] left-[calc(50%+18px)] z-[2] rounded-full bg-[#111113] px-3 py-1 text-[15px] font-bold whitespace-nowrap text-neon dark:bg-[#f4f4f6] dark:text-[#111113]"
           style={{ animationDelay: `${INICIO_MOEDAS + n * 0.17}s` }}>+ {brlCurto(festa.valor)}</span>
       )}
       {bateu && (
-        <span className="meta-carimbo pointer-events-none absolute top-[40px] left-1/2 z-[3] -ml-[118px] w-[236px] rounded-[18px] border-[3px] border-[#111113] bg-[#b8f34a] py-2 text-center text-[30px] leading-none font-black tracking-[-0.04em] text-[#111113] shadow-[0_14px_40px_-10px_rgba(184,243,74,.9)]"
+        <span className="meta-carimbo pointer-events-none absolute top-[40px] left-1/2 z-[3] -ml-[118px] w-[236px] rounded-[16px] border-[3px] border-[#111113] bg-neon py-2 text-center text-[30px] leading-none titulo text-[#111113] shadow-[0_14px_40px_-10px_rgba(184,243,74,.9)]"
           style={{ animationDelay: `${inicioEnche(festa.valor) + 1.25}s` }}>META BATIDA!</span>
       )}
       <Explosao s={s} />
@@ -200,21 +200,21 @@ function PainelMeta({ meta, inicio }: { meta: Meta; inicio: number }) {
     return () => clearTimeout(t)
   }, [jaTinha, meta.depois, meta.alvo, inicio])
   return (
-    <div className="meta-pop mt-2 w-[min(360px,86vw)] rounded-[22px] border border-black/[.06] bg-white/80 p-4 text-left shadow-[0_18px_50px_-24px_rgba(0,0,0,.35)] dark:border-white/15 dark:bg-white/[.06]"
+    <div className="meta-pop mt-2 w-[min(360px,86vw)] rounded-[16px] border border-black/[.06] bg-white/80 p-4 text-left shadow-[0_18px_50px_-24px_rgba(0,0,0,.35)] dark:border-white/15 dark:bg-white/[.06]"
       style={{ animationDelay: '1.1s', '--p0': p0, '--p1': p1, '--enche': `${inicio}s` } as CSSProperties}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[13px] font-semibold text-tinta/55">Meta FiriDev · {brlCurto(meta.alvo)}</span>
-        <strong className="text-[22px] font-black tracking-[-0.04em] tabular-nums"><Conta de={p0 * 100} ate={(meta.depois / meta.alvo) * 100} inicio={inicio} fmt={fmtPct} /></strong>
+        <strong className="text-[22px] titulo tabular-nums"><Conta de={p0 * 100} ate={(meta.depois / meta.alvo) * 100} inicio={inicio} fmt={fmtPct} /></strong>
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-tinta/10">
-        <span className="meta-barra block h-full w-full rounded-full bg-[#b8f34a]" />
+        <span className="meta-barra block h-full w-full rounded-full bg-neon" />
       </div>
       <p className="mt-2 text-[14px] font-semibold">
         {cheio
           ? jaTinha
-            ? <>Meta já batida! Já entrou <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brlCurto(meta.depois)}</span>.</>
-            : <>Meta batida! <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brlCurto(meta.depois)}</span> no total. Bora pra próxima!</>
-          : <>Faltam <Conta className="tabular-nums text-[#5d8f12] dark:text-[#b8f34a]" de={Math.max(0, meta.alvo - meta.antes)} ate={Math.max(0, meta.alvo - meta.depois)} inicio={inicio} fmt={fmtFalta} /> pra bater a meta</>}
+            ? <>Meta já batida! Já entrou <span className="text-neon-tx">{brlCurto(meta.depois)}</span>.</>
+            : <>Meta batida! <span className="text-neon-tx">{brlCurto(meta.depois)}</span> no total. Bora pra próxima!</>
+          : <>Faltam <Conta className="tabular-nums text-neon-tx" de={Math.max(0, meta.alvo - meta.antes)} ate={Math.max(0, meta.alvo - meta.depois)} inicio={inicio} fmt={fmtFalta} /> pra bater a meta</>}
       </p>
     </div>
   )
@@ -222,9 +222,9 @@ function PainelMeta({ meta, inicio }: { meta: Meta; inicio: number }) {
 
 function ValorContando({ valor }: { valor: number }) {
   return (
-    <strong className="festa-valor relative inline-block text-[44px] leading-none font-black tracking-[-0.05em] tabular-nums sm:text-[60px]">
+    <strong className="festa-valor relative inline-block text-[44px] leading-none titulo tabular-nums sm:text-[60px]">
       <Conta de={0} ate={valor} inicio={0.45} dur={1100} fmt={fmtBrl} />
-      <span className="festa-risco absolute -bottom-1 left-0 h-[6px] w-full origin-left rounded-full bg-[#b8f34a]" />
+      <span className="festa-risco absolute -bottom-1 left-0 h-[6px] w-full origin-left rounded-full bg-neon" />
     </strong>
   )
 }
@@ -242,14 +242,14 @@ export function BoasVindas({ nome, fim }: { nome: string; fim: () => void }) {
   const oi = h < 5 ? 'Madrugando' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
   return (
     <div aria-hidden data-glass-skip="" className={`entrada fixed inset-0 z-[90] grid place-items-center overflow-hidden ${saindo ? 'entrada-sai' : ''}`} onClick={() => { setSaindo(true); setTimeout(fim, 500) }}>
-      <span className="entrada-bola absolute size-[120px] rounded-full bg-[#b8f34a]" />
-      <span className="entrada-bola2 absolute size-[120px] rounded-full bg-[#111113]" />
+      <span className="entrada-bola absolute size-[120px] rounded-full bg-[#f4f4f6]" />
+      <span className="entrada-bola2 absolute size-[120px] rounded-full bg-black" />
       <div className="entrada-conteudo relative grid justify-items-center gap-3 text-center text-[#f4f4f6]">
         <span className="entrada-gato"><Gato humor="olhando" item="foguete" tamanho={190} /></span>
-        <strong className="text-[40px] leading-none font-black tracking-[-0.05em] sm:text-[64px]">
+        <strong className="text-[40px] leading-none titulo sm:text-[64px]">
           {`${oi},`.split('').map((c, i) => <span key={i} className="entrada-letra inline-block" style={{ animationDelay: `${0.55 + i * 0.03}s` }}>{c === ' ' ? ' ' : c}</span>)}
           <br />
-          {`${nome}!`.split('').map((c, i) => <span key={i} className="entrada-letra inline-block text-[#b8f34a]" style={{ animationDelay: `${0.8 + i * 0.04}s` }}>{c === ' ' ? ' ' : c}</span>)}
+          {`${nome}!`.split('').map((c, i) => <span key={i} className="entrada-letra inline-block text-neon" style={{ animationDelay: `${0.8 + i * 0.04}s` }}>{c === ' ' ? ' ' : c}</span>)}
         </strong>
       </div>
     </div>
