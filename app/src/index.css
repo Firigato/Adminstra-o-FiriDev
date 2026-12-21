@@ -28,10 +28,11 @@ select option { background: var(--fundo); color: var(--tinta); }
 
 @keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
 /* ------------------------------------------------------------ gatinho (a cabeça da logo) */
-/* claro: traço preto no branco; escuro: a logo como ela é (traço branco no preto) */
-:root { --gato-corpo: #ffffff; --gato-linha: #121214; --gato-det: #121214; --gato-acento: #b8f34a; --gato-z: rgb(var(--tinta-rgb) / .35);
-  --gato-oculos: #121214; --gato-oculos-brilho: #f4f4f6; }
-.dark { --gato-corpo: #0b0b0d; --gato-linha: #f4f4f6; --gato-det: #f4f4f6; --gato-oculos: #0b0b0d; }
+/* o gato é sempre preto, como a logo: corpo preto, traço e olhos brancos (nos dois temas).
+   --gato-linha continua sendo a cor de tinta dos itens e do porquinho. */
+:root { --gato-corpo: #0b0b0d; --gato-traco: #f4f4f6; --gato-linha: #121214; --gato-det: #f4f4f6; --gato-acento: #b8f34a; --gato-z: rgb(var(--tinta-rgb) / .35);
+  --gato-oculos: #0b0b0d; --gato-oculos-brilho: #f4f4f6; }
+.dark { --gato-linha: #f4f4f6; }
 .gato * { transform-box: fill-box; transform-origin: center; }
 .gato .gato-tudo { transform-box: view-box; transform-origin: 100px 220px; transform: rotate(var(--hr, 0deg));
   transition: transform .5s cubic-bezier(.2,.9,.3,1.2); }
