@@ -17,26 +17,33 @@ const espelha = (d: string) => {
 }
 // olhos de cada humor (o esquerdo; o direito é o espelho)
 const OLHOS: Partial<Record<Humor, string>> = {
-  // olhar de vilão satisfeito: lâmina curvada pra cima
-  feliz: 'M40 158 Q61 143 81 166 Q76 162 68 159 Q55 155 40 158 Z',
   // tristinho: canto de fora caído
   triste: 'M42 171 Q50 156 66 152 Q76 151 82 156 Q74 158 66 161 Q54 166 42 171 Z',
   // dormindo: risquinho curvado pra baixo
   dormindo: 'M42 158 Q61 175 81 164 Q61 170 42 158 Z',
 }
-// óculos escuros afiados (caem do céu nas ações com dinheiro)
-const LENTE_E = 'M28 139 L95 151 L90 167 Q87 176 77 176 L58 175 Q45 173 39 162 Z'
-const OCULOS = `${LENTE_E} ${espelha(LENTE_E)} M94 151 H106 V157 H94 Z`
 // patinha (esquerda; a direita é o espelho)
 const PATA = 'M34 240 L36 168 Q37 142 60 137 Q84 141 88 168 L90 240 Z'
 const DEDOS = 'M50 141 L52 152 M61 138 L61 150 M72 141 L70 152'
 // raio (faísca de energia) centrado em 0 0
 const RAIO = 'M3 -16 L-8 3 H-1 L-4 16 L9 -4 H2 L6 -16 Z'
-const LISTRAS = 'M44 178 L64 140 H72 L52 178 Z M60 178 L80 140 H84 L64 178 Z M120 178 L140 140 H148 L128 178 Z M136 178 L156 140 H160 L140 178 Z'
+
+// gorro de Papai Noel (cai do céu nas ações com dinheiro; fica na cabeça quando feliz ou dormindo)
+function Gorro() {
+  const borda = { stroke: 'var(--gato-corpo)', strokeWidth: 5, strokeLinejoin: 'round' as const }
+  return (
+    <g className="gato-gorro">
+      <path d="M60 70 Q66 28 104 14 Q146 2 176 30 Q182 36 180 42 Q164 34 150 40 Q141 52 141 70 Q100 58 60 70 Z" fill="#e5383b" {...borda} />
+      <path d="M112 22 Q140 14 160 28" fill="none" stroke="#ff7b7d" strokeWidth="4" strokeLinecap="round" opacity=".8" />
+      <path d="M52 68 Q100 52 148 68 Q152 76 148 84 Q100 70 52 84 Q48 76 52 68 Z" fill="#f4f4f6" {...borda} />
+      <circle cx="182" cy="42" r="12" fill="#f4f4f6" {...borda} />
+    </g>
+  )
+}
 
 export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item, className = '', rotulo, oculosCaem = false }: {
   humor?: Humor; tamanho?: number; soCabeca?: boolean; item?: Item; className?: string; rotulo?: string
-  /** óculos caem do céu e encaixam nos olhos (ações com dinheiro). Atraso via CSS --cai. */
+  /** o gorro de Papai Noel cai do céu e encaixa na cabeça (ações com dinheiro). Atraso via CSS --cai. */
   oculosCaem?: boolean
 }) {
   const ref = useRef<SVGSVGElement>(null)
@@ -65,12 +72,45 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     return () => { removeEventListener('pointermove', mover); cancelAnimationFrame(q) }
   }, [humor, oculosCaem])
 
+  // Tiques "de vez em quando" (piscar, desconfiar, orelha, bigode, brilho...): um relógio leve
+  // marca data-tique no <svg> por um instante. Nada roda sem parar dentro do SVG, e o relógio
+  // dorme com o gato fora da tela ou com a aba escondida (o notebook não trava).
+  useEffect(() => {
+    const svg = ref.current
+    if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const opcoes: string[] = humor === 'digitando' ? ['digita', 'digita', 'pisca', 'bigode']
+      : humor === 'feliz' ? ['raios', 'raios', 'orelha', 'pisca']
+        : humor === 'dormindo' ? ['zzz', 'zzz', 'bigode']
+          : humor === 'olhando' ? ['pisca', 'pisca', 'desconfia', 'orelha', 'bigode', 'brilho', 'suspiro']
+            : []
+    if (item) opcoes.push('pulo')
+    if (!opcoes.length) return
+    let visivel = true, t = 0, fim = 0
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting })
+    io.observe(svg)
+    const tique = (nome: string) => {
+      svg.removeAttribute('data-tique')
+      requestAnimationFrame(() => { svg.dataset.tique = nome })
+      clearTimeout(fim)
+      fim = window.setTimeout(() => svg.removeAttribute('data-tique'), 2900)
+    }
+    const proximo = (ms: number) => {
+      t = window.setTimeout(() => {
+        if (visivel && !document.hidden) tique(opcoes[Math.floor(Math.random() * opcoes.length)])
+        proximo(3200 + Math.random() * 4200)
+      }, ms)
+    }
+    // o primeiro vem logo (raios, zzz e digitar aparecem assim que o humor muda)
+    proximo(humor === 'olhando' ? 2200 : 450)
+    return () => { clearTimeout(t); clearTimeout(fim); io.disconnect(); svg.removeAttribute('data-tique') }
+  }, [humor, item])
+
   const vb = soCabeca ? '0 16 200 210' : item === 'notebook' ? '0 14 200 226' : item ? '0 14 270 212' : '0 14 200 212'
   const [vx, vy, w, h] = vb.split(' ').map(Number)
   const olhoE = OLHOS[humor] ?? OLHO_E
   const olhoD = OLHOS[humor] ? espelha(OLHOS[humor]!) : OLHO_D
   // traço branco com uma borda preta por baixo: o gato fica preto sólido em qualquer fundo
-  const deOculos = oculosCaem || humor === 'feliz' || humor === 'dormindo'
+  const deGorro = oculosCaem || humor === 'feliz' || humor === 'dormindo'
   const cor = { fill: 'var(--gato-traco)', stroke: 'var(--gato-corpo)', strokeWidth: 9, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
 
   const svg = (
@@ -136,18 +176,12 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
           ))}
         </g>
 
-        {/* óculos escuros (no desenho; os que caem do céu ficam numa camada HTML) */}
-        {deOculos && (
-          <g className="gato-oculos">
-            <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-traco)" strokeWidth="4" strokeLinejoin="round" />
-            <clipPath id={`${id}l`}><path d={OCULOS} /></clipPath>
-            <path d={LISTRAS} fill="var(--gato-oculos-brilho)" clipPath={`url(#${id}l)`} />
-          </g>
-        )}
+        {/* gorro (no desenho; o que cai do céu fica numa camada HTML) */}
+        {deGorro && <Gorro />}
         {oculosCaem && <g className="gato-impacto" fill="none" stroke="var(--gato-acento)" strokeWidth="6" strokeLinecap="round">
-          <path d="M22 152 H6" /><path d="M28 128 L16 116" /><path d="M178 152 H194" /><path d="M172 128 L184 116" /><path d="M100 132 V116" />
+          <path d="M40 76 H22" /><path d="M46 50 L34 38" /><path d="M160 84 H178" /><path d="M100 4 V-12" />
         </g>}
-        {oculosCaem && <path className="gato-estrelinha" d="M150 150 l3.5 -9 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 z" fill="var(--gato-acento)" />}
+        {oculosCaem && <path className="gato-estrelinha" d="M150 76 l3.5 -9 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 z" fill="var(--gato-acento)" />}
       </g>
 
       {item === 'notebook' && <ItemDesenho item={item} />}
@@ -166,17 +200,15 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     </svg>
   )
   if (!oculosCaem) return svg
-  // Os óculos caem numa camada HTML própria (animada pela GPU, não trava),
-  // e no fim da queda trocam pelos óculos do desenho.
+  // O gorro cai numa camada HTML própria (animada pela GPU, não trava),
+  // e no fim da queda troca pelo gorro do desenho.
   const k = tamanho / w
   return (
     <span className={`gato-cai-caixa relative block ${className}`} style={{ width: tamanho }}>
       {svg}
-      <svg viewBox="26 136 148 44" aria-hidden className="oculos-voando pointer-events-none absolute"
-        style={{ left: (26 - vx) * k, top: (136 - vy) * k, width: 148 * k, height: 44 * k, overflow: 'visible' }}>
-        <defs><clipPath id={`${id}v`}><path d={OCULOS} /></clipPath></defs>
-        <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-traco)" strokeWidth="4" strokeLinejoin="round" />
-        <path d={LISTRAS} fill="var(--gato-oculos-brilho)" clipPath={`url(#${id}v)`} />
+      <svg viewBox="44 0 156 92" aria-hidden className="oculos-voando pointer-events-none absolute"
+        style={{ left: (44 - vx) * k, top: (0 - vy) * k, width: 156 * k, height: 92 * k, overflow: 'visible' }}>
+        <Gorro />
       </svg>
     </span>
   )

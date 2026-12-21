@@ -1984,6 +1984,7 @@ function createEngine(): GlassEngine | null {
    * (ms: a hover's way out, once the pointer has gone).
    */
   const POINTER_NEAR = { reach: 48, after: 600 }
+  const LUZ_DO_CURSOR = false
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
@@ -3250,6 +3251,9 @@ function createEngine(): GlassEngine | null {
   window.addEventListener(
     'pointermove',
     (e) => {
+      // FiriDev: a luz que segue o cursor redesenhava todo o vidro a cada movimento do mouse
+      // (travava no notebook). Desligada: o vidro só se redesenha quando algo muda de fato.
+      if (!LUZ_DO_CURSOR) return
       if (e.pointerType !== 'mouse') return
       pointer.x = e.clientX
       pointer.y = e.clientY

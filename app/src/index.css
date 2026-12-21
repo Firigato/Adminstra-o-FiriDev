@@ -36,10 +36,11 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato * { transform-box: fill-box; transform-origin: center; }
 .gato .gato-tudo { transform-box: view-box; transform-origin: 100px 220px; transform: rotate(var(--hr, 0deg));
   transition: transform .5s cubic-bezier(.2,.9,.3,1.2); }
-/* respiração no <svg> inteiro, numa camada da GPU: dentro do SVG o navegador redesenha o gato
-   a cada quadro e as bordas pulam de pixel em pixel (o gato "tremia"). */
-.gato { transform-origin: 50% 100%; will-change: scale; animation: gato-respira 3.6s ease-in-out infinite; }
-@keyframes gato-respira { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 .99; } }
+/* respiração: um suspiro de vez em quando (tique), não sem parar. A respiração contínua no
+   <svg> fazia o navegador recalcular o gato a cada quadro e pesava no notebook. */
+.gato { transform-origin: 50% 100%; }
+.gato[data-tique=suspiro] { animation: gato-respira 1.8s ease-in-out; }
+@keyframes gato-respira { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .99); } }
 
 /* chegada: orelhas descem, bigodes abrem, olhos acendem com um brilho */
 .gato .gato-orelha, .gato .gato-orelha * { transform-box: view-box; transform-origin: 100px 66px; }
@@ -66,22 +67,27 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-dormindo .gato-orelha-e { rotate: -4deg; translate: 0 3px; } .gato-dormindo .gato-orelha-d { rotate: 4deg; translate: 0 3px; }
 
 /* olhando: orelha dá um tique de vez em quando, bigode cheira o ar */
-.gato-olhando .gato-orelha-e .gato-orelha-tique { animation: orelha-tique-e 7s ease-in-out 2.4s infinite; }
-.gato-olhando .gato-orelha-d .gato-orelha-tique { animation: orelha-tique-d 9s ease-in-out 4.1s infinite; }
-@keyframes orelha-tique-e { 0%, 90%, 100% { rotate: 0deg; } 92% { rotate: 6deg; } 94% { rotate: -2deg; } 96% { rotate: 3deg; } }
-@keyframes orelha-tique-d { 0%, 90%, 100% { rotate: 0deg; } 92% { rotate: -6deg; } 94% { rotate: 2deg; } 96% { rotate: -3deg; } }
-.gato-olhando .gato-bigode-e .gato-bigode-tique, .gato-digitando .gato-bigode-e .gato-bigode-tique { animation: bigode-cheira-e 6s ease-in-out 3s infinite; }
-.gato-olhando .gato-bigode-d .gato-bigode-tique, .gato-digitando .gato-bigode-d .gato-bigode-tique { animation: bigode-cheira-d 6s ease-in-out 3s infinite; }
-@keyframes bigode-cheira-e { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: 2.5deg; } 92% { rotate: 0deg; } 95% { rotate: 2deg; } }
-@keyframes bigode-cheira-d { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: -2.5deg; } 92% { rotate: 0deg; } 95% { rotate: -2deg; } }
+/* Movimentos "de vez em quando": nada roda sem parar dentro do SVG (pesava no notebook).
+   Um relógio leve no gato.tsx põe data-tique="..." no <svg> por um instante, só com o gato
+   na tela e a aba aberta; cada tique é uma animação curta que roda uma vez. */
+.gato[data-tique=orelha] .gato-orelha-e .gato-orelha-tique { animation: orelha-tique-e .7s ease-in-out; }
+.gato[data-tique=orelha] .gato-orelha-d .gato-orelha-tique { animation: orelha-tique-d .7s ease-in-out .15s; }
+@keyframes orelha-tique-e { 0%, 100% { rotate: 0deg; } 20% { rotate: 6deg; } 45% { rotate: -2deg; } 70% { rotate: 3deg; } }
+@keyframes orelha-tique-d { 0%, 100% { rotate: 0deg; } 20% { rotate: -6deg; } 45% { rotate: 2deg; } 70% { rotate: -3deg; } }
+.gato[data-tique=bigode] .gato-bigode-e .gato-bigode-tique { animation: bigode-cheira-e .8s ease-in-out; }
+.gato[data-tique=bigode] .gato-bigode-d .gato-bigode-tique { animation: bigode-cheira-d .8s ease-in-out; }
+@keyframes bigode-cheira-e { 0%, 100% { rotate: 0deg; } 22% { rotate: 2.5deg; } 45% { rotate: 0deg; } 70% { rotate: 2deg; } }
+@keyframes bigode-cheira-d { 0%, 100% { rotate: 0deg; } 22% { rotate: -2.5deg; } 45% { rotate: 0deg; } 70% { rotate: -2deg; } }
 
 /* olhos: seguem o ponteiro, piscam e às vezes desconfiam (olho esquerdo aperta mais: cara de vilão) */
 .gato .gato-olhos { transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: transform .25s cubic-bezier(.2,.8,.3,1); }
 .gato .gato-olho { transition: scale .3s cubic-bezier(.3,1.5,.5,1), translate .3s; }
-.gato-olhando .gato-olho-e { animation: olho-vilao-e 9s ease-in-out 1.5s infinite; }
-.gato-olhando .gato-olho-d { animation: olho-vilao-d 9s ease-in-out 1.5s infinite; }
-@keyframes olho-vilao-e { 0%, 20%, 23%, 58%, 76%, 100% { scale: 1 1; } 21.5% { scale: 1 .08; } 61%, 73% { scale: 1.04 .45; } }
-@keyframes olho-vilao-d { 0%, 20%, 23%, 58%, 76%, 100% { scale: 1 1; } 21.5% { scale: 1 .08; } 61%, 73% { scale: 1 .8; } }
+.gato[data-tique=pisca] .gato-olho { animation: olho-pisca .3s ease-in-out; }
+@keyframes olho-pisca { 50% { scale: 1 .08; } }
+.gato[data-tique=desconfia] .gato-olho-e { animation: olho-vilao-e 1.6s ease-in-out; }
+.gato[data-tique=desconfia] .gato-olho-d { animation: olho-vilao-d 1.6s ease-in-out; }
+@keyframes olho-vilao-e { 0%, 100% { scale: 1 1; } 18%, 80% { scale: 1.04 .45; } }
+@keyframes olho-vilao-d { 0%, 100% { scale: 1 1; } 18%, 80% { scale: 1 .8; } }
 .gato-digitando .gato-olho { scale: 1 .62; translate: 0 3px; }
 .gato-tampando .gato-olho { scale: 1 .06; }
 .gato-espiando .gato-olho { scale: 1 .06; }
@@ -91,18 +97,18 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-espiando .gato-pata-sobe { translate: 0 0; }
 .gato-espiando .gato-pata-d .gato-pata-sobe { transition-delay: .06s; }
 /* brilho verde passando pelos olhos */
-.gato .gato-reflexo { animation: gato-reflexo 6s cubic-bezier(.5,0,.3,1) 1.1s infinite; }
-@keyframes gato-reflexo { 0% { transform: translateX(0); } 14% { transform: translateX(150px); } 14.01%, 100% { transform: translateX(0); } }
+.gato[data-tique=brilho] .gato-reflexo { animation: gato-reflexo .9s cubic-bezier(.5,0,.3,1); }
+@keyframes gato-reflexo { from { transform: translateX(0); } to { transform: translateX(150px); } }
 
 /* digitando: cabeça acompanha o teclado */
-.gato-digitando { animation: gato-bate .36s ease-in-out infinite alternate; }
+.gato-digitando[data-tique=digita] .gato-tudo { animation: gato-bate .18s ease-in-out 8 alternate; }
 @keyframes gato-bate { to { translate: 0 -3px; } }
 /* feliz: risadinha de vilão */
 .gato-feliz { animation: gato-ri .16s ease-in-out 10 alternate; }
 @keyframes gato-ri { from { translate: 0 0; } to { translate: 0 -3px; } }
 .gato-feliz .gato-tudo { transform: rotate(calc(var(--hr, 0deg) - 7deg)); }
 .gato-dormindo .gato-tudo { transform: rotate(5deg); }
-.gato-brilhos path { animation: gato-brilha 1.2s ease-in-out infinite; }
+.gato[data-tique=raios] .gato-brilhos path { animation: gato-brilha 1.2s ease-in-out 2; }
 .gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
 @keyframes gato-brilha { 0%, 100% { scale: .5; opacity: .2; } 15% { scale: 1.15; opacity: 1; } 30% { scale: 1; opacity: 1; } 60% { opacity: 0; } }
 
@@ -120,7 +126,7 @@ select option { background: var(--fundo); color: var(--tinta); }
   99.9% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
   100% { transform: translateY(0) rotate(0) scale(1); opacity: 0; } }
 /* os óculos do desenho só aparecem quando os voando pousam de vez */
-.gato.gato-cai .gato-oculos { animation: oculos-troca 1.15s var(--cai, .3s) both; }
+.gato.gato-cai .gato-gorro { animation: oculos-troca 1.15s var(--cai, .3s) both; }
 @keyframes oculos-troca { 0%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
 .gato.gato-cai .gato-olhos { animation: olhos-pra-cima 1.15s var(--cai, .3s) both; }
 @keyframes olhos-pra-cima { 0%, 44% { transform: translate(0, -5px) scale(1.06); } 54%, 100% { transform: translate(0, 0); } }
@@ -135,22 +141,23 @@ select option { background: var(--fundo); color: var(--tinta); }
 @keyframes gato-nao { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 /* dormindo */
 .gato-dormindo { animation-duration: 5s; }
-.gato-zzz text { animation: gato-z 2.8s ease-in infinite; opacity: 0; }
+.gato-zzz text { opacity: 0; }
+.gato[data-tique=zzz] .gato-zzz text { animation: gato-z 2.8s ease-in; }
 .gato-zzz text:nth-child(2) { animation-delay: .9s; } .gato-zzz text:nth-child(3) { animation-delay: 1.8s; }
 @keyframes gato-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -14px); } }
 /* itens */
-.gato-item { animation: gato-flutua 2.8s ease-in-out infinite; }
+.gato[data-tique=pulo] .gato-item { animation: gato-flutua 1.4s ease-in-out; }
 @keyframes gato-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
-.gato-item-2 { animation: gato-gira 1.8s linear infinite; }
+.gato[data-tique=pulo] .gato-item-2 { animation: gato-gira .9s linear; }
 @keyframes gato-gira { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.15); } }
-.gato-item-coracao { animation: gato-pulsa 1.1s ease-in-out infinite; }
+.gato[data-tique=pulo] .gato-item-coracao { animation: gato-pulsa 1.1s ease-in-out; }
 @keyframes gato-pulsa { 0%, 100% { scale: 1; } 15% { scale: 1.15; } 30% { scale: .97; } }
-.gato-item-estrela { animation: gato-flutua 2.8s ease-in-out infinite, gato-roda 9s linear infinite; }
-@keyframes gato-roda { to { rotate: 360deg; } }
+.gato[data-tique=pulo] .gato-item-estrela { animation: gato-flutua 1.4s ease-in-out, gato-roda 1.4s cubic-bezier(.3,1.3,.5,1); }
+@keyframes gato-roda { to { rotate: 90deg; } }
 .gato-fogo { animation: gato-fogo .18s ease-in-out infinite alternate; transform-origin: 50% 0; }
 @keyframes gato-fogo { to { transform: scaleY(1.35); } }
-.gato-logo { animation: gato-luz 2.4s ease-in-out infinite; }
-@keyframes gato-luz { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.gato[data-tique=pulo] .gato-logo { animation: gato-luz 1.2s ease-in-out; }
+@keyframes gato-luz { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
 
 /* logo (selo): ao passar o mouse os olhos piscam e o selo sobe */
 .logo-firidev { transition: transform .3s cubic-bezier(.2,.9,.3,1.3); }
@@ -169,8 +176,7 @@ select option { background: var(--fundo); color: var(--tinta); }
 .cascata > :nth-child(2) { animation-delay: .05s; } .cascata > :nth-child(3) { animation-delay: .1s; }
 .cascata > :nth-child(4) { animation-delay: .15s; } .cascata > :nth-child(5) { animation-delay: .2s; }
 .cascata > :nth-child(n+6) { animation-delay: .25s; }
-/* o gato que entra na cascata (login) continua respirando depois de entrar */
-.cascata > .gato-olhando { animation: sobe .55s cubic-bezier(.2,.9,.25,1.12) both, gato-respira 3.6s ease-in-out .55s infinite; }
+.cascata > .gato-olhando { animation: sobe .55s cubic-bezier(.2,.9,.25,1.12) both; }
 @keyframes sobe { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 .levanta { transition: transform .3s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; }
 .levanta:hover { transform: translateY(-3px); }
@@ -234,9 +240,9 @@ select option { background: var(--fundo); color: var(--tinta); }
 .dark { --porco-pele: #1c1c1f; }
 .porco-nivel { transform: translateY(var(--y0)); animation: porco-enche 1.5s cubic-bezier(.3,.9,.3,1) var(--enche, 0s) both; }
 @keyframes porco-enche { from { transform: translateY(var(--y0)); } to { transform: translateY(var(--y1)); } }
-.porco-onda { animation: porco-onda 1.6s linear infinite; }
+.porco-onda { animation: porco-onda 1.6s linear 4; }
 @keyframes porco-onda { to { transform: translateX(-60px); } }
-.porco-bolha { animation: porco-bolha 2.2s ease-in infinite; }
+.porco-bolha { animation: porco-bolha 2.2s ease-in 3; opacity: 0; }
 @keyframes porco-bolha { 0% { transform: translateY(40px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-10px); opacity: 0; } }
 .porco-moeda { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: porco-moeda .62s cubic-bezier(.5,0,.9,.6) both; }
 @keyframes porco-moeda {
@@ -249,7 +255,7 @@ select option { background: var(--fundo); color: var(--tinta); }
 .porco-corpo { transform-box: view-box; transform-origin: 128px 192px; }
 .porco-engole .porco-corpo { animation: porco-pula .17s ease-out var(--engole, 0s) var(--n, 1) both; }
 @keyframes porco-pula { 0%, 100% { scale: 1 1; } 45% { scale: 1.045 .94; } }
-.porco-olho { transform-box: fill-box; transform-origin: 50% 50%; animation: porco-pisca 4s ease-in-out infinite; }
+.porco-olho { transform-box: fill-box; transform-origin: 50% 50%; animation: porco-pisca 4s ease-in-out 3; }
 @keyframes porco-pisca { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .15; } }
 .porco-cheio { animation: porco-brilha .8s ease-out calc(var(--enche, 0s) + 1.3s) both; }
 @keyframes porco-brilha { from { filter: drop-shadow(0 0 0 rgba(184,243,74,0)); } to { filter: drop-shadow(0 0 22px rgba(184,243,74,.8)); } }
