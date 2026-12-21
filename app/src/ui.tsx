@@ -23,7 +23,7 @@ export function Fundo() {
 // Painel de vidro só em CSS. Sobre o fundo liso, o vidro WebGL não muda nada na tela, mas
 // refaz uma "foto" da página a cada troca de tela ou rolagem, e é isso que travava.
 const SOMBRA = 'shadow-[0_16px_36px_rgba(0,0,0,.08),0_26px_56px_rgba(0,0,0,.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,.35)]'
-export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/30 dark:bg-[#232325] ${SOMBRA}`
+export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/[.13] dark:bg-[#111113] ${SOMBRA}`
 export function Vidro({ className = '', children, ...p }: { className?: string; children?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return <div className={`${VIDRO} ${className}`} {...p}>{children}</div>
 }

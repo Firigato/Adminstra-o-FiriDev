@@ -87,12 +87,13 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
     setReacao('feliz')
     setTimeout(() => entrar(r.data), 520)
   }
-  const humor: Humor = reacao || (foco === 'senha' ? (verSenha ? 'espiando' : 'tampando') : foco === 'email' ? 'digitando' : 'olhando')
+  // senha à mostra: o gato cobre os olhos com as patinhas (mesmo com o foco no botão do olhinho)
+  const humor: Humor = reacao || (verSenha ? 'espiando' : foco === 'senha' ? 'tampando' : foco === 'email' ? 'digitando' : 'olhando')
   return (
     <main className="relative grid min-h-dvh place-items-center p-5">
       <BotaoTema className="absolute top-4 right-4" />
       <div className="cascata grid w-full max-w-[400px] grid-cols-[minmax(0,1fr)] justify-items-center">
-        <Gato humor={humor} tamanho={170} className="relative z-0 -mb-[30px]" rotulo="Gatinho da FiriDev" />
+        <Gato humor={humor} tamanho={160} className="relative z-0 -mb-[12px]" rotulo="Gatinho da FiriDev" />
         <Vidro className="relative z-10 w-full rounded-[34px] p-8 pt-9 text-tinta">
           <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4"
             onFocus={(e) => { const n = (e.target as unknown as HTMLInputElement).name; setFoco(n === 'senha' ? 'senha' : n === 'email' ? 'email' : '') }}

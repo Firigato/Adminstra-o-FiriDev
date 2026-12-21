@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* claro por padrão; .dark no <html> liga o modo escuro */
+/* preto (escuro) por padrão; .dark no <html> liga o modo escuro, sem .dark fica o claro */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -16,7 +16,7 @@
 }
 .dark {
   --tinta-rgb: 244 244 246; --contra-rgb: 12 12 14;
-  --fundo: #0b0b0d; --campo: rgb(0 0 0 / .3);
+  --fundo: #000000; --campo: rgb(255 255 255 / .04);
   color-scheme: dark;
 }
 
@@ -59,7 +59,8 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato-tampando .gato-orelha-d, .gato-triste .gato-orelha-d { rotate: 7deg; translate: 0 4px; }
 .gato-tampando .gato-bigode-e, .gato-triste .gato-bigode-e { rotate: -4deg; }
 .gato-tampando .gato-bigode-d, .gato-triste .gato-bigode-d { rotate: 4deg; }
-.gato-feliz .gato-orelha-e, .gato-espiando .gato-orelha-e { rotate: 4deg; }
+.gato-feliz .gato-orelha-e { rotate: 4deg; }
+.gato-espiando .gato-orelha-e { rotate: -4deg; } .gato-espiando .gato-orelha-d { rotate: 4deg; }
 .gato-feliz .gato-orelha-d { rotate: -4deg; }
 .gato-feliz .gato-bigode-e { rotate: 5deg; } .gato-feliz .gato-bigode-d { rotate: -5deg; }
 .gato-dormindo .gato-orelha-e { rotate: -4deg; translate: 0 3px; } .gato-dormindo .gato-orelha-d { rotate: 4deg; translate: 0 3px; }
@@ -83,9 +84,12 @@ select option { background: var(--fundo); color: var(--tinta); }
 @keyframes olho-vilao-d { 0%, 20%, 23%, 58%, 76%, 100% { scale: 1 1; } 21.5% { scale: 1 .08; } 61%, 73% { scale: 1 .8; } }
 .gato-digitando .gato-olho { scale: 1 .62; translate: 0 3px; }
 .gato-tampando .gato-olho { scale: 1 .06; }
-.gato-espiando .gato-olho-e { scale: 1 .06; }
-.gato-espiando .gato-olho-d { scale: 1.08 1.12; translate: -2px 2px; }
-.gato-espiando .gato-olhos { transform: translate(-2px, 2px); }
+.gato-espiando .gato-olho { scale: 1 .06; }
+.gato-espiando .gato-olhos { transform: none; }
+/* patinhas: escondidas embaixo; sobem e cobrem os olhos quando a senha aparece */
+.gato .gato-pata-sobe { translate: 0 104px; transition: translate .5s cubic-bezier(.3,1.4,.5,1); }
+.gato-espiando .gato-pata-sobe { translate: 0 0; }
+.gato-espiando .gato-pata-d .gato-pata-sobe { transition-delay: .06s; }
 /* brilho verde passando pelos olhos */
 .gato .gato-reflexo { animation: gato-reflexo 6s cubic-bezier(.5,0,.3,1) 1.1s infinite; }
 @keyframes gato-reflexo { 0% { transform: translateX(0); } 14% { transform: translateX(150px); } 14.01%, 100% { transform: translateX(0); } }
@@ -96,9 +100,11 @@ select option { background: var(--fundo); color: var(--tinta); }
 /* feliz: risadinha de vilão */
 .gato-feliz { animation: gato-ri .16s ease-in-out 10 alternate; }
 @keyframes gato-ri { from { translate: 0 0; } to { translate: 0 -3px; } }
+.gato-feliz .gato-tudo { transform: rotate(calc(var(--hr, 0deg) - 7deg)); }
+.gato-dormindo .gato-tudo { transform: rotate(5deg); }
 .gato-brilhos path { animation: gato-brilha 1.2s ease-in-out infinite; }
 .gato-brilhos path:nth-child(2) { animation-delay: .3s; } .gato-brilhos path:nth-child(3) { animation-delay: .6s; }
-@keyframes gato-brilha { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+@keyframes gato-brilha { 0%, 100% { scale: .5; opacity: .2; } 15% { scale: 1.15; opacity: 1; } 30% { scale: 1; opacity: 1; } 60% { opacity: 0; } }
 
 /* óculos que caem do céu (ações com dinheiro). O gato olha pra cima esperando. */
 .gato-cai-caixa { transform-origin: 50% 100%; will-change: transform; animation: gato-encaixa .5s cubic-bezier(.3,1.6,.5,1) calc(var(--cai, .3s) + .6s) both; }
