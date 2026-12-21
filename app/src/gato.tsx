@@ -1,11 +1,11 @@
 // Mascote da FiriDev: a cabeça da logo (gato-raposa de traço afiado, olhos em losango).
-// Tema escuro = a logo como ela é (traço branco no preto); tema claro = traço preto no branco.
+// Sempre preto, como a logo: cabeça preta sólida com traço branco, nos dois temas.
 // Humores: olhando (segue o mouse, pisca e desconfia), digitando, tampando (fecha os olhos e
 // abaixa as orelhas), espiando (um olho aberto), feliz (olhar de vilão satisfeito), triste, dormindo.
 // Itens: moeda, chave, ferramenta, notebook, coracao, estrela, foguete.
 // Tudo em SVG + CSS (só transform/opacity), leve e sem biblioteca.
 import { useEffect, useId, useRef } from 'react'
-import { BOCHECHAS, MIOLO, OLHO_D, OLHO_E, ORELHA_D, ORELHA_E, TOPO } from './logo-tracos'
+import { BOCHECHAS, MIOLO, MIOLO_ORELHA_D, MIOLO_ORELHA_E, OLHO_D, OLHO_E, ORELHA_D, ORELHA_E, TOPO } from './logo-tracos'
 
 export type Humor = 'olhando' | 'digitando' | 'tampando' | 'espiando' | 'feliz' | 'triste' | 'dormindo'
 export type Item = 'moeda' | 'chave' | 'ferramenta' | 'notebook' | 'coracao' | 'estrela' | 'foguete'
@@ -64,7 +64,8 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
   const [vx, vy, w, h] = vb.split(' ').map(Number)
   const olhoE = OLHOS[humor] ?? OLHO_E
   const olhoD = OLHOS[humor] ? espelha(OLHOS[humor]!) : OLHO_D
-  const cor = { fill: 'var(--gato-linha)' }
+  // traço branco com uma borda preta por baixo: o gato fica preto sólido em qualquer fundo
+  const cor = { fill: 'var(--gato-traco)', stroke: 'var(--gato-corpo)', strokeWidth: 9, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
 
   const svg = (
     <svg ref={ref} viewBox={vb} width={tamanho} height={(tamanho * h) / w}
@@ -82,7 +83,14 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
 
       <g className="gato-tudo">
         <path d={MIOLO} fill="var(--gato-corpo)" />
-        {/* orelhas e contorno de cima: cada metade gira pelo topo da cabeça */}
+        {/* orelhas e contorno de cima: cada metade gira pelo topo da cabeça (primeiro o preto, depois os traços) */}
+        {(['e', 'd'] as const).map((l) => (
+          <g key={l} className={`gato-orelha gato-orelha-${l}`}>
+            <g className="gato-orelha-entra"><g className="gato-orelha-tique">
+              <path d={l === 'e' ? MIOLO_ORELHA_E : MIOLO_ORELHA_D} fill="var(--gato-corpo)" />
+            </g></g>
+          </g>
+        ))}
         {(['e', 'd'] as const).map((l) => (
           <g key={l} className={`gato-orelha gato-orelha-${l}`} clipPath={`url(#${id}${l})`}>
             <g className="gato-orelha-entra"><g className="gato-orelha-tique">
@@ -112,7 +120,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
         {/* óculos escuros (no desenho; os que caem do céu ficam numa camada HTML) */}
         {oculosCaem && (
           <g className="gato-oculos">
-            <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-linha)" strokeWidth="4" strokeLinejoin="round" />
+            <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-traco)" strokeWidth="4" strokeLinejoin="round" />
             <clipPath id={`${id}l`}><path d={OCULOS} /></clipPath>
             <path d={LISTRAS} fill="var(--gato-oculos-brilho)" clipPath={`url(#${id}l)`} />
           </g>
@@ -148,7 +156,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
       <svg viewBox="26 136 148 44" aria-hidden className="oculos-voando pointer-events-none absolute"
         style={{ left: (26 - vx) * k, top: (136 - vy) * k, width: 148 * k, height: 44 * k, overflow: 'visible' }}>
         <defs><clipPath id={`${id}v`}><path d={OCULOS} /></clipPath></defs>
-        <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-linha)" strokeWidth="4" strokeLinejoin="round" />
+        <path d={OCULOS} fill="var(--gato-oculos)" stroke="var(--gato-traco)" strokeWidth="4" strokeLinejoin="round" />
         <path d={LISTRAS} fill="var(--gato-oculos-brilho)" clipPath={`url(#${id}v)`} />
       </svg>
     </span>
