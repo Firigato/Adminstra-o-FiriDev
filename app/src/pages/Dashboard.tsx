@@ -183,7 +183,7 @@ function Saudacao({ nome, tarefas, atrasadas, acao }: { nome: string; tarefas: a
         </p>
         <div className="mt-2 flex flex-wrap gap-2">{acao}</div>
       </div>
-      <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 220 : 170} className="-mb-[26px] shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
+      <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 230 : 160} className="-mb-[22px] shrink-0 max-sm:-mb-[10px] max-sm:w-[150px] max-sm:h-auto self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
     </Vidro>
   )
 }
