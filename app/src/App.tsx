@@ -1,9 +1,8 @@
 import { BadgeDollarSign, Plus, CalendarDays, Lightbulb, Eye, EyeOff, LayoutDashboard, SquareCheckBig, Users, CircleDollarSign, KeyRound, Wrench, ChartPie, LogOut, Menu } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { classeBotao, Entrada } from '@/controles'
-import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { API } from '@/lib/api'
-import { Botao, BotaoIcone, BotaoTema, Confirmacao, Vidro, Fundo, JanelaHost } from "@/ui"
+import { AvisosHost, Botao, BotaoIcone, BotaoTema, Confirmacao, Vidro, Fundo, JanelaHost } from "@/ui"
 import { Dashboard } from '@/pages/Dashboard'
 import { Clientes, FichaCliente } from '@/pages/Clientes'
 import { Cobrancas } from '@/pages/Cobrancas'
@@ -15,6 +14,7 @@ import { Venda } from '@/pages/Venda'
 import { Ideias } from '@/pages/Ideias'
 import { Agenda } from '@/pages/Agenda'
 import { Gato, Logo, type Humor } from '@/gato'
+import { ComprovanteHost } from '@/comprovante'
 import { BoasVindas, FestaHost } from '@/festa'
 
 export type Socio = { user_id: string; nome: string }
@@ -59,7 +59,8 @@ export default function App() {
         : <Login erroInicial={erroLogin} entrar={(s) => { setBoasVindas(s.nome); setSocio(s) }} />}
       {boasVindas && <BoasVindas nome={boasVindas} fim={fimBoasVindas} />}
       <FestaHost />
-      <GlassToaster labels={{ less: 'Mostrar menos', clear: 'Limpar' }} side="bottom" align="center" />
+      <ComprovanteHost />
+      <AvisosHost />
       <Confirmacao />
       <JanelaHost />
     </>

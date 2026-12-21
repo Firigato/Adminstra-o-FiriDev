@@ -6,7 +6,7 @@ import { API } from '@/lib/api'
 import { celebrar } from '@/festa'
 import { brl, data, doc, fone, linkSeguro, ROTULOS, zap } from '@/lib/fmt'
 import {
-  abrirJanela, avisar, Botao, BotaoLink, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, Selo, TD, TH, Topo, TR, useDados, Vazio,
+  abrirJanela, fecharJanela, avisar, Botao, BotaoLink, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, Selo, TD, TH, Topo, TR, useDados, Vazio,
 } from '@/ui'
 import {
   CAMPOS_CLIENTE, CAMPOS_PROJETO, camposAssinatura, carregarSocios, formAcesso, formCobranca, formManutencao, GradeAcessos, TabelaCobrancas, TabelaManutencoes,
@@ -99,7 +99,7 @@ export function FichaCliente({ id }: { id: string }) {
         if (!await confirmar('Apagar site', `Apagar o site ${p.nome}? Os acessos ligados a ele também serão apagados.`, 'Apagar')) return
         const { error } = await API.apagarProjeto(p.id)
         if (error) return avisar(error.message, 'erro')
-        avisar('Site apagado.'); r()
+        fecharJanela(); avisar('Site apagado.'); r()
       }}>Apagar este site</button>}
     </>,
     aoEnviar: async (f) => {

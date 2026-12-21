@@ -1,16 +1,41 @@
 // Peças de interface do painel, em cima dos controles lisos (controles.tsx).
 import { Figurinha, type NomeFigurinha } from '@/figurinhas'
-import { TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
+import { Check, CircleAlert, TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
 import type React from 'react'
 import { Botao, Dialogo, DialogoAcoes, DialogoConteudo, DialogoFechar, DialogoTexto, DialogoTitulo } from '@/controles'
-import { toast } from '@/components/liquid-glass/glass-toast'
 import { ROTULOS } from '@/lib/fmt'
 import { GatoNaBorda, type Humor, type Item } from '@/gato'
 import { aplicarTema, temaAtual, type Tema } from '@/lib/tema'
 
 // ---------------------------------------------------------------- avisos
-export const avisar = (msg: string, tipo: 'ok' | 'erro' = 'ok') => (tipo === 'erro' ? toast.error(msg) : toast.success(msg))
+
+// ---------------------------------------------------------------- avisos (canto de baixo)
+type Aviso = { id: number; msg: string; tipo: 'ok' | 'erro' }
+let mostrarAviso: (a: Aviso) => void = () => {}
+let nAviso = 0
+export const avisar = (msg: string, tipo: 'ok' | 'erro' = 'ok') => mostrarAviso({ id: ++nAviso, msg, tipo })
+export function AvisosHost() {
+  const [lista, setLista] = useState<Aviso[]>([])
+  useEffect(() => {
+    mostrarAviso = (a) => {
+      setLista((l) => [...l, a].slice(-3))
+      setTimeout(() => setLista((l) => l.filter((x) => x.id !== a.id)), a.tipo === 'erro' ? 6000 : 3500)
+    }
+    return () => { mostrarAviso = () => {} }
+  }, [])
+  return (
+    <div data-glass-skip="" className="pointer-events-none fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[120] grid justify-items-center gap-2 px-4 max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]">
+      {lista.map((a) => (
+        <button key={a.id} type="button" role={a.tipo === 'erro' ? 'alert' : 'status'} onClick={() => setLista((l) => l.filter((x) => x.id !== a.id))}
+          className="aviso pointer-events-auto flex max-w-[min(26rem,100%)] cursor-pointer items-center gap-2.5 rounded-[18px] border-0 bg-tinta px-4 py-3 text-left text-[14px] font-semibold text-contra">
+          {a.tipo === 'erro' ? <CircleAlert className="size-[18px] shrink-0" /> : <span className="grid size-[20px] shrink-0 place-items-center rounded-full bg-neon text-[#0a0a0b]"><Check className="size-3" strokeWidth={4} /></span>}
+          {a.msg}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 // ---------------------------------------------------------------- fundo
 export function Fundo() {
@@ -185,7 +210,7 @@ export function lerForm(form: HTMLFormElement, defs: Campo[]) {
 }
 
 // ---------------------------------------------------------------- janela (modal)
-export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
+export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; estreita?: boolean; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
 export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: () => void }) {
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -198,19 +223,20 @@ export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: 
     const form = e.currentTarget
     if (!form.reportValidity() || !j) return
     setEnviando(true)
-    const r = await j.aoEnviar(form)
+    // se der erro inesperado, o botão não pode ficar preso em "Salvando…"
+    const r = await j.aoEnviar(form).catch(() => 'Não deu para salvar. Confira a internet e tente de novo.')
     setEnviando(false)
     if (typeof r === 'string') setErro(r)
     else fechar()
   }
   return (
     <Dialogo open={Boolean(janela)} onOpenChange={(o) => { if (!o) fechar() }}>
-      <DialogoConteudo className="w-[min(40rem,calc(100%-1.5rem))]">
+      <DialogoConteudo className={j?.estreita ? 'w-[min(29rem,calc(100%-1.5rem))]' : 'w-[min(40rem,calc(100%-1.5rem))]'}>
         {j && (
-          <form onSubmit={enviar} noValidate className="grid gap-4">
+          <form onSubmit={enviar} onChange={() => erro && setErro('')} noValidate className="grid gap-4">
             <DialogoTitulo>{j.titulo}</DialogoTitulo>
             {j.descricao && <DialogoTexto>{j.descricao}</DialogoTexto>}
-            <div className="-mx-1 grid max-h-[min(58dvh,560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
+            <div className="-mx-1 grid max-h-[min(calc(100dvh-14.5rem),560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
             <p role="alert" className="min-h-[1em] text-sm text-alerta">{erro}</p>
             <DialogoAcoes>
               <DialogoFechar type="button">Cancelar</DialogoFechar>
@@ -260,6 +286,7 @@ export const TR = 'transition-colors hover:bg-tinta/[.04] max-md:grid max-md:gri
 // ---------------------------------------------------------------- janela global
 let mostrarJanela: (j: Janela | null) => void = () => {}
 export const abrirJanela = (j: Janela) => mostrarJanela(j)
+export const fecharJanela = () => mostrarJanela(null)
 export function JanelaHost() {
   const [j, setJ] = useState<Janela | null>(null)
   useEffect(() => { mostrarJanela = setJ }, [])

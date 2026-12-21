@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, fimMes, hoje, maiuscula, MESES, opcoes, ROTULOS, somaMes } from '@/lib/fmt'
 import {
-  abrirJanela, avisar, Botao, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, NavMes, Selo, TD, TH, Topo, TR, useDados, Vazio, type Campo,
+  abrirJanela, fecharJanela, avisar, Botao, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, NavMes, Selo, TD, TH, Topo, TR, useDados, Vazio, type Campo,
 } from '@/ui'
 import { carregarSocios } from './comum'
 import { Item } from './Clientes'
@@ -54,7 +54,7 @@ export function Custos() {
           if (!await confirmar('Apagar custo', `Apagar "${c.descricao}" de ${brl(c.valor)}?`, 'Apagar')) return
           const { error } = await API.apagarCusto(c.id)
           if (error) return avisar(error.message, 'erro')
-          avisar('Custo apagado.'); r()
+          fecharJanela(); avisar('Custo apagado.'); r()
         }}>Apagar este custo</button>}
       </>,
       aoEnviar: async (f) => {
