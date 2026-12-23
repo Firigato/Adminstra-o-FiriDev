@@ -23,7 +23,7 @@ export function Fundo() {
 // Painel de vidro só em CSS. Sobre o fundo liso, o vidro WebGL não muda nada na tela, mas
 // refaz uma "foto" da página a cada troca de tela ou rolagem, e é isso que travava.
 const SOMBRA = 'shadow-[0_16px_36px_rgba(0,0,0,.08),0_26px_56px_rgba(0,0,0,.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,.35)]'
-export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/[.13] dark:bg-[#111113] ${SOMBRA}`
+export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/30 dark:bg-[#232325] ${SOMBRA}`
 export function Vidro({ className = '', children, ...p }: { className?: string; children?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return <div className={`${VIDRO} ${className}`} {...p}>{children}</div>
 }
@@ -83,7 +83,7 @@ export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactN
       className={`inclina grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
     >
       <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
-      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] tabular-nums ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}><Contador valor={valor} /></strong>
+      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] tabular-nums ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''} ${typeof valor === 'string' ? 'valor' : ''}`}><Contador valor={valor} /></strong>
       {extra && <small className={`text-xs ${destaque ? 'text-contra/60' : 'text-tinta/50'}`}>{extra}</small>}
     </div>
   )
@@ -218,7 +218,7 @@ export function lerForm(form: HTMLFormElement, defs: Campo[]) {
 }
 
 // ---------------------------------------------------------------- janela (modal)
-export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
+export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; estreita?: boolean; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
 export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: () => void }) {
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -231,19 +231,20 @@ export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: 
     const form = e.currentTarget
     if (!form.reportValidity() || !j) return
     setEnviando(true)
-    const r = await j.aoEnviar(form)
+    // se der erro inesperado, o botão não pode ficar preso em "Salvando…"
+    const r = await j.aoEnviar(form).catch(() => 'Não deu para salvar. Confira a internet e tente de novo.')
     setEnviando(false)
     if (typeof r === 'string') setErro(r)
     else fechar()
   }
   return (
     <GlassDialog open={Boolean(janela)} onOpenChange={(o) => { if (!o) fechar() }}>
-      <GlassDialogContent className="!w-[min(40rem,calc(100%-1.5rem))] text-tinta">
+      <GlassDialogContent className={`${j?.estreita ? '!w-[min(29rem,calc(100%-1.5rem))]' : '!w-[min(40rem,calc(100%-1.5rem))]'} text-tinta`}>
         {j && (
-          <form onSubmit={enviar} noValidate className="grid gap-4">
+          <form onSubmit={enviar} onChange={() => erro && setErro('')} noValidate className="grid gap-4">
             <GlassDialogTitle>{j.titulo}</GlassDialogTitle>
             {j.descricao && <GlassDialogDescription>{j.descricao}</GlassDialogDescription>}
-            <div className="-mx-1 grid max-h-[min(58dvh,560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
+            <div className="-mx-1 grid max-h-[min(calc(100dvh-14.5rem),560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
             <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
             <GlassDialogFooter>
               <GlassDialogClose type="button">Cancelar</GlassDialogClose>
@@ -291,11 +292,13 @@ export function Confirmacao() {
 // ---------------------------------------------------------------- tabela responsiva
 export const TH = 'px-3 py-2.5 text-left text-[11px] font-medium tracking-[.07em] whitespace-nowrap text-tinta/45 uppercase border-b border-tinta/10'
 export const TD = 'px-3 py-3 align-middle border-b border-tinta/5 max-md:p-0 max-md:border-0'
-export const TR = 'transition-colors hover:bg-tinta/[.03] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-tinta/8 max-md:py-3.5 last:[&>td]:border-0'
+// fundo opaco no hover: com transparência, o vidro dos botões lia o fundo como preto e ficava cinza
+export const TR = 'transition-colors hover:bg-[#f8f8f9] dark:hover:bg-[#2a2a2c] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-tinta/8 max-md:py-3.5 last:[&>td]:border-0'
 
 // ---------------------------------------------------------------- janela global
 let mostrarJanela: (j: Janela | null) => void = () => {}
 export const abrirJanela = (j: Janela) => mostrarJanela(j)
+export const fecharJanela = () => mostrarJanela(null)
 export function JanelaHost() {
   const [j, setJ] = useState<Janela | null>(null)
   useEffect(() => { mostrarJanela = setJ }, [])

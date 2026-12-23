@@ -6,7 +6,7 @@ import { API } from '@/lib/api'
 import { celebrar } from '@/festa'
 import { brl, data, doc, fone, linkSeguro, ROTULOS, zap } from '@/lib/fmt'
 import {
-  abrirJanela, avisar, Botao, BotaoLink, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, Selo, TD, TH, Topo, TR, useDados, Vazio,
+  abrirJanela, fecharJanela, avisar, Botao, BotaoLink, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, Selo, TD, TH, Topo, TR, useDados, Vazio,
 } from '@/ui'
 import {
   CAMPOS_CLIENTE, CAMPOS_PROJETO, camposAssinatura, carregarSocios, formAcesso, formCobranca, formManutencao, GradeAcessos, TabelaCobrancas, TabelaManutencoes,
@@ -99,7 +99,7 @@ export function FichaCliente({ id }: { id: string }) {
         if (!await confirmar('Apagar site', `Apagar o site ${p.nome}? Os acessos ligados a ele também serão apagados.`, 'Apagar')) return
         const { error } = await API.apagarProjeto(p.id)
         if (error) return avisar(error.message, 'erro')
-        avisar('Site apagado.'); r()
+        fecharJanela(); avisar('Site apagado.'); r()
       }}>Apagar este site</button>}
     </>,
     aoEnviar: async (f) => {
@@ -175,7 +175,7 @@ export function FichaCliente({ id }: { id: string }) {
                     avisar('Mensalidade apagada.'); r()
                   }}>Apagar</Botao>
                 </div>}>
-                  <div className="flex flex-wrap items-center gap-2 font-semibold">{a.descricao} · {brl(a.valor)} {!a.ativa && <Selo v="encerrado" mapa={{ encerrado: 'Parada' }} />}</div>
+                  <div className="flex flex-wrap items-center gap-2 font-semibold">{a.descricao} · <span className="valor">{brl(a.valor)}</span> {!a.ativa && <Selo v="encerrado" mapa={{ encerrado: 'Parada' }} />}</div>
                   <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[a.intervalo_meses]}, vence dia {a.dia_vencimento}{p ? ` · ${p.nome}` : ''}{a.fim ? ` · até ${data(a.fim)}` : ''}</div>
                 </Item>
               )
@@ -206,7 +206,7 @@ export function FichaCliente({ id }: { id: string }) {
 
 export function Item({ children, acao }: { children: React.ReactNode; acao?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-tinta/10 bg-tinta/[.03] px-4 py-3 text-tinta shadow-[inset_0_1px_0_rgb(var(--tinta-rgb)/.06)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-tinta/10 bg-[#f8f8f9] dark:bg-[#2a2a2c] px-4 py-3 text-tinta shadow-[inset_0_1px_0_rgb(var(--tinta-rgb)/.06)]">
       <div className="min-w-[180px] flex-1">{children}</div>{acao}
     </div>
   )
