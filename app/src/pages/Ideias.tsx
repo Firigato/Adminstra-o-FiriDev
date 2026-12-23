@@ -267,41 +267,41 @@ export function Ideias() {
 
   return (
     <>
-      <Topo titulo="Ideias" acoes={<>
+      <Topo titulo="Ideias" figura="brilhos" acoes={<>
         <Botao onClick={() => setLista((v) => !v)}><PanelLeft />Notas</Botao>
         <Botao tom="principal" onClick={() => criar({})}><Plus />Nova nota</Botao>
       </>} />
-      <div className="relative flex h-[calc(100dvh-190px)] min-h-[440px] gap-3 sm:h-[calc(100dvh-170px)]">
+      <div className="relative flex h-[calc(100dvh-270px)] min-h-[380px] md:min-h-[440px] gap-3 md:h-[calc(100dvh-170px)]">
         {/* lista de notas (o lado Obsidian) */}
-        <aside data-ui className={`ideias-lista z-20 flex w-[270px] shrink-0 flex-col gap-3 rounded-[26px] border border-black/[.05] bg-white p-3.5 shadow-[0_16px_36px_rgba(0,0,0,.08)] dark:border-white/15 dark:bg-[#111113]
+        <aside data-ui className={`ideias-lista z-20 flex w-[270px] shrink-0 flex-col gap-3 rounded-[20px] border border-black/[.05] bg-white p-3.5 dark:border-white/12 dark:bg-sup2
           max-lg:absolute max-lg:top-0 max-lg:bottom-0 max-lg:left-0 ${lista ? 'ideias-lista-aberta' : 'max-lg:pointer-events-none max-lg:-translate-x-[110%] max-lg:opacity-0 lg:hidden'}`}>
           <div className="flex items-center justify-between px-1">
-            <span className="flex items-center gap-2 text-[15px] font-extrabold tracking-[-0.02em]"><ListTree className="size-[18px]" />Notas <span className="rounded-full bg-tinta/8 px-2 text-[12px] font-bold text-tinta/60">{ideias.length}</span></span>
-            <button type="button" aria-label="Fechar lista" onClick={() => setLista(false)} className="grid size-8 place-items-center rounded-full text-tinta/50 hover:bg-tinta/8 hover:text-tinta"><X className="size-4" /></button>
+            <span className="flex items-center gap-2 text-[15px] titulo"><ListTree className="size-[18px]" />Notas <span className="rounded-full bg-tinta/8 px-2 text-[12px] font-bold text-tinta/60">{ideias.length}</span></span>
+            <button type="button" aria-label="Fechar lista" onClick={() => setLista(false)} className="grid size-8 place-items-center rounded-full text-tinta/55 hover:bg-tinta/8 hover:text-tinta"><X className="size-4" /></button>
           </div>
           <label className="relative block">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tinta/35" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tinta/55" />
             <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nas notas" aria-label="Buscar nas notas"
-              className="w-full rounded-full border border-tinta/10 bg-tinta/[.04] py-2 pr-3 pl-9 text-[14px] text-tinta outline-none placeholder:text-tinta/35 focus:border-tinta/35" />
+              className="w-full rounded-full border border-tinta/10 bg-tinta/[.04] py-2 pr-3 pl-9 text-[14px] text-tinta outline-none placeholder:text-tinta/40 focus:border-tinta/35" />
           </label>
           <div className="ideia-rola -mx-1 grid min-h-0 flex-1 content-start gap-1 overflow-y-auto px-1">
             {filtradas.map((i) => (
               <button key={i.id} type="button" onClick={() => centrar(i)}
                 className={`flex items-center gap-2.5 rounded-[12px] px-2.5 py-2 text-left text-[14px] transition-colors ${sel?.id === i.id ? 'bg-tinta text-contra' : 'text-tinta/80 hover:bg-tinta/[.06]'}`}>
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: BOLINHA[i.cor] }} />
-                <span className={`min-w-0 flex-1 truncate ${i.tipo === 'tarefa' && i.feito ? 'line-through opacity-50' : ''} ${i.tipo === 'titulo' ? 'font-extrabold' : 'font-medium'}`}>{i.titulo || 'Sem título'}</span>
+                <span className={`min-w-0 flex-1 truncate ${i.tipo === 'tarefa' && i.feito ? 'line-through opacity-50' : ''} ${i.tipo === 'titulo' ? 'font-bold' : 'font-medium'}`}>{i.titulo || 'Sem título'}</span>
                 {i.tipo === 'tarefa' && <CheckSquare className="size-3.5 shrink-0 opacity-50" />}
               </button>
             ))}
-            {!filtradas.length && <p className="px-2 py-3 text-[13px] text-tinta/45">{busca ? 'Nada com esse nome.' : 'Nenhuma nota ainda.'}</p>}
+            {!filtradas.length && <p className="px-2 py-3 text-[13px] text-tinta/55">{busca ? 'Nada com esse nome.' : 'Nenhuma nota ainda.'}</p>}
           </div>
           {selNota && (
             <div key={selNota.id} className="ideias-painel grid max-h-[40%] gap-2 overflow-y-auto border-t border-tinta/8 pt-3 text-[13px]">
-              <span className="text-[11px] font-semibold tracking-[.08em] text-tinta/45 uppercase">Ligações de "{selNota.titulo || 'Sem título'}"</span>
+              <span className="text-[11px] font-mono text-tinta/55">Ligações de "{selNota.titulo || 'Sem título'}"</span>
               {ligadas.length ? ligadas.map((i) => <button key={i.id} type="button" onClick={() => centrar(i)} className="flex items-center gap-1.5 truncate text-left font-medium hover:underline"><ArrowRight className="size-3.5 shrink-0 opacity-50" />{i.titulo || 'Sem título'}</button>)
-                : <span className="text-tinta/40">Nenhuma seta ainda.</span>}
+                : <span className="text-tinta/55">Nenhuma seta ainda.</span>}
               {citadoEm.length > 0 && <>
-                <span className="mt-1 text-[11px] font-semibold tracking-[.08em] text-tinta/45 uppercase">Citado em</span>
+                <span className="mt-1 text-[11px] font-mono text-tinta/55">Citado em</span>
                 {citadoEm.map((i) => <button key={i.id} type="button" onClick={() => centrar(i)} className="flex items-center gap-1.5 truncate text-left font-medium hover:underline"><Link2 className="size-3.5 shrink-0 opacity-50" />{i.titulo || 'Sem título'}</button>)}
               </>}
             </div>
@@ -311,7 +311,7 @@ export function Ideias() {
         {/* lousa (o lado Miro) */}
         <div ref={area} onPointerDown={fundoDown} onPointerMove={fundoMove} onPointerUp={fundoUp} onPointerCancel={fundoUp}
           onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('[data-ideia], [data-ui]')) { const p = paraLousa(e.clientX, e.clientY); criar({ x: Math.round(p.x - 120), y: Math.round(p.y - 30) }) } }}
-          className={`ideias-lousa relative min-w-0 flex-1 touch-none overflow-hidden rounded-[26px] border border-black/[.05] bg-[#fafafa] select-none dark:border-white/12 dark:bg-[#151517] ${voando ? 'ideias-voando' : ''} ${ligando ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
+          className={`ideias-lousa relative min-w-0 flex-1 touch-none overflow-hidden rounded-[20px] border border-black/[.05] bg-[#fafafa] select-none dark:border-white/12 dark:bg-[#0a0a0b] ${voando ? 'ideias-voando' : ''} ${ligando ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
           style={estiloArea}>
           <div className="ideias-mundo absolute top-0 left-0 origin-top-left" style={{ transform: `translate3d(${vista.x}px, ${vista.y}px, 0) scale(${vista.z})` }}>
             {/* setas */}
@@ -323,7 +323,7 @@ export function Ideias() {
                 const { d, ponta } = caminho(borda(ca, dx, dy, 4), borda(cb, -dx, -dy, 6))
                 const ativa = sel?.tipo === 'lig' && sel.id === l.id
                 return (
-                  <g key={l.id} className={`ideia-seta ${ativa ? 'text-[#7cbf1e] dark:text-[#b8f34a]' : 'text-tinta/35'}`}>
+                  <g key={l.id} className={`ideia-seta ${ativa ? 'text-neon-tx' : 'text-tinta/55'}`}>
                     <path d={d} fill="none" stroke="transparent" strokeWidth={18 / vista.z} className="pointer-events-auto cursor-pointer" data-ui
                       onPointerDown={(e) => { e.stopPropagation(); setSel({ tipo: 'lig', id: l.id }) }} />
                     <path d={d} fill="none" stroke="currentColor" strokeWidth={ativa ? 3.5 : 2.5} strokeLinecap="round" className="ideia-seta-linha" pathLength={1} />
@@ -333,7 +333,7 @@ export function Ideias() {
               })}
               {origem && mouse && (() => {
                 const c = centro(origem), { d, ponta } = caminho(borda(c, mouse.x - c.x, mouse.y - c.y, 4), mouse)
-                return <g className="text-[#8fd61f]"><path d={d} fill="none" stroke="currentColor" strokeWidth={3} strokeDasharray="8 7" className="ideia-seta-viva" /><path d={ponta} fill="currentColor" /></g>
+                return <g className="text-neon-tx"><path d={d} fill="none" stroke="currentColor" strokeWidth={3} strokeDasharray="8 7" className="ideia-seta-viva" /><path d={ponta} fill="currentColor" /></g>
               })()}
             </svg>
 
@@ -350,7 +350,7 @@ export function Ideias() {
 
             {/* barra da nota selecionada */}
             {selNota && !ligando && (
-              <div data-ui className="ideias-barra absolute z-30 flex items-center gap-1 rounded-full border border-black/10 bg-white p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.35)] dark:border-white/15 dark:bg-[#2a2a2e]"
+              <div data-ui className="ideias-barra absolute z-30 flex items-center gap-1 rounded-full border border-black/10 bg-white p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.35)] dark:border-white/12 dark:bg-sup2"
                 style={{ left: selNota.x, top: selNota.y - 10, transform: `translateY(-100%) scale(${1 / vista.z})`, transformOrigin: 'bottom left' }}>
                 {(Object.keys(CORES) as Cor[]).map((c) => (
                   <button key={c} type="button" aria-label={`Cor ${c}`} onClick={() => salvar(selNota.id, { cor: c })}
@@ -366,7 +366,7 @@ export function Ideias() {
           </div>
 
           {/* ferramentas (estilo Miro) */}
-          <div data-ui className="ideias-ferramentas absolute top-1/2 left-3 z-20 grid -translate-y-1/2 gap-1 rounded-[20px] border border-black/10 bg-white p-1.5 shadow-[0_12px_30px_-10px_rgba(0,0,0,.3)] dark:border-white/15 dark:bg-[#2a2a2e]">
+          <div data-ui className="ideias-ferramentas absolute top-1/2 left-3 z-20 grid -translate-y-1/2 gap-1 rounded-[20px] border border-black/10 bg-white p-1.5 shadow-[0_12px_30px_-10px_rgba(0,0,0,.3)] dark:border-white/12 dark:bg-sup2">
             <Ferramenta rotulo="Mover a lousa" ativo={!ligando} onClick={() => setLigando(null)}><Hand /></Ferramenta>
             <Ferramenta rotulo="Nota" onClick={() => criar({ cor: 'amarelo' })}><StickyNote /></Ferramenta>
             <Ferramenta rotulo="Tarefa" onClick={() => criar({ tipo: 'tarefa', cor: 'rosa' })}><CheckSquare /></Ferramenta>
@@ -375,7 +375,7 @@ export function Ideias() {
           </div>
 
           {/* zoom */}
-          <div data-ui className="absolute right-3 bottom-3 z-20 flex items-center gap-1 rounded-full border border-black/10 bg-white p-1 shadow-[0_12px_30px_-10px_rgba(0,0,0,.3)] dark:border-white/15 dark:bg-[#2a2a2e]">
+          <div data-ui className="absolute right-3 bottom-3 z-20 flex items-center gap-1 rounded-full border border-black/10 bg-white p-1 shadow-[0_12px_30px_-10px_rgba(0,0,0,.3)] dark:border-white/12 dark:bg-sup2">
             <Ferramenta rotulo="Diminuir zoom" onClick={() => zoomEm(1 / 1.25)}><Minus /></Ferramenta>
             <button type="button" onClick={() => zoomEm(1 / vista.z)} className="min-w-[52px] rounded-full px-1 text-[13px] font-bold text-tinta/70 tabular-nums hover:text-tinta" aria-label="Zoom 100%">{Math.round(vista.z * 100)}%</button>
             <Ferramenta rotulo="Aumentar zoom" onClick={() => zoomEm(1.25)}><Plus /></Ferramenta>
@@ -383,13 +383,13 @@ export function Ideias() {
           </div>
 
           {local && (
-            <div data-ui className="absolute top-3 right-3 z-20 max-w-[280px] rounded-[14px] border border-amber-400/30 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-900 shadow-sm dark:bg-amber-400/10 dark:text-amber-200">
+            <div data-ui className="absolute top-3 right-3 z-20 max-w-[280px] rounded-[14px] border border-tinta/15 bg-sup2 px-3 py-2 text-[12px] leading-snug text-tinta/75">
               Salvando só neste aparelho. Quando as tabelas forem criadas no Supabase, a lousa passa a ser dividida com o sócio.
             </div>
           )}
           {ligando && (
             <div data-ui className="ideias-aviso absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#111113] px-4 py-2 text-[13px] font-semibold text-white shadow-lg">
-              <ArrowRight className="size-4 text-[#b8f34a]" />Toque na nota que vai receber a seta
+              <ArrowRight className="size-4 text-neon" />Toque na nota que vai receber a seta
               <button type="button" onClick={() => { setLigando(null); setMouse(null) }} className="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-[12px]">Cancelar</button>
             </div>
           )}
@@ -399,7 +399,7 @@ export function Ideias() {
               <div className="ideias-vazio grid justify-items-center gap-2 text-center">
                 <GatoNaBorda humor="dormindo" item="estrela" tamanho={130} />
                 <strong className="text-[18px] tracking-[-0.02em]">Lousa vazia. Bora ter ideia?</strong>
-                <span className="text-[13px] text-tinta/50">Clique duas vezes em qualquer lugar ou aperte N pra criar uma nota.</span>
+                <span className="text-[13px] text-tinta/55">Clique duas vezes em qualquer lugar ou aperte N pra criar uma nota.</span>
               </div>
             </div>
           )}
@@ -464,7 +464,7 @@ function Nota({ i, n, z, nova, medir, selecionada, editando, ligando, origem, se
   return (
     <div ref={ref} data-ideia={i.id} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onDoubleClick={(e) => { e.stopPropagation(); editar() }}
-      className={`ideia absolute ${titulo_ ? 'ideia-titulo' : `rounded-[18px] border ${CORES[i.cor]} p-3.5 shadow-[0_2px_0_rgba(0,0,0,.04),0_14px_28px_-16px_rgba(0,0,0,.35)]`}
+      className={`ideia absolute ${titulo_ ? 'ideia-titulo' : `rounded-[16px] border ${CORES[i.cor]} p-3.5 shadow-[0_2px_0_rgba(0,0,0,.04),0_14px_28px_-16px_rgba(0,0,0,.35)]`}
         ${selecionada ? 'ideia-sel' : ''} ${origem ? 'ideia-origem' : ''} ${ligando && !origem ? 'ideia-alvo' : ''} ${arrastando ? 'ideia-arrastando' : ''} ${nova ? 'ideia-nova' : 'ideia-entra'}
         ${editando ? 'cursor-text' : ligando ? 'cursor-pointer' : 'cursor-grab'} text-tinta`}
       style={{ transform: `translate3d(${i.x}px, ${i.y}px, 0)`, width: i.largura, animationDelay: nova ? '0s' : `${Math.min(n, 12) * 0.04}s` } as CSSProperties}>
@@ -472,14 +472,14 @@ function Nota({ i, n, z, nova, medir, selecionada, editando, ligando, origem, se
         <div className="grid gap-2" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) fechar() }}>
           <input autoFocus value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder={titulo_ ? 'Título' : 'Título da nota'} maxLength={200}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus() } if (e.key === 'Escape') fechar() }}
-            className={`w-full bg-transparent font-extrabold tracking-[-0.02em] outline-none placeholder:text-tinta/30 ${titulo_ ? 'text-[34px] leading-tight' : 'text-[16px]'}`} />
+            className={`w-full bg-transparent titulo outline-none placeholder:text-tinta/30 ${titulo_ ? 'text-[34px] leading-tight' : 'text-[16px]'}`} />
           {!titulo_ && (
             <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={Math.max(3, texto.split('\n').length + 1)} maxLength={20000}
               placeholder={'Escreva aqui...\n- lista com traço\n[[Outra nota]] cria um link'}
               onKeyDown={(e) => { if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) fechar() }}
               className="ideia-rola w-full resize-none bg-transparent text-[14px] leading-relaxed outline-none placeholder:text-tinta/30" />
           )}
-          <span className="text-[11px] text-tinta/40">Clique fora (ou Ctrl+Enter) pra salvar</span>
+          <span className="text-[11px] text-tinta/55">Clique fora (ou Ctrl+Enter) pra salvar</span>
         </div>
       ) : (
         <>
@@ -490,7 +490,7 @@ function Nota({ i, n, z, nova, medir, selecionada, editando, ligando, origem, se
                 {i.feito && <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.5 L5 9 L9.5 3.5" /></svg>}
               </button>
             )}
-            <p className={`min-w-0 flex-1 break-words ${titulo_ ? 'text-[34px] leading-tight font-black tracking-[-0.04em]' : 'text-[16px] leading-snug font-extrabold tracking-[-0.02em]'} ${i.tipo === 'tarefa' && i.feito ? 'line-through opacity-50' : ''} ${!i.titulo ? 'text-tinta/35' : ''}`}>
+            <p className={`min-w-0 flex-1 break-words ${titulo_ ? 'text-[34px] leading-tight titulo' : 'text-[16px] leading-snug titulo'} ${i.tipo === 'tarefa' && i.feito ? 'line-through opacity-50' : ''} ${!i.titulo ? 'text-tinta/55' : ''}`}>
               {i.titulo || (titulo_ ? 'Título' : 'Sem título')}
             </p>
           </div>
@@ -507,7 +507,7 @@ function renderTexto(t: string, irPara: (titulo: string) => void) {
     const m = p.match(/^\[\[([^\]]+)\]\]$/)
     if (!m) return <span key={`${k}-${j}`}>{p}</span>
     return <button key={`${k}-${j}`} type="button" onClick={(e) => { e.stopPropagation(); irPara(m[1]) }}
-      className="mx-0.5 inline rounded-[6px] bg-tinta/[.08] px-1.5 font-semibold text-tinta underline decoration-[#8fd61f] decoration-2 underline-offset-2 hover:bg-[#b8f34a]/40">{m[1]}</button>
+      className="mx-0.5 inline rounded-[6px] bg-tinta/[.08] px-1.5 font-semibold text-tinta underline decoration-neon-tx decoration-2 underline-offset-2 hover:bg-neon/40">{m[1]}</button>
   })
   return t.split('\n').map((l, k) => {
     if (/^\s*[-*] /.test(l)) return <div key={k} className="flex gap-2"><span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-tinta/50" /><span className="min-w-0 break-words">{linha(l.replace(/^\s*[-*] /, ''), k)}</span></div>

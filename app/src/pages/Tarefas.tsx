@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Check, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { API } from '@/lib/api'
 import { data as dataBr, hoje } from '@/lib/fmt'
-import { abrirJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
+import { abrirJanela, fecharJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
 import { carregarSocios, nomeSocio } from './comum'
 import { Confete, Gato, GatoNaBorda } from '@/gato'
 import { celebrar } from '@/festa'
@@ -17,8 +17,8 @@ type Tarefa = {
 }
 const COLUNAS: { id: Status; nome: string; ponto: string }[] = [
   { id: 'a_fazer', nome: 'A fazer', ponto: 'bg-tinta/40' },
-  { id: 'fazendo', nome: 'Fazendo', ponto: 'bg-amber-400' },
-  { id: 'feito', nome: 'Feito', ponto: 'bg-emerald-400' },
+  { id: 'fazendo', nome: 'Fazendo', ponto: 'bg-tinta' },
+  { id: 'feito', nome: 'Feito', ponto: 'bg-neon-tx' },
 ]
 const PRIORIDADE = { alta: 'Alta', normal: 'Normal', baixa: 'Baixa' }
 
@@ -100,20 +100,20 @@ export function Tarefas() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 text-tinta">
           <BotaoIcone rotulo="Dia anterior" onClick={() => setDia(somaDia(dia, -1))}><ChevronLeft className="size-[18px]" /></BotaoIcone>
-          <div className="min-w-[190px] text-center leading-tight">
+          <div className="solto min-w-[190px] text-center leading-tight">
             <strong className="block">{rotuloDia(dia)}</strong>
-            <small className="text-tinta/50">{nomeDia(dia)}</small>
+            <small className="text-tinta/55">{nomeDia(dia)}</small>
           </div>
           <BotaoIcone rotulo="Próximo dia" onClick={() => setDia(somaDia(dia, 1))}><ChevronRight className="size-[18px]" /></BotaoIcone>
         </div>
         {dia !== hoje() && <Botao size="sm" onClick={() => setDia(hoje())}>Voltar para hoje</Botao>}
         <span className="flex-1" />
         {total > 0 && (
-          <div className="relative flex min-w-[200px] items-center gap-3 text-[13px] text-tinta/60 max-sm:w-full">
+          <div className="solto relative flex min-w-[200px] items-center gap-3 text-[13px] text-tinta/60 max-sm:w-full">
             {tudo && <Gato soCabeca humor="feliz" tamanho={34} className="-my-2" />}
             <span className="whitespace-nowrap">{tudo ? <b className="text-tinta">Tudo feito!</b> : <>{feitas} de {total} feitas</>}</span>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-tinta/10">
-              <span className="block h-full rounded-full bg-emerald-400 transition-[width] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]" style={{ width: `${(feitas / total) * 100}%` }} />
+              <span className="block h-full rounded-full bg-neon transition-[width] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]" style={{ width: `${(feitas / total) * 100}%` }} />
             </span>
             <Confete disparo={confete} />
           </div>
@@ -158,7 +158,7 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
 
   return (
     <Vidro
-      className={`grid min-w-0 gap-2.5 rounded-[26px] p-3.5 text-tinta transition-[outline-color] outline-2 outline-offset-2 ${alvo ? 'outline-tinta/25 outline-dashed' : 'outline-transparent'}`}
+      className={`grid min-w-0 gap-2.5 rounded-[20px] p-3.5 text-tinta transition-[outline-color] outline-2 outline-offset-2 ${alvo ? 'outline-tinta/25 outline-dashed' : 'outline-transparent'}`}
       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (alvo !== 'fim' && e.target === e.currentTarget) setAlvo('fim') }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setAlvo(null) }}
       onDrop={(e) => soltar(e)}
@@ -181,13 +181,13 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
         </div>
       ))}
       {alvo === 'fim' && <div className="h-1 rounded-full bg-tinta/30" />}
-      {!tarefas.length && alvo !== 'fim' && <div className="grid justify-items-center gap-1 rounded-2xl border border-dashed border-tinta/12 px-3 py-5 text-center text-[13px] text-tinta/40">
+      {!tarefas.length && alvo !== 'fim' && <div className="grid justify-items-center gap-1 rounded-2xl border border-dashed border-tinta/12 px-3 py-5 text-center text-[13px] text-tinta/55">
         {col.id === 'a_fazer' && !lista.length && <GatoNaBorda humor="dormindo" tamanho={84} className="mb-2" />}
         {col.id === 'feito' ? 'Nada concluído ainda.' : col.id === 'fazendo' ? 'Arraste pra cá o que começou.' : lista.length ? 'Nada pra fazer. Boa!' : 'Dia livre. Bora planejar?'}</div>}
 
       {col.id !== 'feito' && (
         <form onSubmit={adicionar} className="flex items-center gap-2 rounded-2xl px-1.5 focus-within:bg-tinta/[.04]">
-          <Plus aria-hidden className="size-4 text-tinta/40" />
+          <Plus aria-hidden className="size-4 text-tinta/55" />
           <input ref={entrada} value={novo} onChange={(e) => setNovo(e.target.value)} disabled={enviando}
             placeholder="Adicionar tarefa" aria-label={`Adicionar tarefa em ${col.nome}`}
             className="h-10 min-w-0 flex-1 bg-transparent text-[14px] text-tinta outline-none placeholder:text-tinta/40" />
@@ -201,26 +201,26 @@ function Coluna({ col, tarefas, lista, dia, mover, criar, abrir }: {
 function CartaoTarefa({ t, dia, abrir, alternar, voltar, avancar }: { t: Tarefa; dia: string; abrir: () => void; alternar: () => void; voltar?: () => void; avancar?: () => void }) {
   const feito = t.status === 'feito'
   const [arrastando, setArrastando] = useState(false)
-  const seta = 'grid size-7 cursor-pointer place-items-center rounded-full text-tinta/50 transition hover:bg-tinta/10 hover:text-tinta lg:hidden'
+  const seta = 'grid size-7 cursor-pointer place-items-center rounded-full text-tinta/55 transition hover:bg-tinta/10 hover:text-tinta lg:hidden'
   return (
     <article draggable
       onDragStart={(e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; setArrastando(true) }}
       onDragEnd={() => setArrastando(false)}
-      className={`group grid cursor-grab gap-2 rounded-[18px] animate-[sobe_.4s_cubic-bezier(.2,.9,.25,1.12)_both] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(0,0,0,.18)] border border-tinta/8 bg-[var(--fundo)] p-3 shadow-[0_1px_2px_rgba(0,0,0,.05)] transition hover:border-tinta/20 active:cursor-grabbing ${arrastando ? 'opacity-40' : ''}`}>
+      className={`group grid cursor-grab gap-2 rounded-[16px] animate-[sobe_.4s_cubic-bezier(.2,.9,.25,1.12)_both] hover:-translate-y-0.5 border border-tinta/8 bg-[var(--fundo)] p-3 transition hover:border-tinta/20 active:cursor-grabbing ${arrastando ? 'opacity-40' : ''}`}>
       <div className="flex items-start gap-2.5">
         <button type="button" onClick={alternar} aria-label={feito ? 'Marcar como não feita' : 'Marcar como feita'}
-          className={`mt-0.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] text-[11px] transition ${feito ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-tinta/30 hover:border-emerald-500'}`}>
+          className={`mt-0.5 grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] text-[11px] transition ${feito ? 'border-neon bg-neon text-[#111113]' : 'border-tinta/30 hover:border-tinta'}`}>
           {feito && <Check className="size-3 !stroke-[3]" />}
         </button>
-        <button type="button" onClick={abrir} className={`min-w-0 flex-1 cursor-pointer text-left text-[14px] leading-snug font-medium break-words ${feito ? 'text-tinta/45 line-through' : ''}`}>
+        <button type="button" onClick={abrir} className={`min-w-0 flex-1 cursor-pointer text-left text-[14px] leading-snug font-medium break-words ${feito ? 'text-tinta/55 line-through' : ''}`}>
           {t.titulo}
         </button>
       </div>
-      {t.descricao && <p className="line-clamp-2 pl-7 text-[13px] text-tinta/50">{t.descricao}</p>}
+      {t.descricao && <p className="line-clamp-2 pl-7 text-[13px] text-tinta/55">{t.descricao}</p>}
       <div className="flex flex-wrap items-center gap-1.5 pl-7 text-[11px] font-semibold">
-        {t.prioridade === 'alta' && <span className="rounded-full bg-red-500/12 px-2 py-0.5 text-red-600 dark:text-red-300">Alta</span>}
-        {t.prioridade === 'baixa' && <span className="rounded-full bg-tinta/8 px-2 py-0.5 text-tinta/50">Baixa</span>}
-        {t.dia < dia && <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-amber-700 dark:text-amber-300" title="Ficou pendente de outro dia">desde {dataBr(t.dia).slice(0, 5)}</span>}
+        {t.prioridade === 'alta' && <span className="rounded-full bg-alerta/12 px-2 py-0.5 text-alerta">Alta</span>}
+        {t.prioridade === 'baixa' && <span className="rounded-full bg-tinta/8 px-2 py-0.5 text-tinta/55">Baixa</span>}
+        {t.dia < dia && <span className="rounded-full px-2 py-0.5 text-tinta/75 ring-1 ring-tinta/20 ring-inset" title="Ficou pendente de outro dia">desde {dataBr(t.dia).slice(0, 5)}</span>}
         {t.clientes?.nome && <span className="max-w-[160px] truncate rounded-full bg-tinta/8 px-2 py-0.5 text-tinta/65">{t.clientes.nome}</span>}
         <span className="flex-1" />
         {voltar && <button type="button" onClick={voltar} aria-label="Mover para a coluna anterior" className={seta}><ChevronLeft className="size-4" /></button>}
@@ -252,11 +252,11 @@ async function formTarefa(t: Partial<Tarefa>, depois: () => void) {
     titulo: t.id ? 'Editar tarefa' : 'Nova tarefa',
     corpo: <>
       <Campos defs={defs} valores={t} />
-      {t.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
+      {t.id && <button type="button" className="justify-self-start text-sm text-tinta/55 underline hover:text-alerta" onClick={async () => {
         if (!await confirmar('Apagar tarefa', `Apagar "${t.titulo}"?`, 'Apagar')) return
         const { error } = await API.apagarTarefa(t.id)
         if (error) return avisar(error.message, 'erro')
-        avisar('Tarefa apagada.'); depois()
+        fecharJanela(); avisar('Tarefa apagada.'); depois()
       }}>Apagar esta tarefa</button>}
     </>,
     aoEnviar: async (f) => {

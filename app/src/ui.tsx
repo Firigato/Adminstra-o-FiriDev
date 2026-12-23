@@ -1,38 +1,59 @@
-// Peças de interface do painel, em cima dos componentes Liquid Glass.
-import { TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
+// Peças de interface do painel, em cima dos controles lisos (controles.tsx).
+import { Figurinha, type NomeFigurinha } from '@/figurinhas'
+import { Check, CircleAlert, TrendingUp, TrendingDown, ArrowLeft, ChevronLeft, ChevronRight, Sun, Moon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
 import type React from 'react'
-import { GlassButton, type GlassButtonProps } from '@/components/liquid-glass'
-import {
-  GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { Botao, Dialogo, DialogoAcoes, DialogoConteudo, DialogoFechar, DialogoTexto, DialogoTitulo } from '@/controles'
 import { ROTULOS } from '@/lib/fmt'
 import { GatoNaBorda, type Humor, type Item } from '@/gato'
 import { aplicarTema, temaAtual, type Tema } from '@/lib/tema'
 
 // ---------------------------------------------------------------- avisos
-export const avisar = (msg: string, tipo: 'ok' | 'erro' = 'ok') => (tipo === 'erro' ? toast.error(msg) : toast.success(msg))
+
+// ---------------------------------------------------------------- avisos (canto de baixo)
+type Aviso = { id: number; msg: string; tipo: 'ok' | 'erro' }
+let mostrarAviso: (a: Aviso) => void = () => {}
+let nAviso = 0
+export const avisar = (msg: string, tipo: 'ok' | 'erro' = 'ok') => mostrarAviso({ id: ++nAviso, msg, tipo })
+export function AvisosHost() {
+  const [lista, setLista] = useState<Aviso[]>([])
+  useEffect(() => {
+    mostrarAviso = (a) => {
+      setLista((l) => [...l, a].slice(-3))
+      setTimeout(() => setLista((l) => l.filter((x) => x.id !== a.id)), a.tipo === 'erro' ? 6000 : 3500)
+    }
+    return () => { mostrarAviso = () => {} }
+  }, [])
+  return (
+    <div data-glass-skip="" className="pointer-events-none fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[120] grid justify-items-center gap-2 px-4 max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]">
+      {lista.map((a) => (
+        <button key={a.id} type="button" role={a.tipo === 'erro' ? 'alert' : 'status'} onClick={() => setLista((l) => l.filter((x) => x.id !== a.id))}
+          className="aviso pointer-events-auto flex max-w-[min(26rem,100%)] cursor-pointer items-center gap-2.5 rounded-[18px] border-0 bg-tinta px-4 py-3 text-left text-[14px] font-semibold text-contra">
+          {a.tipo === 'erro' ? <CircleAlert className="size-[18px] shrink-0" /> : <span className="grid size-[20px] shrink-0 place-items-center rounded-full bg-neon text-[#0a0a0b]"><Check className="size-3" strokeWidth={4} /></span>}
+          {a.msg}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 // ---------------------------------------------------------------- fundo
 export function Fundo() {
-  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[var(--fundo)]" />
+  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 papel" />
 }
 
 // ---------------------------------------------------------------- cartões
-// Painel de vidro só em CSS. Sobre o fundo liso, o vidro WebGL não muda nada na tela, mas
-// refaz uma "foto" da página a cada troca de tela ou rolagem, e é isso que travava.
-const SOMBRA = 'shadow-[0_16px_36px_rgba(0,0,0,.08),0_26px_56px_rgba(0,0,0,.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,.35)]'
-export const VIDRO = `relative border border-black/[.04] bg-white dark:border-white/[.13] dark:bg-[#111113] ${SOMBRA}`
+// Superfície lisa: um tom acima do fundo e uma linha fina. Sem sombra e sem vidro WebGL (travava).
+export const VIDRO = 'relative border border-tinta/10 bg-sup'
 export function Vidro({ className = '', children, ...p }: { className?: string; children?: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return <div className={`${VIDRO} ${className}`} {...p}>{children}</div>
 }
 export function Cartao({ titulo, acao, children, className = '' }: { titulo?: ReactNode; acao?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <Vidro className={`min-w-0 rounded-[28px] p-5 text-tinta sm:p-6 ${className}`}>
+    <Vidro className={`min-w-0 rounded-[20px] p-5 text-tinta sm:p-6 ${className}`}>
       {(titulo || acao) && (
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
-          {titulo && <h2 className="mr-auto text-[17px] font-semibold tracking-tight">{titulo}</h2>}
+          {titulo && <h2 className="titulo mr-auto text-[16px]">{titulo}</h2>}
           {acao}
         </div>
       )}
@@ -60,7 +81,7 @@ function useConta(alvo: number | null, ms = 900) {
   }, [alvo, ms])
   return v
 }
-function Contador({ valor }: { valor: ReactNode }) {
+export function Contador({ valor }: { valor: ReactNode }) {
   const brlTxt = typeof valor === 'string' && /^-?\s*R\$/.test(valor.trim())
   const alvo = typeof valor === 'number' ? valor : brlTxt ? Number((valor as string).replace(/[^\d,-]/g, '').replace(',', '.')) : null
   const v = useConta(alvo != null && Number.isFinite(alvo) ? alvo : null)
@@ -68,23 +89,12 @@ function Contador({ valor }: { valor: ReactNode }) {
   return <>{brlTxt ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : Math.round(v).toLocaleString('pt-BR')}</>
 }
 
-// inclina o cartão em 3D seguindo o mouse
-function inclinar(e: React.PointerEvent<HTMLElement>) {
-  if (e.pointerType !== 'mouse') return
-  const el = e.currentTarget, r = el.getBoundingClientRect()
-  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
-  el.style.transform = `perspective(700px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg) translateY(-3px)`
-}
-const endireitar = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.transform = '' }
-
 export function Kpi({ rotulo, valor, extra, destaque, alerta }: { rotulo: ReactNode; valor: ReactNode; extra?: ReactNode; destaque?: boolean; alerta?: boolean }) {
   return (
-    <div onPointerMove={inclinar} onPointerLeave={endireitar}
-      className={`inclina grid min-w-0 content-start gap-1.5 rounded-[26px] p-4 sm:p-5 ${destaque ? `bg-tinta text-contra ${SOMBRA}` : `${VIDRO} text-tinta`}`}
-    >
-      <span className={`text-[13px] ${destaque ? 'text-contra/60' : 'text-tinta/60'}`}>{rotulo}</span>
-      <strong className={`text-[22px] font-bold tracking-[-0.035em] sm:text-[27px] tabular-nums ${alerta ? 'text-red-600 dark:text-[#ff6b6b]' : ''}`}><Contador valor={valor} /></strong>
-      {extra && <small className={`text-xs ${destaque ? 'text-contra/60' : 'text-tinta/50'}`}>{extra}</small>}
+    <div className={`levanta grid min-w-0 content-start gap-2 rounded-[20px] p-4 sm:p-5 ${destaque ? 'border border-transparent bg-tinta text-contra' : `${VIDRO} text-tinta hover:border-tinta/25`}`}>
+      <span className={`text-[13px] font-medium ${destaque ? 'text-contra/70' : 'text-tinta/60'}`}>{rotulo}</span>
+      <strong className={`numero text-[19px] leading-tight sm:text-[25px] ${alerta ? 'text-alerta' : ''}`}><Contador valor={valor} /></strong>
+      {extra && <small className={`text-[12px] ${destaque ? 'text-contra/70' : 'text-tinta/55'}`}>{extra}</small>}
     </div>
   )
 }
@@ -95,43 +105,25 @@ export function Variacao({ atual, anterior, invertido }: { atual: number; anteri
   const bom = invertido ? p <= 0 : p >= 0
   return (
     <span>
-      <b className={bom ? 'text-emerald-500' : 'text-red-500'}>{p >= 0 ? <TrendingUp className="inline size-3.5" /> : <TrendingDown className="inline size-3.5" />} {Math.abs(p).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b> vs mês passado
+      <b className={bom ? 'text-[inherit]' : 'text-alerta'}>{p >= 0 ? <TrendingUp className="inline size-3.5" /> : <TrendingDown className="inline size-3.5" />} {Math.abs(p).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b> vs mês passado
     </span>
   )
 }
 
 // ---------------------------------------------------------------- botões
-type Tom = 'claro' | 'principal' | 'verde' | 'perigo'
-const TONS: Record<Tom, { material: 'clear' | 'tinted'; cls: string }> = {
-  claro: { material: 'clear', cls: '' },
-  principal: { material: 'tinted', cls: 'bg-tinta text-contra' },
-  verde: { material: 'tinted', cls: 'bg-emerald-500 text-emerald-950' },
-  perigo: { material: 'tinted', cls: 'bg-red-500 text-white' },
-}
-export function Botao({ tom = 'claro', className = '', size = 'md', ...p }: { tom?: Tom } & GlassButtonProps) {
-  const t = TONS[tom]
-  return <GlassButton material={t.material} size={size} className={`${t.cls} ${className}`} {...p} />
-}
-export function BotaoLink({ href, children, tom = 'claro', size = 'md', externo }: { href: string; children: ReactNode; tom?: Tom; size?: GlassButtonProps['size']; externo?: boolean }) {
-  const t = TONS[tom]
-  return (
-    <GlassButton asChild material={t.material} size={size} className={t.cls}>
-      <a href={href} {...(externo ? { target: '_blank', rel: 'noopener' } : {})}>{children}</a>
-    </GlassButton>
-  )
-}
+export { Botao, BotaoLink } from '@/controles'
 export function BotaoIcone({ rotulo, children, onClick, href }: { rotulo: string; children: ReactNode; onClick?: () => void; href?: string }) {
-  const cls = 'inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta transition hover:bg-tinta/15 active:scale-95'
+  const cls = 'inline-grid size-9 shrink-0 cursor-pointer place-items-center botao rounded-full bg-btn text-tinta hover:bg-btn-h'
   return href ? <a href={href} aria-label={rotulo} className={cls}>{children}</a>
     : <button type="button" aria-label={rotulo} onClick={onClick} className={cls}>{children}</button>
 }
 
 // ---------------------------------------------------------------- selos e estados
 const SELO: Record<string, string> = {
-  pago: 'bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 ring-emerald-400/25', ativo: 'bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 ring-emerald-400/25',
-  pendente: 'bg-tinta/8 text-tinta/75 ring-tinta/12', atrasado: 'bg-red-400/15 text-red-600 dark:text-red-300 ring-red-400/30',
-  cancelado: 'text-tinta/40 ring-tinta/10 line-through', encerrado: 'text-tinta/45 ring-tinta/10',
-  pausado: 'bg-amber-400/15 text-amber-700 dark:text-amber-300 ring-amber-400/25', em_desenvolvimento: 'bg-amber-400/15 text-amber-700 dark:text-amber-300 ring-amber-400/25',
+  pago: 'bg-neon/12 text-neon-tx ring-neon-tx/30', ativo: 'bg-neon/12 text-neon-tx ring-neon-tx/30',
+  pendente: 'text-tinta/80 ring-tinta/20', atrasado: 'bg-alerta/12 text-alerta ring-alerta/30',
+  cancelado: 'text-tinta/55 ring-tinta/10 line-through', encerrado: 'text-tinta/55 ring-tinta/10',
+  pausado: 'bg-tinta/8 text-tinta/80 ring-tinta/15', em_desenvolvimento: 'bg-tinta/8 text-tinta/80 ring-tinta/15',
 }
 export function Selo({ v, mapa = ROTULOS.situacao }: { v: string; mapa?: Record<string, string> }) {
   return <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ${SELO[v] || SELO.pendente}`}>{mapa[v] || v}</span>
@@ -141,7 +133,7 @@ export function Carregando() {
 }
 export function Vazio({ children, acao, gato = 'dormindo', item }: { children: ReactNode; acao?: ReactNode; gato?: Humor | false; item?: Item }) {
   return (
-    <div className="grid justify-items-center gap-3 px-3 py-8 text-center text-tinta/50">
+    <div className="grid justify-items-center gap-3 px-3 py-8 text-center text-tinta/55">
       {gato && <GatoNaBorda humor={gato} item={item} tamanho={item ? 130 : 96} />}
       <p>{children}</p>{acao}
     </div>
@@ -170,14 +162,14 @@ export type Campo = {
   n?: string; l?: string; t?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'number' | 'password' | 'select' | 'textarea' | 'checkbox'
   op?: [string, string][]; req?: boolean; cheio?: boolean; h?: string; ph?: string; padrao?: unknown; min?: number; max?: number; step?: string
 }
-const CAMPO = 'w-full rounded-[14px] border border-tinta/10 bg-campo px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(0,0,0,.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,.4)] outline-none transition placeholder:text-tinta/30 hover:border-tinta/20 focus:border-tinta/45 focus:bg-tinta/[.02] dark:focus:bg-black/40 focus:ring-4 focus:ring-tinta/8'
+const CAMPO = 'w-full rounded-[14px] border border-tinta/12 bg-campo px-3.5 py-2.5 text-[15px] text-tinta outline-none transition-colors placeholder:text-tinta/30 hover:border-tinta/25 focus:border-tinta/60'
 export const classeCampo = CAMPO
 
 export function Campos({ defs, valores = {} }: { defs: Campo[]; valores?: Record<string, unknown> }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {defs.map((c, i) => {
-        if (c.h) return <h3 key={i} className="mt-2 text-xs font-semibold tracking-[.08em] text-tinta/45 uppercase sm:col-span-2">{c.h}</h3>
+        if (c.h) return <h3 key={i} className="mt-2 text-xs font-mono text-tinta/55 sm:col-span-2">{c.h}</h3>
         const v = valores[c.n!] ?? c.padrao ?? ''
         const span = c.cheio ? 'sm:col-span-2' : ''
         if (c.t === 'checkbox') {
@@ -218,7 +210,7 @@ export function lerForm(form: HTMLFormElement, defs: Campo[]) {
 }
 
 // ---------------------------------------------------------------- janela (modal)
-export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
+export type Janela = { titulo: string; descricao?: ReactNode; corpo: ReactNode; textoBotao?: string; estreita?: boolean; aoEnviar: (form: HTMLFormElement) => Promise<string | void> }
 export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: () => void }) {
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -231,31 +223,29 @@ export function JanelaForm({ janela, fechar }: { janela: Janela | null; fechar: 
     const form = e.currentTarget
     if (!form.reportValidity() || !j) return
     setEnviando(true)
-    const r = await j.aoEnviar(form)
+    // se der erro inesperado, o botão não pode ficar preso em "Salvando…"
+    const r = await j.aoEnviar(form).catch(() => 'Não deu para salvar. Confira a internet e tente de novo.')
     setEnviando(false)
     if (typeof r === 'string') setErro(r)
     else fechar()
   }
   return (
-    <GlassDialog open={Boolean(janela)} onOpenChange={(o) => { if (!o) fechar() }}>
-      <GlassDialogContent className="!w-[min(40rem,calc(100%-1.5rem))] text-tinta">
+    <Dialogo open={Boolean(janela)} onOpenChange={(o) => { if (!o) fechar() }}>
+      <DialogoConteudo className={j?.estreita ? 'w-[min(29rem,calc(100%-1.5rem))]' : 'w-[min(40rem,calc(100%-1.5rem))]'}>
         {j && (
-          <form onSubmit={enviar} noValidate className="grid gap-4">
-            <GlassDialogTitle>{j.titulo}</GlassDialogTitle>
-            {j.descricao && <GlassDialogDescription>{j.descricao}</GlassDialogDescription>}
-            <div className="-mx-1 grid max-h-[min(58dvh,560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
-            <p role="alert" className="min-h-[1em] text-sm text-red-600 dark:text-red-400">{erro}</p>
-            <GlassDialogFooter>
-              <GlassDialogClose type="button">Cancelar</GlassDialogClose>
-              <button type="submit" disabled={enviando}
-                className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-tinta px-5 text-[15px] font-semibold text-contra transition hover:brightness-95 active:scale-[0.97] disabled:opacity-50">
-                {enviando ? 'Salvando…' : j.textoBotao || 'Salvar'}
-              </button>
-            </GlassDialogFooter>
+          <form onSubmit={enviar} onChange={() => erro && setErro('')} noValidate className="grid gap-4">
+            <DialogoTitulo>{j.titulo}</DialogoTitulo>
+            {j.descricao && <DialogoTexto>{j.descricao}</DialogoTexto>}
+            <div className="-mx-1 grid max-h-[min(calc(100dvh-14.5rem),560px)] gap-3 overflow-y-auto overscroll-contain px-1 py-1">{j.corpo}</div>
+            <p role="alert" className="min-h-[1em] text-sm text-alerta">{erro}</p>
+            <DialogoAcoes>
+              <DialogoFechar type="button">Cancelar</DialogoFechar>
+              <Botao tom="principal" size="lg" type="submit" disabled={enviando}>{enviando ? 'Salvando…' : j.textoBotao || 'Salvar'}</Botao>
+            </DialogoAcoes>
           </form>
         )}
-      </GlassDialogContent>
-    </GlassDialog>
+      </DialogoConteudo>
+    </Dialogo>
   )
 }
 
@@ -273,29 +263,30 @@ export function Confirmacao() {
   useEffect(() => { abrirPergunta = setP }, [])
   const responder = (sim: boolean) => { p?.responder(sim); setP(null) }
   return (
-    <GlassDialog alert open={Boolean(p)} onOpenChange={(o) => { if (!o) responder(false) }}>
-      <GlassDialogContent className="text-tinta">
+    <Dialogo alerta open={Boolean(p)} onOpenChange={(o) => { if (!o) responder(false) }}>
+      <DialogoConteudo className="w-[min(24rem,calc(100%-2rem))]">
         {q && <>
-          <GlassDialogTitle>{q.titulo}</GlassDialogTitle>
-          <GlassDialogDescription>{q.msg}</GlassDialogDescription>
-          <GlassDialogFooter>
-            <GlassDialogClose onClick={() => responder(false)}>Voltar</GlassDialogClose>
-            <GlassDialogClose variant={q.perigo ? 'destructive' : 'solid'} onClick={() => responder(true)}>{q.botao}</GlassDialogClose>
-          </GlassDialogFooter>
+          <DialogoTitulo>{q.titulo}</DialogoTitulo>
+          <DialogoTexto>{q.msg}</DialogoTexto>
+          <DialogoAcoes>
+            <DialogoFechar onClick={() => responder(false)}>Voltar</DialogoFechar>
+            <DialogoFechar tom={q.perigo ? 'perigo' : 'principal'} onClick={() => responder(true)}>{q.botao}</DialogoFechar>
+          </DialogoAcoes>
         </>}
-      </GlassDialogContent>
-    </GlassDialog>
+      </DialogoConteudo>
+    </Dialogo>
   )
 }
 
 // ---------------------------------------------------------------- tabela responsiva
-export const TH = 'px-3 py-2.5 text-left text-[11px] font-medium tracking-[.07em] whitespace-nowrap text-tinta/45 uppercase border-b border-tinta/10'
+export const TH = 'px-3 py-2.5 text-left text-[11px] whitespace-nowrap font-mono text-tinta/55 border-b border-tinta/10'
 export const TD = 'px-3 py-3 align-middle border-b border-tinta/5 max-md:p-0 max-md:border-0'
-export const TR = 'transition-colors hover:bg-tinta/[.03] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-tinta/8 max-md:py-3.5 last:[&>td]:border-0'
+export const TR = 'transition-colors hover:bg-tinta/[.04] max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-2.5 max-md:gap-y-1 max-md:border-b max-md:border-tinta/8 max-md:py-3.5 last:[&>td]:border-0'
 
 // ---------------------------------------------------------------- janela global
 let mostrarJanela: (j: Janela | null) => void = () => {}
 export const abrirJanela = (j: Janela) => mostrarJanela(j)
+export const fecharJanela = () => mostrarJanela(null)
 export function JanelaHost() {
   const [j, setJ] = useState<Janela | null>(null)
   useEffect(() => { mostrarJanela = setJ }, [])
@@ -303,12 +294,15 @@ export function JanelaHost() {
 }
 
 // ---------------------------------------------------------------- topo da página
-export function Topo({ titulo, acoes, voltar }: { titulo: ReactNode; acoes?: ReactNode; voltar?: { href: string; texto: string } }) {
+export function Topo({ titulo, acoes, voltar, figura }: { titulo: ReactNode; figura?: NomeFigurinha; acoes?: ReactNode; voltar?: { href: string; texto: string } }) {
   return (
-    <header className="mb-5 grid gap-2">
-      {voltar && <a href={voltar.href} className="text-sm text-tinta/50 no-underline hover:text-tinta"><ArrowLeft className="inline size-4" /> {voltar.texto}</a>}
+    <header className="solto mb-5 grid gap-2">
+      {voltar && <a href={voltar.href} className="text-sm text-tinta/55 no-underline hover:text-tinta"><ArrowLeft className="inline size-4" /> {voltar.texto}</a>}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-[28px] font-extrabold tracking-[-0.045em] text-tinta sm:text-[36px]">{titulo}</h1>
+        <div className="mr-auto flex items-center gap-3">
+          <h1 className="titulo text-[26px] leading-tight text-tinta sm:text-[32px]">{titulo}</h1>
+          {figura && <Figurinha nome={figura} className="-my-2 w-14 shrink-0 text-tinta sm:-my-3 sm:w-[72px]" />}
+        </div>
         {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
       </div>
     </header>
@@ -320,13 +314,13 @@ export function NavMes({ ym, mudar }: { ym: string; mudar: (n: number) => void }
   return (
     <div className="flex items-center gap-2 text-tinta">
       <BotaoIcone rotulo="Mês anterior" onClick={() => mudar(-1)}><ChevronLeft className="size-[18px]" /></BotaoIcone>
-      <strong className="min-w-[150px] text-center">{nome}</strong>
+      <strong key={ym} className="min-w-[150px] animate-[aparece_.3s_ease-out] text-center font-semibold solto">{nome}</strong>
       <BotaoIcone rotulo="Próximo mês" onClick={() => mudar(1)}><ChevronRight className="size-[18px]" /></BotaoIcone>
     </div>
   )
 }
-export const Grade = ({ children, cols = 'kpis' }: { children: ReactNode; cols?: 'kpis' | '2' | 'dash' }) => (
-  <div className={`cascata grid gap-4 ${cols === 'kpis' ? 'grid-cols-2 lg:grid-cols-4' : cols === '2' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.7fr_1fr]'}`}>{children}</div>
+export const Grade = ({ children, cols = 'kpis' }: { children: ReactNode; cols?: 'kpis' | '3' | '2' | 'dash' }) => (
+  <div className={`cascata grid gap-4 ${cols === 'kpis' ? 'grid-cols-2 lg:grid-cols-4' : cols === '3' ? 'grid-cols-2 lg:grid-cols-3 max-lg:[&>:last-child]:col-span-2' : cols === '2' ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.7fr_1fr]'}`}>{children}</div>
 )
 
 // ---------------------------------------------------------------- tema claro/escuro
@@ -349,7 +343,7 @@ export function BotaoTema({ className = '' }: { className?: string }) {
   const rotulo = tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'
   return (
     <button type="button" onClick={trocar} aria-label={rotulo} title={rotulo}
-      className={`inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-tinta/12 bg-tinta/8 text-tinta transition hover:bg-tinta/15 active:scale-95 ${className}`}>
+      className={`inline-grid size-9 shrink-0 cursor-pointer place-items-center botao rounded-full bg-btn text-tinta hover:bg-btn-h ${className}`}>
       {tema === 'escuro' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
     </button>
   )
