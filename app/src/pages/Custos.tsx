@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, fimMes, hoje, maiuscula, MESES, opcoes, ROTULOS, somaMes } from '@/lib/fmt'
 import {
-  abrirJanela, avisar, Botao, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, NavMes, Selo, TD, TH, Topo, TR, useDados, Vazio, type Campo,
+  abrirJanela, fecharJanela, avisar, Botao, Campos, Carregando, Cartao, confirmar, Falha, Grade, Kpi, lerForm, NavMes, Selo, TD, TH, Topo, TR, useDados, Vazio, type Campo,
 } from '@/ui'
 import { carregarSocios } from './comum'
 import { Item } from './Clientes'
@@ -54,7 +54,7 @@ export function Custos() {
           if (!await confirmar('Apagar custo', `Apagar "${c.descricao}" de ${brl(c.valor)}?`, 'Apagar')) return
           const { error } = await API.apagarCusto(c.id)
           if (error) return avisar(error.message, 'erro')
-          avisar('Custo apagado.'); r()
+          fecharJanela(); avisar('Custo apagado.'); r()
         }}>Apagar este custo</button>}
       </>,
       aoEnviar: async (f) => {
@@ -97,7 +97,7 @@ export function Custos() {
             <Grade cols="2">
               <Cartao titulo="Custos do mês">
                 {custos.length ? <div className="grid gap-2.5">{custos.map((c) => (
-                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formCusto(c)}><Pencil />Editar</Botao></>}>
+                  <Item key={c.id} acao={<><strong className="valor whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formCusto(c)}><Pencil />Editar</Botao></>}>
                     <div className="font-semibold">{c.descricao}</div>
                     <div className="text-[13px] text-tinta/45">{data(c.data)} · {ROTULOS.categoria_custo[c.categoria] || c.categoria}{c.clientes?.nome ? ` · ${c.clientes.nome}` : ''}{c.custo_recorrente_id ? ' · fixo' : ''}</div>
                   </Item>
@@ -105,7 +105,7 @@ export function Custos() {
               </Cartao>
               <Cartao titulo="Custos fixos">
                 {fixos.length ? <div className="grid gap-2.5">{fixos.map((c) => (
-                  <Item key={c.id} acao={<><strong className="whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formFixo(c)}><Pencil />Editar</Botao></>}>
+                  <Item key={c.id} acao={<><strong className="valor whitespace-nowrap">{brl(c.valor)}</strong><Botao size="sm" onClick={() => formFixo(c)}><Pencil />Editar</Botao></>}>
                     <div className="flex flex-wrap items-center gap-2 font-semibold">{c.descricao} {!c.ativo && <Selo v="encerrado" mapa={{ encerrado: 'Parado' }} />}</div>
                     <div className="text-[13px] text-tinta/45">{ROTULOS.intervalo[c.intervalo_meses]}, dia {c.dia_vencimento}{c.clientes?.nome ? ` · ${c.clientes.nome}` : ''}</div>
                   </Item>
@@ -119,9 +119,9 @@ export function Custos() {
                   <tbody>{porCli.map((x) => (
                     <tr key={x.cliente_id} className={TR}>
                       <td className={`${TD} max-md:col-span-2`}><a className="font-semibold hover:underline" href={`#/clientes/${x.cliente_id}`}>{x.cliente_nome}</a></td>
-                      <td className={`${TD} text-right`}><span className="text-tinta/45 md:hidden">Recebido </span>{brl(x.receita)}</td>
-                      <td className={`${TD} text-right`}><span className="text-tinta/45 md:hidden">Custos </span>{brl(x.custos)}</td>
-                      <td className={`${TD} text-right font-semibold`}><span className="font-normal text-tinta/45 md:hidden">Lucro </span>{brl(x.lucro)}</td>
+                      <td className={`${TD} text-right`}><span className="text-tinta/45 md:hidden">Recebido </span><span className="valor inline-block">{brl(x.receita)}</span></td>
+                      <td className={`${TD} text-right`}><span className="text-tinta/45 md:hidden">Custos </span><span className="valor inline-block">{brl(x.custos)}</span></td>
+                      <td className={`${TD} text-right font-semibold`}><span className="font-normal text-tinta/45 md:hidden">Lucro </span><span className="valor inline-block">{brl(x.lucro)}</span></td>
                     </tr>
                   ))}</tbody>
                 </table></div>
@@ -138,12 +138,12 @@ export function Custos() {
                     return (
                       <tr key={x.mes}>
                         <td className={`${td} !text-left`}>{maiuscula(MESES[Number(x.mes.slice(5, 7)) - 1])}</td>
-                        <td className={td}>{brl(x.receita)}</td><td className={td}>{brl(x.custos)}</td><td className={td}>{brl(x.lucro)}</td><td className={`${td} font-semibold`}>{brl(x.lucro_por_socio)}</td>
+                        <td className={td}><span className="valor inline-block">{brl(x.receita)}</span></td><td className={td}><span className="valor inline-block">{brl(x.custos)}</span></td><td className={td}><span className="valor inline-block">{brl(x.lucro)}</span></td><td className={`${td} font-semibold`}><span className="valor inline-block">{brl(x.lucro_por_socio)}</span></td>
                       </tr>
                     )
                   })}
                   <tr className="font-bold [&>td]:border-t [&>td]:border-tinta/20 [&>td]:px-3 [&>td]:py-3 [&>td]:text-right">
-                    <td className="!text-left">Total</td><td>{brl(tot.receita)}</td><td>{brl(tot.custos)}</td><td>{brl(tot.lucro)}</td><td>{brl(tot.socio)}</td>
+                    <td className="!text-left">Total</td><td><span className="valor inline-block">{brl(tot.receita)}</span></td><td><span className="valor inline-block">{brl(tot.custos)}</span></td><td><span className="valor inline-block">{brl(tot.lucro)}</span></td><td><span className="valor inline-block">{brl(tot.socio)}</span></td>
                   </tr>
                 </tbody>
               </table></div>

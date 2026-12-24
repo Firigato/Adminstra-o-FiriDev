@@ -3,9 +3,11 @@ import { MessageCircle, Pencil, EyeOff, Eye, Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { API } from '@/lib/api'
 import { brl, data, hoje, linkSeguro, opcoes, ROTULOS, zap } from '@/lib/fmt'
+import { abrirComprovante } from '@/comprovante'
 import { celebrar } from '@/festa'
 import { META } from '@/lib/meta'
-import { abrirJanela, avisar, Botao, BotaoLink, Campos, confirmar, lerForm, Selo, TD, TH, TR, Vazio, type Campo } from '@/ui'
+import { abrirJanela, avisar, Botao, BotaoLink, Campos, confirmar, fecharJanela, lerForm, Selo, TD, TH, TR, Vazio, type Campo } from '@/ui'
+import { FormManutencao } from './FormManutencao'
 
 // ---------------------------------------------------------------- sócios (cache)
 let socios: { user_id: string; nome: string }[] = []
@@ -89,18 +91,10 @@ export const camposAcesso = (clientes: any[], editando: boolean): Campo[] => [
   ...(editando ? [{ n: 'apagar_senha', l: 'Apagar a senha salva', t: 'checkbox', cheio: true } as Campo] : []),
   { n: 'observacoes', l: 'Observações (não coloque senhas aqui)', t: 'textarea', cheio: true },
 ]
-export const camposManutencao = (clientes: any[], nova: boolean): Campo[] => [
-  { n: 'cliente_id', l: 'Cliente', t: 'select', req: true, op: [['', 'Escolha...'], ...clientes.map((c) => [c.id, c.nome] as [string, string])] },
-  { n: 'projeto_id', l: 'Site', t: 'select', op: [['', 'Nenhum'], ...clientes.flatMap((c) => (c.projetos || []).map((p: any) => [p.id, `${c.nome} · ${p.nome}`] as [string, string]))] },
-  { n: 'titulo', l: 'O que foi feito', req: true, cheio: true, ph: 'Trocar banner, corrigir formulário...' },
-  { n: 'descricao', l: 'Detalhes', t: 'textarea', cheio: true },
-  { n: 'data', l: 'Data', t: 'date', req: true, padrao: hoje() },
-  { n: 'horas', l: 'Horas gastas', t: 'number', min: 0 },
-  { n: 'valor', l: 'Valor (R$)', t: 'number', padrao: 0, min: 0 },
-  ...(nova ? [
-    { n: 'vencimento', l: 'Vencimento da cobrança', t: 'date', padrao: new Date(Date.now() + 7 * 864e5).toLocaleDateString('sv-SE') } as Campo,
-    { n: 'cobrar', l: 'Criar cobrança avulsa com esse valor', t: 'checkbox', cheio: true } as Campo,
-  ] : []),
+// só nomes e tipos, para ler o formulário (o desenho está em FormManutencao.tsx)
+const camposManutencao = (nova: boolean): Campo[] => [
+  { n: 'cliente_id' }, { n: 'projeto_id' }, { n: 'titulo' }, { n: 'descricao' }, { n: 'data' }, { n: 'horas', t: 'number' }, { n: 'valor', t: 'number' },
+  ...(nova ? [{ n: 'vencimento' }, { n: 'cobrar', t: 'checkbox' }] as Campo[] : []),
 ]
 
 // ---------------------------------------------------------------- formulários que várias telas abrem
@@ -126,27 +120,41 @@ export function formCobranca(clienteFixo: string | undefined, depois: () => void
   })
 }
 export function formManutencao(m: any, clienteFixo: string | undefined, depois: () => void) {
-  API.listarClientes({}).then((r: any) => {
+  Promise.all([API.listarClientes({}), carregarSocios(), API.quemSouEu()]).then(([r, , { data: eu }]: any[]) => {
     if (r.error) return avisar(r.error.message, 'erro')
-    const defs = camposManutencao(r.data, !m.id)
+    if (!r.data.length) return avisar('Cadastre um cliente antes.', 'erro')
+    const defs = camposManutencao(!m.id)
     abrirJanela({
-      titulo: m.id ? 'Editar manutenção' : 'Nova manutenção',
+      titulo: m.id ? 'Editar manutenção' : 'Nova manutenção', estreita: true,
       corpo: <>
-        <Campos defs={defs} valores={{ ...m, cliente_id: m.cliente_id || clienteFixo || '' }} />
-        {m.id && <button type="button" className="justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
+        <FormManutencao m={m} clientes={r.data} clienteFixo={clienteFixo} />
+        {m.id && <button type="button" className="cursor-pointer justify-self-start text-sm text-tinta/45 underline hover:text-red-600 dark:hover:text-red-400" onClick={async () => {
           if (!await confirmar('Apagar manutenção', `Apagar "${m.titulo}"? Se gerou cobrança, ela continua em Cobranças.`, 'Apagar')) return
           const { error } = await API.apagarManutencao(m.id)
           if (error) return avisar(error.message, 'erro')
-          avisar('Manutenção apagada.'); depois()
+          fecharJanela(); avisar('Manutenção apagada.'); depois()
         }}>Apagar esta manutenção</button>}
       </>,
       aoEnviar: async (f) => {
         const d = lerForm(f, defs)
+        const falta = (n: string, msg: string) => { (f.elements.namedItem(n) as HTMLElement | null)?.focus(); return msg }
+        if (!d.titulo) return falta('titulo', 'Escreva o que foi feito.')
+        if (!d.cliente_id) return falta('cliente_id', 'Escolha o cliente.')
+        d.data ||= hoje()
+        d.valor ||= 0
+        d.projeto_id ??= null
         const { error } = m.id ? await API.salvarManutencao({ ...d, id: m.id }) : await API.registrarManutencao(d)
         if (error) return error.message
         depois()
-        if (m.id) avisar('Manutenção salva.')
-        else celebrar({ titulo: d.cobrar ? 'Manutenção e cobrança feitas!' : 'Manutenção registrada!', valor: Number(d.valor) || undefined, sub: d.titulo, item: 'ferramenta', dinheiro: !!d.cobrar })
+        const c = r.data.find((x: any) => x.id === d.cliente_id)
+        abrirComprovante({
+          titulo: m.id ? 'Manutenção atualizada' : 'Manutenção registrada', tipo: 'Manutenção', valor: Number(d.valor), semValor: 'Sem custo', item: 'ferramenta',
+          linhas: [
+            ['Serviço', d.titulo], ['Cliente', c?.nome], ['Site', c?.projetos?.find((p: any) => p.id === d.projeto_id)?.nome],
+            ['Data', data(d.data)], ['Cobrança vence', d.cobrar ? data(d.vencimento) : null],
+          ],
+          internas: [['Horas', d.horas ? `${Number(d.horas).toLocaleString('pt-BR')}h` : null], ['Feito por', nomeSocio(m.id ? m.feito_por : eu?.user_id)]],
+        })
       },
     })
   })
@@ -163,7 +171,7 @@ export function formAcesso(a: any, clienteFixo: string | undefined, depois: () =
           if (!await confirmar('Apagar acesso', `Apagar o acesso ${a.titulo} e a senha salva?`, 'Apagar')) return
           const { error } = await API.apagarAcesso(a.id)
           if (error) return avisar(error.message, 'erro')
-          avisar('Acesso apagado.'); depois()
+          fecharJanela(); avisar('Acesso apagado.'); depois()
         }}>Apagar este acesso</button>}
       </>,
       aoEnviar: async (f) => {
@@ -254,7 +262,7 @@ export function TabelaCobrancas({ lista, comCliente, depois }: { lista: any[]; c
               {k.projeto_nome && <div className="text-[13px] text-tinta/45">{k.projeto_nome}</div>}</td>}
             <td className={TD}>{k.descricao}{k.situacao === 'pago' && <div className="text-[13px] text-tinta/45">Pago em {data(k.pago_em)}{k.forma_pagamento ? ` · ${ROTULOS.forma[k.forma_pagamento]}` : ''}</div>}</td>
             <td className={TD}>{data(k.vencimento)}{k.dias_atraso > 0 && <div className="text-[13px] text-red-600 dark:text-red-400">{k.dias_atraso} dia(s) de atraso</div>}</td>
-            <td className={`${TD} text-right font-semibold whitespace-nowrap`}>{brl(k.situacao === 'pago' ? k.valor_pago : k.valor)}</td>
+            <td className={`${TD} text-right font-semibold whitespace-nowrap`}><span className="valor inline-block">{brl(k.situacao === 'pago' ? k.valor_pago : k.valor)}</span></td>
             <td className={TD}><Selo v={k.situacao} /></td>
             <td className={`${TD} max-md:col-span-2`}><AcoesCobranca k={k} depois={depois} /></td>
           </tr>
@@ -337,7 +345,7 @@ export function TabelaManutencoes({ lista, comCliente, depois }: { lista: any[];
             <td className={`${TD} max-md:col-span-2`}><div className="font-semibold">{m.titulo}</div>{m.descricao && <div className="text-[13px] text-tinta/45">{m.descricao}</div>}</td>
             <td className={TD}>{nomeSocio(m.feito_por)}</td>
             <td className={`${TD} text-right`}>{m.horas ? `${Number(m.horas).toLocaleString('pt-BR')}h` : ''}</td>
-            <td className={`${TD} text-right whitespace-nowrap`}>{Number(m.valor) ? brl(m.valor) : <span className="text-tinta/35">—</span>}
+            <td className={`${TD} text-right whitespace-nowrap`}>{Number(m.valor) ? <span className="valor inline-block">{brl(m.valor)}</span> : <span className="text-tinta/35">—</span>}
               {m.cobrancas?.status && <div className="mt-1"><Selo v={m.cobrancas.status} /></div>}</td>
             <td className={`${TD} text-right`}><Botao size="sm" onClick={() => formManutencao(m, undefined, depois)}><Pencil />Editar</Botao></td>
           </tr>

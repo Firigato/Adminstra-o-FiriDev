@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Check, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { API } from '@/lib/api'
 import { data as dataBr, hoje } from '@/lib/fmt'
-import { abrirJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
+import { abrirJanela, fecharJanela, avisar, Botao, BotaoIcone, Campos, Carregando, Cartao, confirmar, Falha, lerForm, Topo, Vidro, type Campo } from '@/ui'
 import { carregarSocios, nomeSocio } from './comum'
 import { Confete, Gato, GatoNaBorda } from '@/gato'
 import { celebrar } from '@/festa'
@@ -256,7 +256,7 @@ async function formTarefa(t: Partial<Tarefa>, depois: () => void) {
         if (!await confirmar('Apagar tarefa', `Apagar "${t.titulo}"?`, 'Apagar')) return
         const { error } = await API.apagarTarefa(t.id)
         if (error) return avisar(error.message, 'erro')
-        avisar('Tarefa apagada.'); depois()
+        fecharJanela(); avisar('Tarefa apagada.'); depois()
       }}>Apagar esta tarefa</button>}
     </>,
     aoEnviar: async (f) => {

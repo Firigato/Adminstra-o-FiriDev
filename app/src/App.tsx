@@ -15,7 +15,8 @@ import { Tarefas } from '@/pages/Tarefas'
 import { Venda } from '@/pages/Venda'
 import { Ideias } from '@/pages/Ideias'
 import { Agenda } from '@/pages/Agenda'
-import { Gato, Logo, type Humor } from '@/gato'
+import { ComprovanteHost } from '@/comprovante'
+import { Gato, type Humor } from '@/gato'
 import { BoasVindas, FestaHost } from '@/festa'
 
 export type Socio = { user_id: string; nome: string }
@@ -60,6 +61,7 @@ export default function App() {
         : <Login erroInicial={erroLogin} entrar={(s) => { setBoasVindas(s.nome); setSocio(s) }} />}
       {boasVindas && <BoasVindas nome={boasVindas} fim={fimBoasVindas} />}
       <FestaHost />
+      <ComprovanteHost />
       <GlassToaster labels={{ less: 'Mostrar menos', clear: 'Limpar' }} side="bottom" align="center" />
       <Confirmacao />
       <JanelaHost />
@@ -87,13 +89,13 @@ function Login({ entrar, erroInicial }: { entrar: (s: Socio) => void; erroInicia
     setReacao('feliz')
     setTimeout(() => entrar(r.data), 520)
   }
-  // senha à mostra: o gato cobre os olhos com as patinhas (mesmo com o foco no botão do olhinho)
-  const humor: Humor = reacao || (verSenha ? 'espiando' : foco === 'senha' ? 'tampando' : foco === 'email' ? 'digitando' : 'olhando')
+  // o gato só cobre os óculos com as patinhas quando a senha está à mostra
+  const humor: Humor = reacao || (verSenha ? 'tampando' : foco === 'email' ? 'digitando' : 'olhando')
   return (
     <main className="relative grid min-h-dvh place-items-center p-5">
       <BotaoTema className="absolute top-4 right-4" />
       <div className="cascata grid w-full max-w-[400px] grid-cols-[minmax(0,1fr)] justify-items-center">
-        <Gato humor={humor} tamanho={160} className="relative z-0 -mb-[12px]" rotulo="Gatinho da FiriDev" />
+        <Gato humor={humor} tamanho={150} className="relative z-0 -mb-[58px]" rotulo="Gatinho da FiriDev" />
         <Vidro className="relative z-10 w-full rounded-[34px] p-8 pt-9 text-tinta">
           <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-4"
             onFocus={(e) => { const n = (e.target as unknown as HTMLInputElement).name; setFoco(n === 'senha' ? 'senha' : n === 'email' ? 'email' : '') }}
@@ -145,7 +147,7 @@ function Painel({ socio, sair }: { socio: Socio; sair: () => void }) {
 
   const lateral = (
     <Vidro className="flex h-full flex-col gap-7 rounded-[30px] p-5 text-tinta">
-      <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><Logo tamanho={40} />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
+      <div className="flex items-center gap-2 px-1 text-[27px] font-extrabold tracking-[-0.05em]"><Gato soCabeca tamanho={40} className="levanta -mt-1" />FiriDev<span className="-ml-2 text-[#8fd61f] dark:text-[#b8f34a]">.</span></div>
       <a href="#/venda" className={`venda-botao -mt-2 flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold ${rota.nome === 'venda' ? 'ring-4 ring-[#b8f34a]/35' : ''}`}>
         <BadgeDollarSign className="size-5" />Nova venda
       </a>

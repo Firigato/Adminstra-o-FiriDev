@@ -1,10 +1,11 @@
-import { ArrowUpRight, BadgeDollarSign, Plus } from 'lucide-react'
+import { ArrowUpRight, BadgeDollarSign, Eye, EyeOff, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { API } from '@/lib/api'
 import { brl, curto, data, fimMes, hoje, MES_CURTO, MESES, maiuscula, nomeMes, somaMes } from '@/lib/fmt'
 import { Gato } from '@/gato'
 import { Porquinho } from '@/porquinho'
 import { META } from '@/lib/meta'
+import { alternarOculto, useOculto } from '@/lib/oculto'
 import type { CSSProperties } from 'react'
 import { Vidro, Botao, BotaoIcone, Carregando, Cartao, Falha, Grade, Kpi, Selo, Topo, useDados, Variacao, Vazio } from '@/ui'
 import { carregarSocios, formCobranca, nomesSocios, TabelaCobrancas } from './comum'
@@ -32,7 +33,7 @@ export function Dashboard() {
 
   return (
     <>
-      <Saudacao nome={nome} tarefas={tarefas} atrasadas={atrasadas.length} acao={<div className="flex flex-wrap gap-2"><a href="#/venda" className="venda-botao flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-extrabold"><BadgeDollarSign className="size-[18px]" />Nova venda</a><Botao onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao></div>} />
+      <Saudacao nome={nome} tarefas={tarefas} atrasadas={atrasadas.length} acao={<div className="flex flex-wrap gap-2"><a href="#/venda" className="venda-botao flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-extrabold"><BadgeDollarSign className="size-[18px]" />Nova venda</a><Botao onClick={() => formCobranca(undefined, d.recarregar)}><Plus />Cobrança</Botao><BotaoOculto /></div>} />
       <div className="grid gap-4">
         <Grade>
           <Kpi destaque rotulo={`Lucro de ${MESES[Number(ym.slice(5)) - 1]}`} valor={brl(r.lucro)} extra={<Variacao atual={r.lucro} anterior={r.lucro_mes_anterior} />} />
@@ -89,7 +90,7 @@ export function GraficoBarras({ meses }: { meses: Mes[] }) {
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="block overflow-visible">
         {linhas.map((v) => <g key={v}><line x1={esq} x2={W - dir} y1={y(v)} y2={y(v)} stroke="rgb(var(--tinta-rgb)/.07)" />
-          <text x={esq - 8} y={y(v) + 4} textAnchor="end" className="fill-tinta/45 text-[12px]">{curto(v)}</text></g>)}
+          <text x={esq - 8} y={y(v) + 4} textAnchor="end" className="valor fill-tinta/45 text-[12px]">{curto(v)}</text></g>)}
         {meses.map((mm, i) => {
           const cx = esq + lg * i + lg / 2
           const k = mm.mes.slice(0, 7)
@@ -107,7 +108,7 @@ export function GraficoBarras({ meses }: { meses: Mes[] }) {
         <div className="pointer-events-none absolute z-10 rounded-2xl border border-tinta/15 bg-contra/85 px-3.5 py-2.5 text-[13px] whitespace-nowrap text-tinta shadow-xl backdrop-blur-xl"
           style={{ left: Math.max(0, Math.min(dica.x + 12, 9999)), top: Math.max(0, dica.y - 110), transform: dica.x > 260 ? 'translateX(calc(-100% - 24px))' : undefined }}>
           <strong className="mb-0.5 block">{MES_CURTO[Number(m.mes.slice(5, 7)) - 1]}/{m.mes.slice(0, 4)}</strong>
-          <div>Receita {brl(m.receita)}</div><div>Custos {brl(m.custos)}</div><div>Lucro {brl(m.lucro)}</div><div>Cada sócio {brl(m.lucro_por_socio)}</div>
+          <div className="valor">Receita {brl(m.receita)}<br />Custos {brl(m.custos)}<br />Lucro {brl(m.lucro)}<br />Cada sócio {brl(m.lucro_por_socio)}</div>
         </div>
       )}
     </div>
@@ -152,11 +153,17 @@ function Calendario({ ym, cobrancas }: { ym: string; cobrancas: any[] }) {
       {lista.length ? lista.map((k) => (
         <div key={k.id} className="flex justify-between gap-2.5 border-t border-tinta/6 py-2.5">
           <div><div className="font-semibold">{k.cliente_nome}</div><div className="text-[13px] text-tinta/45">{data(k.vencimento)} · {k.descricao}</div></div>
-          <div className="grid justify-items-end gap-1 text-right"><strong>{brl(k.valor)}</strong><Selo v={k.situacao} /></div>
+          <div className="grid justify-items-end gap-1 text-right"><strong className="valor">{brl(k.valor)}</strong><Selo v={k.situacao} /></div>
         </div>
       )) : <p className="text-[13px] text-tinta/45">Nenhum vencimento.</p>}
     </div>
   )
+}
+
+// botão de olho: esconde todo valor em dinheiro do site
+function BotaoOculto() {
+  const oculto = useOculto()
+  return <Botao onClick={alternarOculto} aria-pressed={oculto}>{oculto ? <Eye /> : <EyeOff />}{oculto ? 'Mostrar valores' : 'Esconder valores'}</Botao>
 }
 
 // ---------------------------------------------------------------- saudação com o gatinho
@@ -183,7 +190,7 @@ function Saudacao({ nome, tarefas, atrasadas, acao }: { nome: string; tarefas: a
         </p>
         <div className="mt-2 flex flex-wrap gap-2">{acao}</div>
       </div>
-      <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 230 : 160} className="-mb-[22px] shrink-0 max-sm:-mb-[10px] max-sm:w-[150px] max-sm:h-auto self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
+      <Gato humor={humor} item={humor === 'feliz' ? 'estrela' : 'notebook'} tamanho={humor === 'feliz' ? 220 : 170} className="-mb-[26px] shrink-0 self-end max-sm:self-center" rotulo="Gatinho da FiriDev" />
     </Vidro>
   )
 }
@@ -197,13 +204,13 @@ function CartaoMeta({ total }: { total: number }) {
       <div className="grid w-full min-w-0 gap-2">
         <span className="text-[13px] font-semibold text-tinta/55">Meta FiriDev · tudo que já entrou</span>
         <strong className="text-[30px] leading-none font-black tracking-[-0.05em] tabular-nums sm:text-[38px]">
-          {brl(total)} <span className="text-[17px] font-bold tracking-[-0.02em] text-tinta/40">de {brl(META.valor)}</span>
+          <span className="valor inline-block">{brl(total)}</span> <span className="text-[17px] font-bold tracking-[-0.02em] text-tinta/40">de {brl(META.valor)}</span>
         </strong>
         <div className="mt-1 h-3 overflow-hidden rounded-full bg-tinta/10">
           <span className="meta-barra block h-full w-full rounded-full bg-[#b8f34a]" style={{ '--p0': 0, '--p1': p, '--enche': '.25s' } as CSSProperties} />
         </div>
         <p className="text-[14px] font-semibold">
-          {falta > 0 ? <>Faltam <span className="text-[#5d8f12] dark:text-[#b8f34a]">{brl(falta)}</span> pra encher o porquinho ({Math.floor(p * 100)}%).</>
+          {falta > 0 ? <>Faltam <span className="valor inline-block text-[#5d8f12] dark:text-[#b8f34a]">{brl(falta)}</span> pra encher o porquinho ({Math.floor(p * 100)}%).</>
             : <>Porquinho cheio! Meta batida.</>}
         </p>
       </div>
