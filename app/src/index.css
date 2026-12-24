@@ -40,29 +40,28 @@ select option { background: var(--fundo); color: var(--tinta); }
 .gato[data-tique=suspiro] { animation: gato-respira 1.8s ease-in-out; }
 @keyframes gato-respira { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .985); } }
 .gato .gato-cabeca { transform: translate(var(--ox, 0px), var(--oy, 0px)); transition: transform .25s cubic-bezier(.2,.8,.3,1); }
-/* desenha o contorno ao aparecer */
-.gato .gato-contorno { stroke-dasharray: 1; animation: gato-desenha 1.1s cubic-bezier(.6,0,.2,1) both; }
-@keyframes gato-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* contorno acende ao aparecer; a carinha entra com uma molinha a cada troca de humor */
+.gato .gato-contorno { animation: aparece-so .5s ease-out .1s both; }
+.gato .gato-humor { animation: gato-cara .32s cubic-bezier(.3,1.6,.5,1); }
+@keyframes gato-cara { from { opacity: 0; transform: translateY(5px) scale(.94); } }
 /* reflexo passando nos óculos */
 .gato[data-tique=reflexo] .gato-reflexo { animation: gato-reflexo 1.05s cubic-bezier(.5,0,.3,1); }
-@keyframes gato-reflexo { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(70px); } 45.01% { transform: translateX(-70px); } }
-/* de vez em quando espia por cima dos óculos */
-.gato .gato-oculos { transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
-.gato-olhando[data-tique=espia] .gato-oculos { animation: gato-espia-cima 1.2s ease-in-out; }
-@keyframes gato-espia-cima { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-13px) rotate(-3deg); } }
-.gato .gato-pupilas { transform: translate(calc(var(--ox, 0px) * .8), calc(var(--oy, 0px) * .8)); }
-/* patinhas */
-.gato .gato-pata { transform: translateY(124px); transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
-.gato-tampando .gato-pata-e { transform: translate(4px, -22px) rotate(-8deg); }
-.gato-tampando .gato-pata-d { transform: translate(-4px, -22px) rotate(8deg); transition-delay: .06s; }
-.gato-tampando .gato-oculos, .gato-tampando .gato-cabeca { animation: none; }
+@keyframes gato-reflexo { from { transform: translateX(0); } to { transform: translateX(140px); } }
+/* de vez em quando espia por cima dos óculos (troca de carinha) */
+.gato .gato-espiada { opacity: 0; }
+.gato-olhando[data-tique=espia] .gato-espiada { animation: gato-troca 1.6s steps(1) both; }
+.gato-olhando[data-tique=espia] .gato-rosto:not(.gato-espiada) { animation: gato-troca-volta 1.6s steps(1) both; }
+@keyframes gato-troca { 0% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes gato-troca-volta { 0% { opacity: 0; } 99%, 100% { opacity: 1; } }
+/* tampando: as patinhas sobem até os óculos */
+.gato-tampando .gato-humor { animation: gato-tampa .45s cubic-bezier(.3,1.5,.5,1); }
+@keyframes gato-tampa { from { opacity: 0; transform: translateY(26px); } 40% { opacity: 1; } }
 /* digitando: balança no ritmo */
 .gato-digitando[data-tique=digita] { animation: gato-bate .36s ease-in-out 8 alternate; }
 @keyframes gato-bate { to { translate: 0 -3px; } }
 .gato-digitando[data-tique=digita] .gato-boca { animation: gato-fala .36s ease-in-out 8 alternate; }
 @keyframes gato-fala { to { transform: scaleY(.75); } }
-/* feliz: óculos na testa, pulinhos e brilhos */
-.gato-feliz .gato-oculos { transform: translateY(-31px) rotate(-4deg); }
+/* feliz: pulinhos e brilhos */
 .gato-feliz { animation: gato-pulo .62s cubic-bezier(.3,1.6,.5,1) 3; }
 @keyframes gato-pulo { 0%, 100% { translate: 0 0; } 40% { translate: 0 -16px; } }
 .gato-brilhos path { transform: scale(.7); opacity: .6; }
@@ -86,10 +85,8 @@ select option { background: var(--fundo); color: var(--tinta); }
 /* os óculos do desenho só aparecem quando os voando pousam de vez */
 .gato.gato-cai .gato-oculos { transition: none; animation: oculos-troca 1.15s var(--cai, .3s) both; }
 @keyframes oculos-troca { 0%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
-.gato.gato-cai .gato-pupilas { animation: pupila-cima 1.15s var(--cai, .3s) both; }
-@keyframes pupila-cima { 0%, 40% { transform: translate(0, -5px); } 50%, 100% { transform: translate(0, 0); } }
-.gato-cai .gato-boca-o { animation: some-no-encaixe 1.15s var(--cai, .3s) both; }
-.gato-cai .gato-boca { animation: aparece-no-encaixe 1.15s var(--cai, .3s) both; }
+.gato-cai .gato-espera { animation: some-no-encaixe 1.15s var(--cai, .3s) both; }
+.gato-cai .gato-boca, .gato-cai .gato-sobr { animation: aparece-no-encaixe 1.15s var(--cai, .3s) both; }
 @keyframes some-no-encaixe { 0%, 51% { opacity: 1; } 53%, 100% { opacity: 0; } }
 @keyframes aparece-no-encaixe { 0%, 51% { opacity: 0; } 53%, 100% { opacity: 1; } }
 .gato-impacto path { transform-box: view-box; transform-origin: 100px 100px; opacity: 0;
@@ -99,11 +96,9 @@ select option { background: var(--fundo); color: var(--tinta); }
   animation: gato-estrelinha .9s ease-in-out calc(var(--cai, .3s) + .7s) both; }
 @keyframes gato-estrelinha { 0% { opacity: 0; scale: 0; rotate: 0deg; } 40% { opacity: 1; scale: 1.5; rotate: 90deg; } 100% { opacity: 0; scale: 0; rotate: 180deg; } }
 /* triste */
-.gato-triste .gato-oculos { transform: translateY(7px) rotate(7deg); }
 .gato-triste { animation: gato-nao .55s ease-in-out 1; }
 @keyframes gato-nao { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 /* dormindo */
-.gato-dormindo .gato-oculos { transform: translateY(-30px) rotate(-8deg); }
 .gato-zzz text { opacity: 0; }
 .gato[data-tique=zzz] .gato-zzz text { animation: gato-z 2.8s ease-in; }
 .gato-zzz text:nth-child(2) { animation-delay: .9s; } .gato-zzz text:nth-child(3) { animation-delay: 1.8s; }

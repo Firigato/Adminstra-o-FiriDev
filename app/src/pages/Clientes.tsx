@@ -47,7 +47,7 @@ export function Clientes() {
       </div>
       <Cartao>
         {d.carregando && !d.data ? <Carregando /> : d.error ? <Falha erro={d.error} tentar={d.recarregar} />
-          : !(d.data as any[]).length ? <Vazio item="estrela" acao={<Botao tom="principal" onClick={() => formCliente()}><Plus />Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
+          : !(d.data as any[]).length ? <Vazio gato={termo ? 'curioso' : 'dormindo'} item={termo ? undefined : 'estrela'} acao={<Botao tom="principal" onClick={() => formCliente()}><Plus />Cadastrar cliente</Botao>}>{termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente aqui ainda.'}</Vazio>
           : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-tinta">

@@ -1,16 +1,31 @@
-// Mascote da FiriDev: o gatinho de contorno com óculos escuros e boquinha "w".
-// Humores: olhando (segue o mouse, reflexo nos óculos), digitando, tampando (patinhas
-// nos óculos, com a senha à mostra), feliz, triste, dormindo.
+// Mascote da FiriDev: o gatinho de óculos, com as carinhas da folha enviada pelo Firi (gato-tracos.ts).
+// Sempre preto com traço branco, nos dois temas.
+// Humores: olhando (segue o mouse), digitando, tampando (patinhas nos óculos, com a senha à mostra),
+// curioso (espia por cima dos óculos), feliz, rindo (festa com dinheiro), triste, dormindo.
 // Itens: moeda, chave, ferramenta, notebook, coracao, estrela, foguete.
 // Tudo em SVG + CSS (só transform/opacity), leve e sem biblioteca.
 import { useEffect, useId, useRef } from 'react'
+import { CONTORNO, ROSTOS, type Rosto } from './gato-tracos'
 
-export type Humor = 'olhando' | 'digitando' | 'tampando' | 'feliz' | 'triste' | 'dormindo'
+export type Humor = 'olhando' | 'digitando' | 'tampando' | 'curioso' | 'feliz' | 'rindo' | 'triste' | 'dormindo'
 export type Item = 'moeda' | 'chave' | 'ferramenta' | 'notebook' | 'coracao' | 'estrela' | 'foguete'
 
-// contorno do gato (aberto embaixo, como um adesivo saindo da borda)
-const CORPO = 'M40 214 V104 C40 74 46 48 61 30 C64 26 69 26 71 30 L87 54 Q100 49 113 54 L129 30 C131 26 136 26 139 30 C154 48 160 74 160 104 V214'
-const LENTES = 'M48 100 H152 L149 106 Q146 119 133 119 H117 Q108 119 104 110 H96 Q92 119 83 119 H67 Q54 119 51 106 Z'
+// corpo preto (aberto embaixo, como um adesivo saindo da borda)
+const CORPO = 'M39 214 V88 C39 68 50 42 60 31 Q65 24 71 31 L88 52 Q100 47 112 52 L129 31 Q135 24 140 31 C150 42 161 68 161 88 V214 Z'
+
+function Carinha({ rosto, reflexo, className = '' }: { rosto: Rosto; /** id do recorte: liga o brilho que passa nos óculos */ reflexo?: string; className?: string }) {
+  return (
+    <g className={`gato-rosto ${className}`} fill="var(--gato-det)">
+      {rosto.olhos && <path d={rosto.olhos} />}
+      {rosto.oculos && <g className="gato-oculos">
+        <path d={rosto.oculos} />
+        {reflexo && <g clipPath={`url(#${reflexo})`}><path className="gato-reflexo" d="M22 116 L38 86 H48 L32 116 Z" fill="var(--gato-acento)" /></g>}
+      </g>}
+      {rosto.sobr && <path className="gato-sobr" d={rosto.sobr} />}
+      <path className="gato-boca" d={rosto.boca} />
+    </g>
+  )
+}
 
 export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item, className = '', rotulo, oculosCaem = false }: {
   humor?: Humor; tamanho?: number; soCabeca?: boolean; item?: Item; className?: string; rotulo?: string
@@ -51,9 +66,9 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     const svg = ref.current
     if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const opcoes = humor === 'digitando' ? ['digita']
-      : humor === 'feliz' ? ['brilhos']
+      : humor === 'feliz' || humor === 'rindo' ? (oculosCaem ? [] : ['brilhos', 'reflexo'])
         : humor === 'dormindo' ? ['zzz', 'zzz', 'suspiro']
-          : humor === 'olhando' ? (oculosCaem ? [] : ['reflexo', 'reflexo', 'espia', 'suspiro']) : []
+          : humor === 'olhando' ? (oculosCaem ? [] : ['reflexo', 'reflexo', ...(soCabeca ? [] : ['espia']), 'suspiro']) : []
     if (item) opcoes.push('pulo')
     if (!opcoes.length) return
     let visivel = true, t = 0, fim = 0, ultimo = ''
@@ -74,48 +89,34 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
     }
     proximo(humor === 'olhando' ? 1400 : 350)
     return () => { clearTimeout(t); clearTimeout(fim); io.disconnect(); svg.removeAttribute('data-tique') }
-  }, [humor, item, oculosCaem])
+  }, [humor, item, oculosCaem, soCabeca])
 
-  const vb = soCabeca ? '28 14 144 122' : item && item !== 'notebook' ? '0 0 236 222' : '20 0 160 226'
+  const vb = soCabeca ? '30 16 140 134' : item && item !== 'notebook' ? '0 0 236 222' : '20 0 160 226'
   const [, , w, h] = vb.split(' ').map(Number)
-  const boca = humor === 'feliz' ? 'M88 132 Q100 150 112 132 Z'
-    : humor === 'triste' ? 'M89 141 Q100 131 111 141'
-      : 'M86 130 q0 9 7 9 q6 0 7 -6 q1 6 7 6 q7 0 7 -9'
+  // nas ações com dinheiro ele cai na risada quando os óculos encaixam; na logo usa a carinha pequena
+  const rosto: Rosto = oculosCaem ? ROSTOS.rindo : soCabeca && humor === 'olhando' ? ROSTOS.logo : ROSTOS[humor]
 
   const svg = (
     <svg ref={ref} viewBox={vb} width={tamanho} height={(tamanho * h) / w}
       role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true}
       className={oculosCaem ? `gato gato-${humor} gato-cai block` : `gato gato-${humor} ${className}`} style={{ overflow: 'visible' }}>
       <defs>
-        <clipPath id={`${id}c`}><path d={`${CORPO} Z`} /></clipPath>
-        <clipPath id={`${id}l`}><path d={LENTES} /></clipPath>
+        <clipPath id={`${id}l`}><path d={rosto.oculos ?? ''} /></clipPath>
       </defs>
 
       {item && item !== 'notebook' && <ItemDesenho item={item} />}
 
       <g className="gato-tudo">
-        <path d={`${CORPO} Z`} fill="var(--gato-corpo)" />
-        <g className="gato-cabeca">
-          {/* olhos (atrás dos óculos; aparecem quando os óculos sobem ou descem) */}
-          <g className="gato-olhos" fill="none" stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round">
-            {humor === 'dormindo' ? <><path d="M72 104 q8 6 16 0" /><path d="M112 104 q8 6 16 0" /></>
-              : humor === 'feliz' ? <><path d="M72 106 q8 -9 16 0" /><path d="M112 106 q8 -9 16 0" /></>
-                : <g className="gato-pupilas"><path d="M80 101 v5" strokeWidth="7" /><path d="M120 101 v5" strokeWidth="7" /></g>}
-          </g>
-          {/* óculos escuros com reflexo */}
-          <g className="gato-oculos">
-            <path d={LENTES} fill="var(--gato-det)" />
-            <g clipPath={`url(#${id}l)`}>
-              <g className="gato-reflexo" fill="var(--gato-corpo)">
-                <path d="M60 122 L76 96 H85 L69 122 Z" /><path d="M76 122 L92 96 H96 L80 122 Z" />
-                <path d="M112 122 L128 96 H137 L121 122 Z" /><path d="M128 122 L144 96 H148 L132 122 Z" />
-              </g>
-            </g>
-          </g>
-          {oculosCaem && <ellipse className="gato-boca-o" cx="100" cy="136" rx="6" ry="7.5" fill="none" stroke="var(--gato-det)" strokeWidth="5" />}
-          <path className="gato-boca" d={boca} fill={humor === 'feliz' ? 'var(--gato-det)' : 'none'} stroke="var(--gato-det)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          {humor === 'feliz' && <g fill="var(--gato-acento)" opacity=".85"><circle cx="58" cy="132" r="5" /><circle cx="142" cy="132" r="5" /></g>}
-        </g>
+        <path d={CORPO} fill="var(--gato-corpo)" stroke="var(--gato-corpo)" strokeWidth="7" strokeLinejoin="round" />
+        <g className="gato-cabeca"><g className="gato-humor" key={humor}>
+          <Carinha rosto={rosto} reflexo={`${id}l`} />
+          {/* de vez em quando troca de cara e espia por cima dos óculos */}
+          {humor === 'olhando' && !soCabeca && !oculosCaem && <Carinha rosto={ROSTOS.curioso} className="gato-espiada" />}
+          {oculosCaem && <g className="gato-espera">
+            <g fill="var(--gato-det)"><ellipse cx="80" cy="92" rx="4" ry="6.5" /><ellipse cx="120" cy="92" rx="4" ry="6.5" /></g>
+            <ellipse cx="100" cy="124" rx="6" ry="7.5" fill="none" stroke="var(--gato-det)" strokeWidth="5" />
+          </g>}
+        </g></g>
 
         {/* impacto quando os óculos encaixam */}
         {oculosCaem && <g className="gato-impacto" fill="none" stroke="var(--gato-acento)" strokeWidth="6" strokeLinecap="round">
@@ -123,14 +124,8 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
         </g>}
         {oculosCaem && <path className="gato-estrelinha" d="M140 96 l3.5 -9 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 z" fill="var(--gato-acento)" />}
 
-        {/* patinhas que sobem pra tampar os óculos */}
-        <g clipPath={`url(#${id}c)`}>
-          <g className="gato-pata gato-pata-e"><path d="M54 152 V128 a14 14 0 0 1 28 0 V152 Q68 160 54 152 Z" fill="var(--gato-corpo)" stroke="var(--gato-det)" strokeWidth="5" strokeLinejoin="round" /><path d="M63 121 v7 M73 121 v7" stroke="var(--gato-det)" strokeWidth="3.5" strokeLinecap="round" /></g>
-          <g className="gato-pata gato-pata-d"><path d="M118 152 V128 a14 14 0 0 1 28 0 V152 Q132 160 118 152 Z" fill="var(--gato-corpo)" stroke="var(--gato-det)" strokeWidth="5" strokeLinejoin="round" /><path d="M127 121 v7 M137 121 v7" stroke="var(--gato-det)" strokeWidth="3.5" strokeLinecap="round" /></g>
-        </g>
-
         {/* contorno por cima de tudo */}
-        <path className="gato-contorno" d={CORPO} pathLength={1} fill="none" stroke="var(--gato-linha)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="gato-contorno" d={CONTORNO} fill="var(--gato-det)" />
       </g>
 
       {item === 'notebook' && <ItemDesenho item={item} />}
@@ -139,7 +134,7 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
           <text x="150" y="40" fontSize="20">z</text><text x="164" y="22" fontSize="15">z</text><text x="176" y="8" fontSize="11">z</text>
         </g>
       )}
-      {humor === 'feliz' && (
+      {(humor === 'feliz' || humor === 'rindo') && (
         <g className="gato-brilhos" fill="var(--gato-acento)">
           <path d="M28 40 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z" />
           <path d="M166 22 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 z" />
@@ -155,14 +150,9 @@ export function Gato({ humor = 'olhando', tamanho = 200, soCabeca = false, item,
   return (
     <span className={`gato-cai-caixa relative block ${className}`} style={{ width: tamanho }}>
       {svg}
-      <svg viewBox="46 94 108 28" aria-hidden className="oculos-voando pointer-events-none absolute"
-        style={{ left: (46 - vx) * k, top: (94 - vy) * k, width: 108 * k, height: 28 * k, overflow: 'visible' }}>
-        <defs><clipPath id={`${id}v`}><path d={LENTES} /></clipPath></defs>
-        <path d={LENTES} fill="var(--gato-det)" />
-        <g fill="var(--gato-corpo)" clipPath={`url(#${id}v)`}>
-          <path d="M60 122 L76 96 H85 L69 122 Z" /><path d="M76 122 L92 96 H96 L80 122 Z" />
-          <path d="M112 122 L128 96 H137 L121 122 Z" /><path d="M128 122 L144 96 H148 L132 122 Z" />
-        </g>
+      <svg viewBox="44 86 112 30" aria-hidden className="oculos-voando pointer-events-none absolute"
+        style={{ left: (44 - vx) * k, top: (86 - vy) * k, width: 112 * k, height: 30 * k, overflow: 'visible' }}>
+        <path d={ROSTOS.rindo.oculos} fill="var(--gato-det)" stroke="var(--gato-corpo)" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke" />
       </svg>
     </span>
   )
